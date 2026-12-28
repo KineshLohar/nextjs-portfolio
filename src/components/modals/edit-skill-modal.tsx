@@ -33,10 +33,6 @@ export const EditSkillModal = () => {
         }
     })
 
-    if (!isModalOpen || !skillData) {
-        return null;
-    }
-
     const isSubmitting = form.formState.isSubmitting;
 
     useEffect(() => {
@@ -58,9 +54,11 @@ export const EditSkillModal = () => {
                 skillData.description ?? "",
             logo: skillData.logo ?? undefined,
         });
-
-        setServerError(null);
     }, [skillData, form]);
+
+    if (!isModalOpen || !skillData) {
+        return null;
+    }
 
     const onSubmit = async (
         values: UpdateSkillInput
