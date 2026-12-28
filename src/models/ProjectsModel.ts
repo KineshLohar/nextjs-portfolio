@@ -62,6 +62,18 @@ const projectSchemaDefinition = {
       },
     },
   ],
+
+  // Case study. All optional, so older records stay valid.
+  slug: { type: String },
+  featured: { type: Boolean },
+  order: { type: Number },
+  kind: { type: String, enum: ["client", "original", "practice"] },
+  year: { type: Number },
+  summary: { type: String },
+  role: { type: String },
+  problem: { type: String },
+  decisions: { type: [String], default: undefined },
+  result: { type: String },
 } as const;
 
 const projectsSchema = new mongoose.Schema(projectSchemaDefinition, {

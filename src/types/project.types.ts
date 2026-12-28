@@ -9,8 +9,29 @@ export type PopulatedProjectSkill = {
   } | null;
 };
 
-export type ProjectType = {
+export type ProjectKind = "client" | "original" | "practice";
+
+/** Optional details behind a project's own page. */
+export type ProjectCaseStudy = {
+  slug?: string;
+  featured?: boolean;
+  order?: number;
+  kind?: ProjectKind;
+  year?: number;
+  /** One sentence on what the project does. */
+  summary?: string;
+  /** One sentence on what Kinesh did. */
+  role?: string;
+  problem?: string;
+  decisions?: string[];
+  result?: string;
+};
+
+export type ProjectType = ProjectCaseStudy & {
   _id: string;
+  slug: string;
+  /** The picture to show in public. Null when there is none worth showing. */
+  image: string | null;
 
   title: string;
   description: string;

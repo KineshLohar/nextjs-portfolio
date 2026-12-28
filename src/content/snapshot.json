@@ -1,264 +1,21 @@
 {
   "projects": [
     {
-      "_id": "6ac62768b691f8aa1a942ef5",
-      "title": "EventFlow Microservices Event Management System",
-      "description": "Designed a microservices-based event management system using NestJS with an API Gateway, Auth, Events, Tickets, and Notifications services.\nImplemented Kafka-based event-driven communication between services, along with JWT authentication and role-based authorization.\nBuilt PostgreSQL data models using Drizzle ORM and Dockerized the development environment with Kafka, PostgreSQL, Redis, and MailHog.",
-      "demoLink": null,
-      "repoLink": "https://github.com/KineshLohar/eventflow-microservices-nestjs",
-      "thumbnail": {
-        "id": "projects/thumbnails/a4h8eqg7jsogxxjrlcwg",
-        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1791371112/projects/thumbnails/a4h8eqg7jsogxxjrlcwg.jpg"
-      },
-      "images": [],
-      "techs": [
-        {
-          "_id": "695293714a41b9dee1a99d50",
-          "skill": "Drizzle",
-          "logo": {
-            "public_id": "projects/skills/lpja15bm3bonemqu4a2s",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027982/projects/skills/lpja15bm3bonemqu4a2s.png"
-          }
-        },
-        {
-          "_id": "6ac627b0a2e2aa136c15f452",
-          "skill": "NestJs",
-          "logo": {
-            "public_id": "projects/skills/b9jgmeirkhvwezy2xzmz",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1791371184/projects/skills/b9jgmeirkhvwezy2xzmz.png"
-          }
-        },
-        {
-          "_id": "6809c0fa81a4c97e1d1c9fd0",
-          "skill": "Git",
-          "logo": {
-            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
-          }
-        },
-        {
-          "_id": "6809bea581a4c97e1d1c9fc1",
-          "skill": "Node Js",
-          "logo": {
-            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
-          }
-        },
-        {
-          "_id": "680a65abe11d681eaafc302b",
-          "skill": "PostgreSQL",
-          "logo": {
-            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
-          }
-        },
-        {
-          "_id": "680a6a06e11d681eaafc3047",
-          "skill": "RESTFUL API's",
-          "logo": {
-            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
-          }
-        },
-        {
-          "_id": "680a6746e11d681eaafc3039",
-          "skill": "Postman",
-          "logo": {
-            "public_id": "projects/skills/zphvfntnpp04mn9whshe",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512263/projects/skills/zphvfntnpp04mn9whshe.png"
-          }
-        }
-      ]
-    },
-    {
-      "_id": "6a75e6eba0b0b14253efa064",
-      "title": "Project Management System",
-      "description": "Project Management System is a full-stack web application designed to help teams organize and manage their work efficiently. The application supports multiple workspaces, allowing users to create separate environments for different teams or organizations. Within each workspace, users can create and manage multiple projects, and each project can contain multiple tasks with customizable statuses, priorities, assignees, and due dates. Authentication and user management are powered by Clerk, ensuring secure sign-in and workspace access. The backend is built with Node.js and Express, using Prisma ORM to interact with a Neon PostgreSQL database, while the frontend is developed with React and TypeScript for a responsive and modern user experience.",
-      "demoLink": "https://project-management-seven-mauve.vercel.app/",
-      "repoLink": "https://github.com/KineshLohar/project-management",
-      "thumbnail": {
-        "id": "projects/thumbnails/ib48zugukkthlyq6x4ni",
-        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1786111722/projects/thumbnails/ib48zugukkthlyq6x4ni.png"
-      },
-      "images": [],
-      "techs": [
-        {
-          "_id": "6809218016ebd94c0f91a0f0",
-          "skill": "React",
-          "logo": {
-            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
-          }
-        },
-        {
-          "_id": "6809b9c781a4c97e1d1c9fa1",
-          "skill": "Redux Toolkit",
-          "logo": {
-            "public_id": "projects/skills/vi7bldyr6xsgvymgtizz",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745467847/projects/skills/vi7bldyr6xsgvymgtizz.png"
-          }
-        },
-        {
-          "_id": "6809bea581a4c97e1d1c9fc1",
-          "skill": "Node Js",
-          "logo": {
-            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
-          }
-        },
-        {
-          "_id": "6809bf0d81a4c97e1d1c9fc6",
-          "skill": "Express Js",
-          "logo": {
-            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
-          }
-        },
-        {
-          "_id": "6809c0fa81a4c97e1d1c9fd0",
-          "skill": "Git",
-          "logo": {
-            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
-          }
-        },
-        {
-          "_id": "680a65abe11d681eaafc302b",
-          "skill": "PostgreSQL",
-          "logo": {
-            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
-          }
-        },
-        {
-          "_id": "680a66cae11d681eaafc3034",
-          "skill": "Tailwind CSS",
-          "logo": {
-            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
-          }
-        },
-        {
-          "_id": "680a6a06e11d681eaafc3047",
-          "skill": "RESTFUL API's",
-          "logo": {
-            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
-          }
-        },
-        {
-          "_id": "6952926570a5eed06ab5f382",
-          "skill": "Prisma",
-          "logo": {
-            "public_id": "projects/skills/hhdfppfqsnguqwtxdbtc",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027964/projects/skills/hhdfppfqsnguqwtxdbtc.png"
-          }
-        }
-      ]
-    },
-    {
-      "_id": "696a0720c93a1efaafff7471",
-      "title": "React GSAP Mojito Landing Page",
-      "description": "Built a smooth, interactive landing page using React and GSAP. Implemented ScrollTrigger-based animations, staggered effects, text splitting, fades, and masking to create engaging user experiences while learning GSAP fundamentals and React integration.",
-      "demoLink": "",
-      "repoLink": "https://github.com/KineshLohar/gsap-cocktail",
-      "thumbnail": {
-        "id": "projects/thumbnails/xmadxtwuxpzoeb6ap3oc",
-        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1768556319/projects/thumbnails/xmadxtwuxpzoeb6ap3oc.png"
-      },
-      "images": [],
-      "techs": [
-        {
-          "_id": "6809218016ebd94c0f91a0f0",
-          "skill": "React",
-          "logo": {
-            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
-          }
-        },
-        {
-          "_id": "6809c0fa81a4c97e1d1c9fd0",
-          "skill": "Git",
-          "logo": {
-            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
-          }
-        },
-        {
-          "_id": "680a66cae11d681eaafc3034",
-          "skill": "Tailwind CSS",
-          "logo": {
-            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
-          }
-        }
-      ]
-    },
-    {
-      "_id": "6952921170a5eed06ab5f37f",
-      "title": "Nike Ecommerce Nextjs Drizzle",
-      "description": "Built a Nike-style e-commerce platform using Next.js, TypeScript, Drizzle ORM, and PostgreSQL, featuring SSR product pages, variant-aware cart system, guest-to-user cart merging, advanced filtering, and real-time global cart state with Zustand.",
-      "demoLink": "https://nike-ecommerce-nextjs-drizzle-pg-w1.vercel.app/",
-      "repoLink": "https://github.com/KineshLohar/nike-ecommerce-nextjs-drizzle-pg",
-      "thumbnail": {
-        "id": "projects/thumbnails/htpkgphjhv86llhqu7ex",
-        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767019025/projects/thumbnails/htpkgphjhv86llhqu7ex.png"
-      },
-      "images": [],
-      "techs": [
-        {
-          "_id": "6809bba881a4c97e1d1c9fa6",
-          "skill": "NextJs",
-          "logo": {
-            "public_id": "projects/skills/crrrpdrwkyi7a6hmb9ug",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745468748/projects/skills/crrrpdrwkyi7a6hmb9ug.png"
-          }
-        },
-        {
-          "_id": "6809c0fa81a4c97e1d1c9fd0",
-          "skill": "Git",
-          "logo": {
-            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
-          }
-        },
-        {
-          "_id": "680a65abe11d681eaafc302b",
-          "skill": "PostgreSQL",
-          "logo": {
-            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
-          }
-        },
-        {
-          "_id": "680a66cae11d681eaafc3034",
-          "skill": "Tailwind CSS",
-          "logo": {
-            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
-          }
-        },
-        {
-          "_id": "680a6a06e11d681eaafc3047",
-          "skill": "RESTFUL API's",
-          "logo": {
-            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
-          }
-        },
-        {
-          "_id": "680a6aece11d681eaafc304e",
-          "skill": "Zustand",
-          "logo": {
-            "public_id": "projects/skills/ae2gpei0cpf9ebhrzrhj",
-            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745513198/projects/skills/ae2gpei0cpf9ebhrzrhj.jpg"
-          }
-        }
-      ]
-    },
-    {
       "_id": "694e115852a347bffc4bcb9c",
       "title": "Immarsify",
+      "slug": "immarsify",
+      "featured": true,
+      "order": 1,
+      "kind": "client",
+      "summary": "Immarsify lets people see a flat that is not built yet, or a sofa they have not bought, in their own space through AR on their phone.",
+      "role": "I coordinated the frontend, backend, DevOps and testing work, and built access control, Razorpay payments and analytics for the product.",
+      "problem": "Property and furniture buyers are asked to commit to things they have only seen in a brochure. The brands selling to them need to know what those buyers looked at.",
+      "decisions": [
+        "Role-based access control decides what each kind of user can see and change.",
+        "MongoDB aggregations turn activity into the figures on the analytics dashboard.",
+        "Razorpay handles both subscriptions and single orders."
+      ],
+      "image": "/projects/immarsify.webp",
       "description": "Led project management efforts and coordinated cross-functional teams across frontend, backend, DevOps, and\r\ntesting to ensure timely delivery and integration.\r\n• Designed and implemented a robust Role-Based Access Control (RBAC) system to enhance platform security and\r\nuser access control.\r\n• Developed backend features involving complex MongoDB aggregations for real-time data processing and analytics.\r\n• Integrated Razorpay for seamless subscription and order-based payments.\r\n• Built and enhanced dashboard analytics to provide actionable insights and improved user experience.\r\n• Optimized application performance, achieving up to 20\r\n",
       "demoLink": "https://app.immarsify.com/#/auth/sign-in",
       "repoLink": "",
@@ -327,8 +84,109 @@
       ]
     },
     {
+      "_id": "6ac62768b691f8aa1a942ef5",
+      "title": "EventFlow",
+      "slug": "eventflow",
+      "featured": true,
+      "order": 2,
+      "kind": "original",
+      "year": 2026,
+      "summary": "EventFlow is the backend of a ticketing service: organisers publish events, visitors buy tickets, and the emails take care of themselves.",
+      "role": "I designed the services, the Kafka events that connect them and the PostgreSQL data model.",
+      "problem": "Selling one ticket involves accounts, event capacity and email. The sale should not have to wait for the email.",
+      "decisions": [
+        "An API gateway is the single entrance. It passes requests to the auth, events and tickets services over HTTP.",
+        "Buying or cancelling a ticket publishes a Kafka event. The notifications service picks it up and sends the email separately.",
+        "Each sale is checked against the tickets already confirmed for that event.",
+        "Only the organiser of an event can check in its tickets."
+      ],
+      "result": "The whole system runs on one machine with Docker Compose, including Kafka, PostgreSQL and a test mailbox.",
+      "image": null,
+      "description": "Designed a microservices-based event management system using NestJS with an API Gateway, Auth, Events, Tickets, and Notifications services.\nImplemented Kafka-based event-driven communication between services, along with JWT authentication and role-based authorization.\nBuilt PostgreSQL data models using Drizzle ORM and Dockerized the development environment with Kafka, PostgreSQL, Redis, and MailHog.",
+      "demoLink": null,
+      "repoLink": "https://github.com/KineshLohar/eventflow-microservices-nestjs",
+      "thumbnail": {
+        "id": "projects/thumbnails/a4h8eqg7jsogxxjrlcwg",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1791371112/projects/thumbnails/a4h8eqg7jsogxxjrlcwg.jpg"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "695293714a41b9dee1a99d50",
+          "skill": "Drizzle",
+          "logo": {
+            "public_id": "projects/skills/lpja15bm3bonemqu4a2s",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027982/projects/skills/lpja15bm3bonemqu4a2s.png"
+          }
+        },
+        {
+          "_id": "6ac627b0a2e2aa136c15f452",
+          "skill": "NestJs",
+          "logo": {
+            "public_id": "projects/skills/b9jgmeirkhvwezy2xzmz",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1791371184/projects/skills/b9jgmeirkhvwezy2xzmz.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        },
+        {
+          "_id": "680a6746e11d681eaafc3039",
+          "skill": "Postman",
+          "logo": {
+            "public_id": "projects/skills/zphvfntnpp04mn9whshe",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512263/projects/skills/zphvfntnpp04mn9whshe.png"
+          }
+        }
+      ]
+    },
+    {
       "_id": "68988665fd6f591b47c19e62",
-      "title": "AI pdf chatbot RAG",
+      "title": "AI PDF Chatbot",
+      "slug": "ai-pdf-chatbot",
+      "featured": true,
+      "order": 3,
+      "kind": "original",
+      "year": 2025,
+      "summary": "Upload a PDF, ask it a question, and get an answer that names the page it came from.",
+      "role": "I built the retrieval pipeline and the chat, which sits beside a preview of the PDF.",
+      "problem": "Finding one fact in a long PDF is slow, and a general chatbot may answer without having read it.",
+      "decisions": [
+        "LlamaParse extracts the text page by page, so every piece keeps its page number.",
+        "Text is split at the end of sentences into pieces of about 200 words, embedded with OpenAI and stored in Weaviate.",
+        "Each question fetches the four closest pieces, and only from that PDF.",
+        "The model may answer only from those pieces, and must list the pages it used."
+      ],
+      "image": "https://res.cloudinary.com/dmbpkraub/image/upload/v1754826340/projects/thumbnails/esnhwlwzfvmpvfw8ysul.png",
       "description": "This project is an AI-powered PDF chatbot that allows users to upload PDFs and ask questions based on the document's content. It uses LlamaParse to extract text, splits the content into chunks, and generates vector embeddings using OpenAI’s API. These embeddings are stored in a Weaviate vector database for efficient retrieval. A Retrieval-Augmented Generation (RAG) pipeline ensures the chatbot provides accurate, context-aware answers. The tech stack includes React, Node.js, Tailwind CSS, and Shadcn UI.",
       "demoLink": "https://ai-pdf-chatbot-rag-vectorization.vercel.app/",
       "repoLink": "https://github.com/KineshLohar/ai-pdf-chatbot-rag-vectorization",
@@ -374,7 +232,19 @@
     },
     {
       "_id": "6832e6a7c31f2f440e884ac1",
-      "title": "AI-Powered Interview Analysis System",
+      "title": "AI-Powered Interview Analysis",
+      "slug": "ai-interview-analysis",
+      "featured": true,
+      "order": 4,
+      "summary": "A recruitment platform that studies facial expression, tone of voice and spoken answers in an interview, then writes a report for the recruiter.",
+      "role": "I built the web app, and the Express and Flask services behind its interviews, sign-in and AI models.",
+      "problem": "Recruiters have to review every interview by hand before they can compare candidates.",
+      "decisions": [
+        "Express serves the app, while a separate Flask service runs the Python models.",
+        "Facial expression and speech emotion are analysed by separate models.",
+        "Each answer is transcribed and compared with the expected response."
+      ],
+      "image": "https://res.cloudinary.com/dmbpkraub/image/upload/v1748166311/projects/thumbnails/y8bas36haoj3mhou2bfq.png",
       "description": "A full-stack recruitment platform that automates candidate interview analysis using AI/ML. The system evaluates facial expressions, speech emotions, and spoken responses in real-time to generate performance insights. It helps recruiters make unbiased, data-driven hiring decisions with detailed AI-generated reports.",
       "demoLink": "https://dpu-front-end.vercel.app/",
       "repoLink": "",
@@ -459,8 +329,117 @@
       ]
     },
     {
+      "_id": "6a75e6eba0b0b14253efa064",
+      "title": "Project management app",
+      "slug": "project-management",
+      "order": 5,
+      "kind": "original",
+      "year": 2026,
+      "summary": "Workspaces, projects and tasks for teams, with statuses, priorities, assignees and due dates.",
+      "role": "I built the React and TypeScript interface, and the Express and Prisma API on a Neon PostgreSQL database.",
+      "problem": "People who work with several teams need each team's projects and tasks kept apart.",
+      "decisions": [
+        "Every project belongs to a workspace, so each team has its own space.",
+        "Clerk handles sign-in and who can enter a workspace."
+      ],
+      "image": "https://res.cloudinary.com/dmbpkraub/image/upload/v1786111722/projects/thumbnails/ib48zugukkthlyq6x4ni.png",
+      "description": "Project Management System is a full-stack web application designed to help teams organize and manage their work efficiently. The application supports multiple workspaces, allowing users to create separate environments for different teams or organizations. Within each workspace, users can create and manage multiple projects, and each project can contain multiple tasks with customizable statuses, priorities, assignees, and due dates. Authentication and user management are powered by Clerk, ensuring secure sign-in and workspace access. The backend is built with Node.js and Express, using Prisma ORM to interact with a Neon PostgreSQL database, while the frontend is developed with React and TypeScript for a responsive and modern user experience.",
+      "demoLink": "https://project-management-seven-mauve.vercel.app/",
+      "repoLink": "https://github.com/KineshLohar/project-management",
+      "thumbnail": {
+        "id": "projects/thumbnails/ib48zugukkthlyq6x4ni",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1786111722/projects/thumbnails/ib48zugukkthlyq6x4ni.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809b9c781a4c97e1d1c9fa1",
+          "skill": "Redux Toolkit",
+          "logo": {
+            "public_id": "projects/skills/vi7bldyr6xsgvymgtizz",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745467847/projects/skills/vi7bldyr6xsgvymgtizz.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "6809bf0d81a4c97e1d1c9fc6",
+          "skill": "Express Js",
+          "logo": {
+            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        },
+        {
+          "_id": "6952926570a5eed06ab5f382",
+          "skill": "Prisma",
+          "logo": {
+            "public_id": "projects/skills/hhdfppfqsnguqwtxdbtc",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027964/projects/skills/hhdfppfqsnguqwtxdbtc.png"
+          }
+        }
+      ]
+    },
+    {
       "_id": "682624a203c95c32ea6900f0",
-      "title": "Personal Portfolio using Nextjs",
+      "title": "This portfolio",
+      "slug": "portfolio",
+      "order": 6,
+      "kind": "original",
+      "year": 2025,
+      "summary": "The site you are reading, with a private admin area for its projects, skills and messages.",
+      "role": "I designed and built it with Next.js and MongoDB.",
+      "decisions": [
+        "Content is edited in the admin area, so updating the site needs no new code.",
+        "Pages are rendered on the server and stay readable without JavaScript."
+      ],
+      "image": "/projects/portfolio.webp",
       "description": "Created a full stack dynamic personal portfolio with MongoDB and mongoose. It also consist of authenticated admin dashboard to handle various data through the portfolio. Utilized SSR and lazy loading for performance optimization.",
       "demoLink": "https://kineshlohar.vercel.app/",
       "repoLink": "https://github.com/KineshLohar/nextjs-portfolio",
@@ -545,8 +524,93 @@
       ]
     },
     {
+      "_id": "6952921170a5eed06ab5f37f",
+      "title": "Nike storefront",
+      "slug": "nike-storefront",
+      "order": 7,
+      "kind": "practice",
+      "year": 2025,
+      "summary": "A Nike-style shop with product variants, filters and a cart that follows you when you sign in.",
+      "role": "I built it to practise Next.js, TypeScript, Drizzle and PostgreSQL on a realistic shop.",
+      "decisions": [
+        "Product pages are rendered on the server.",
+        "A guest's cart is merged into their account when they sign in.",
+        "Zustand keeps the cart in step across the whole site."
+      ],
+      "image": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767019025/projects/thumbnails/htpkgphjhv86llhqu7ex.png",
+      "description": "Built a Nike-style e-commerce platform using Next.js, TypeScript, Drizzle ORM, and PostgreSQL, featuring SSR product pages, variant-aware cart system, guest-to-user cart merging, advanced filtering, and real-time global cart state with Zustand.",
+      "demoLink": "https://nike-ecommerce-nextjs-drizzle-pg-w1.vercel.app/",
+      "repoLink": "https://github.com/KineshLohar/nike-ecommerce-nextjs-drizzle-pg",
+      "thumbnail": {
+        "id": "projects/thumbnails/htpkgphjhv86llhqu7ex",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767019025/projects/thumbnails/htpkgphjhv86llhqu7ex.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809bba881a4c97e1d1c9fa6",
+          "skill": "NextJs",
+          "logo": {
+            "public_id": "projects/skills/crrrpdrwkyi7a6hmb9ug",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745468748/projects/skills/crrrpdrwkyi7a6hmb9ug.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        },
+        {
+          "_id": "680a6aece11d681eaafc304e",
+          "skill": "Zustand",
+          "logo": {
+            "public_id": "projects/skills/ae2gpei0cpf9ebhrzrhj",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745513198/projects/skills/ae2gpei0cpf9ebhrzrhj.jpg"
+          }
+        }
+      ]
+    },
+    {
       "_id": "68174a261fd4825b8f125457",
-      "title": "Discord Clone",
+      "title": "Discord clone",
+      "slug": "discord-clone",
+      "order": 8,
+      "kind": "practice",
+      "year": 2025,
+      "summary": "A Discord clone with servers, channels, live chat, and voice and video calls.",
+      "role": "I built it to learn real-time features with Socket.io and LiveKit.",
+      "decisions": [
+        "Socket.io carries chat messages, and LiveKit carries voice and video.",
+        "Clerk manages accounts, and Prisma with PostgreSQL stores servers and messages."
+      ],
+      "image": "https://res.cloudinary.com/dmbpkraub/image/upload/v1748160176/projects/thumbnails/phaquaph4xwtv0qaeins.png",
       "description": "A full-featured Discord clone built with Next.js, Tailwind CSS, Prisma, PostgreSQL, and LiveKit, supporting real-time chat, voice, and video communication. This project highlights my ability to build scalable, production-ready applications with real-time features and modern authentication. It also deepened my experience with tools like Socket.io, TanStack Query, and Clerk to manage state, data, and user sessions efficiently.",
       "demoLink": "https://www.linkedin.com/posts/kineshlohar_webdevelopment-nextjs-realtimecommunication-activity-7308170196706328577-X48v?utm_source=share&utm_medium=member_desktop&rcm=ACoAADUZs98BPnUtuVZGloJtwKNdUWOJPESU3kc",
       "repoLink": "https://github.com/KineshLohar/discord-clone",
@@ -602,6 +666,51 @@
           "logo": {
             "public_id": "projects/skills/ae2gpei0cpf9ebhrzrhj",
             "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745513198/projects/skills/ae2gpei0cpf9ebhrzrhj.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "696a0720c93a1efaafff7471",
+      "title": "Mojito landing page",
+      "slug": "mojito-landing-page",
+      "order": 9,
+      "kind": "practice",
+      "year": 2026,
+      "summary": "An animated cocktail bar landing page.",
+      "role": "I built it to learn GSAP with React: scroll-driven motion, split text and masking.",
+      "image": "https://res.cloudinary.com/dmbpkraub/image/upload/v1768556319/projects/thumbnails/xmadxtwuxpzoeb6ap3oc.png",
+      "description": "Built a smooth, interactive landing page using React and GSAP. Implemented ScrollTrigger-based animations, staggered effects, text splitting, fades, and masking to create engaging user experiences while learning GSAP fundamentals and React integration.",
+      "demoLink": "",
+      "repoLink": "https://github.com/KineshLohar/gsap-cocktail",
+      "thumbnail": {
+        "id": "projects/thumbnails/xmadxtwuxpzoeb6ap3oc",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1768556319/projects/thumbnails/xmadxtwuxpzoeb6ap3oc.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
           }
         }
       ]

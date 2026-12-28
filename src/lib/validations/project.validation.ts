@@ -28,7 +28,49 @@ const imageFileSchema = z
         "Only JPG, PNG, and WebP images are allowed."
     );
 
-export const createProjectSchema = z.object({
+export const projectKinds = ["client", "original", "practice"] as const;
+
+// Empty form fields arrive as "", which means "not set".
+const optionalText = z
+    .string()
+    .trim()
+    .max(4000)
+    .transform((value) => value || undefined)
+    .optional();
+
+const optionalNumber = (min: number, max: number) =>
+    z
+        .union([z.literal(""), z.coerce.number().int().min(min).max(max)])
+        .transform((value) => (value === "" ? undefined : value))
+        .optional();
+
+const caseStudySchema = z.object({
+    slug: z
+        .string()
+        .trim()
+        .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "Use lowercase letters, numbers and hyphens.")
+        .refine((value) => value !== "tech", "This address is taken.")
+        .transform((value) => value || undefined)
+        .optional(),
+    featured: z.boolean().optional(),
+    order: optionalNumber(0, 999),
+    kind: z
+        .union([z.literal(""), z.enum(projectKinds)])
+        .transform((value) => value || undefined)
+        .optional(),
+    year: optionalNumber(2000, 2100),
+    summary: optionalText,
+    role: optionalText,
+    problem: optionalText,
+    // One decision per line.
+    decisions: optionalText,
+    result: optionalText,
+});
+
+export type CaseStudyInput = z.input<typeof caseStudySchema>;
+export type CaseStudyOutput = z.output<typeof caseStudySchema>;
+
+export const createProjectSchema = caseStudySchema.extend({
     title: z
         .string()
         .trim()

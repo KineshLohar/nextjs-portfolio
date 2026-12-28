@@ -7,11 +7,35 @@ import ProjectModel, { type ProjectRaw } from "@/models/ProjectsModel";
 import type { ServerResponse } from "@/types/action-response.types";
 import { requireAuth } from "../server-auth";
 import { deleteFromCloudinary, deleteMultipleFromCloudinary, uploadToCloudinary } from "../cloudinary";
+import connectDB from "@/db/connectDB";
 import { withDb } from "@/db/db-helper";
 import { Types } from "mongoose";
-import { createProjectSchema, deleteProjectSchema, updateProjectSchema, type CreateProjectInput, type DeleteProjectInput, type UpdateProjectInput } from "../validations/project.validation";
+import { createProjectSchema, deleteProjectSchema, updateProjectSchema, type CaseStudyOutput, type CreateProjectInput, type DeleteProjectInput, type UpdateProjectInput } from "../validations/project.validation";
 
 
+
+/** Splits the decisions into a list. Unset fields stay undefined, which clears them. */
+function caseStudyFields(caseStudy: CaseStudyOutput) {
+  return {
+    ...caseStudy,
+    decisions: caseStudy.decisions
+      ?.split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
+  };
+}
+
+async function isSlugTaken(slug: string | undefined, ownId?: string) {
+  if (!slug) return false;
+  await connectDB();
+  return !!(await ProjectModel.exists({ slug, _id: { $ne: ownId } }));
+}
+
+const slugTaken = {
+  success: false,
+  data: null,
+  error: "Another project already uses this page address.",
+} as const;
 
 export async function createProject(
   input: CreateProjectInput
@@ -39,7 +63,10 @@ export async function createProject(
       techs,
       thumbnail,
       images,
+      ...caseStudy
     } = parsed.data;
+
+    if (await isSlugTaken(caseStudy.slug)) return slugTaken;
 
     const thumbnailBuffer = Buffer.from(
       await thumbnail.arrayBuffer()
@@ -89,6 +116,7 @@ export async function createProject(
           url: thumbnailResult.secure_url,
         },
         images: imageResults,
+        ...caseStudyFields(caseStudy),
       });
     });
 
@@ -140,6 +168,7 @@ export async function updateProject(
       techs,
       thumbnail,
       images,
+      ...caseStudy
     } = parsed.data;
 
     if (!Types.ObjectId.isValid(id)) {
@@ -149,6 +178,8 @@ export async function updateProject(
         error: "Invalid project ID.",
       };
     }
+
+    if (await isSlugTaken(caseStudy.slug, id)) return slugTaken;
 
     const result = await withDb(async () => {
       const project =
@@ -280,6 +311,7 @@ export async function updateProject(
         updatedThumbnail;
 
       project.set("images", finalImages);
+      project.set(caseStudyFields(caseStudy));
 
       await project.save();
 

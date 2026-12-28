@@ -6,6 +6,7 @@ import * as z from "zod";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { ProjectCaseStudyFields } from "./project-case-study-fields";
 import { Textarea } from "../ui/textarea";
 import { useEffect, useRef, useState } from "react";
 import { Separator } from "../ui/separator";
@@ -46,7 +47,17 @@ export const EditProjectModal = () => {
             repoLink: '',
             techs: [],
             thumbnail: undefined,
-            images: []
+            images: [],
+            slug: '',
+            featured: false,
+            order: '',
+            kind: '',
+            year: '',
+            summary: '',
+            role: '',
+            problem: '',
+            decisions: '',
+            result: ''
         }
     });
 
@@ -110,6 +121,16 @@ export const EditProjectModal = () => {
                             image.caption,
                     })
                 ) ?? [],
+            slug: projectData.slug ?? "",
+            featured: projectData.featured ?? false,
+            order: projectData.order ?? "",
+            kind: projectData.kind ?? "",
+            year: projectData.year ?? "",
+            summary: projectData.summary ?? "",
+            role: projectData.role ?? "",
+            problem: projectData.problem ?? "",
+            decisions: projectData.decisions?.join("\n") ?? "",
+            result: projectData.result ?? "",
         });
     }, [isModalOpen, projectData, form]);
 
@@ -631,10 +652,15 @@ export const EditProjectModal = () => {
                             )}
                         </div>
 
+                        <ProjectCaseStudyFields
+                            register={(name) => form.register(name)}
+                            errors={form.formState.errors}
+                        />
+
                         {serverError && (
                             <div
                                 role="alert"
-                                className="rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-400"
+                                className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
                             >
                                 {serverError}
                             </div>

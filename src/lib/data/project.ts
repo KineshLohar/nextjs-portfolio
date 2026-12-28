@@ -4,11 +4,13 @@ import snapshot from "@/content/snapshot";
 import connectDB from "@/db/connectDB";
 import ProjectModel from "@/models/ProjectsModel";
 import type { ServerResponse } from "@/types/action-response.types";
-import type { ProjectType } from "@/types/project.types";
+import type { ProjectCaseStudy, ProjectType } from "@/types/project.types";
+import { caseStudyDrafts, replacedThumbnails, titleDrafts } from "@/content/case-studies";
+import { slugify } from "@/lib/slugify";
 import type { Types } from "mongoose";
 import { cacheLife, cacheTag } from "next/cache";
 
-type ProjectQueryResult = {
+type ProjectQueryResult = ProjectCaseStudy & {
     _id: Types.ObjectId;
     title: string;
     description: string;
@@ -39,10 +41,31 @@ type ProjectQueryResult = {
 function serializeProject(
     project: ProjectQueryResult
 ): ProjectType {
-    return {
-        _id: project._id.toString(),
+    const id = project._id.toString();
+    const draft = caseStudyDrafts[id] ?? {};
+    const title = titleDrafts[project.title] ?? project.title;
+    const thumbnailId = project.thumbnail.id;
 
-        title: project.title,
+    return {
+        _id: id,
+
+        title,
+
+        slug: project.slug ?? draft.slug ?? slugify(title),
+        featured: project.featured ?? draft.featured,
+        order: project.order ?? draft.order,
+        kind: project.kind ?? draft.kind,
+        year: project.year ?? draft.year,
+        summary: project.summary ?? draft.summary,
+        role: project.role ?? draft.role,
+        problem: project.problem ?? draft.problem,
+        decisions: project.decisions ?? draft.decisions,
+        result: project.result ?? draft.result,
+
+        image:
+            thumbnailId in replacedThumbnails
+                ? replacedThumbnails[thumbnailId]
+                : project.thumbnail.url,
 
         description: project.description,
 
@@ -76,45 +99,6 @@ function serializeProject(
     };
 }
 
-export async function getFeaturedProjects(): Promise<
-    ServerResponse<ProjectType[]>
-> {
-    "use cache";
-
-    // Projects include skill names and logos.
-    cacheTag("projects", "skills");
-
-    try {
-        await connectDB();
-
-        const projects = await ProjectModel.find()
-            .sort({ createdAt: -1 })
-            .limit(3)
-            .populate("techs", "_id skill logo")
-            .lean<ProjectQueryResult[]>();
-
-        const data: ProjectType[] = projects.map(serializeProject);
-
-        cacheLife("max");
-
-        return {
-            success: true,
-            data,
-            error: null,
-        };
-    } catch (error) {
-        console.error("[getFeaturedProjects]", error);
-        cacheLife("minutes");
-
-        return {
-            success: true,
-            data: snapshot.projects.slice(0, 3),
-            error: null,
-            isFallback: true,
-        };
-    }
-}
-
 export async function getProjects(): Promise<
     ServerResponse<ProjectType[]>
 > {
@@ -135,7 +119,9 @@ export async function getProjects(): Promise<
 
         return {
             success: true,
-            data: projects.map(serializeProject),
+            data: projects
+                .map(serializeProject)
+                .sort((a, b) => (a.order ?? 999) - (b.order ?? 999)),
             error: null,
         };
     } catch (error) {

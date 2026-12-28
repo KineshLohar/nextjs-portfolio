@@ -7,6 +7,7 @@ import * as z from "zod";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { ProjectCaseStudyFields } from "./project-case-study-fields";
 import { MultiSelect } from "../ui/multi-select";
 import { Textarea } from "../ui/textarea";
 import { createProject } from "@/lib/server-actions/project.server";
@@ -40,7 +41,17 @@ export const AddProjectModal = () => {
             repoLink: '',
             techs: [],
             thumbnail: undefined,
-            images: []
+            images: [],
+            slug: '',
+            featured: false,
+            order: '',
+            kind: '',
+            year: '',
+            summary: '',
+            role: '',
+            problem: '',
+            decisions: '',
+            result: ''
         }
     });
 
@@ -512,10 +523,15 @@ export const AddProjectModal = () => {
                             </Button>
                         </div>
                     </div>
+                    <ProjectCaseStudyFields
+                        register={(name) => form.register(name)}
+                        errors={form.formState.errors}
+                    />
+
                     {serverError && (
                         <div
                             role="alert"
-                            className="rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-400"
+                            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
                         >
                             {serverError}
                         </div>
