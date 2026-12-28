@@ -1,5 +1,4 @@
-// src/lib/server-auth.ts
-"use server"
+import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -14,12 +13,6 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value;
 
-    console.log("[AUTH] token:", token ? "EXISTS" : "MISSING");
-    console.log(
-        "[AUTH] secret:",
-        process.env.TOKEN_SECRET ? "EXISTS" : "MISSING"
-    );
-
     if (!token) {
         return null;
     }
@@ -33,15 +26,12 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     try {
         const decoded = jwt.verify(token, secret);
 
-        console.log("[AUTH] JWT VERIFIED", decoded);
-
         if (
             typeof decoded !== "object" ||
             decoded === null ||
             !("id" in decoded) ||
             !("email" in decoded)
         ) {
-            console.log("[AUTH] INVALID PAYLOAD");
             return null;
         }
 
@@ -49,8 +39,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
             id: String(decoded.id),
             email: String(decoded.email),
         };
-    } catch (error) {
-        console.error("[AUTH] JWT FAILED", error);
+    } catch {
         return null;
     }
 }

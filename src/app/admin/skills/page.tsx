@@ -1,8 +1,10 @@
 import { OpenModalButton } from "@/components/open-modal-button";
 import SkillsTable from "@/components/skills/skills-table";
 import { getAdminSkills } from "@/lib/data/skills";
+import { requireAuth } from "@/lib/server-auth";
 
 export default async function Skills() {
+    await requireAuth();
 
     const response = await getAdminSkills();
 

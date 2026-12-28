@@ -1,8 +1,11 @@
 import { OpenModalButton } from "@/components/open-modal-button";
 import PDFViewer from "@/components/PDFViewer";
 import { getResume } from "@/lib/data/resume";
+import { requireAuth } from "@/lib/server-auth";
 
 export default async function Resume() {
+    await requireAuth();
+
     const response = await getResume();
 
     if (!response.success) {

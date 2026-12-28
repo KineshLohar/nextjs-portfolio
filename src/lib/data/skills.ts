@@ -1,6 +1,7 @@
-"use server";
+import "server-only";
 
 import connectDB from "@/db/connectDB";
+import { requireAuth } from "@/lib/server-auth";
 import Skill from "@/models/SkillModel";
 import type { ServerResponse } from "@/types/action-response.types";
 import type { SkillAggregationItem, SkillData, SkillSectionType } from "@/types/skill.types";
@@ -20,10 +21,7 @@ type SkillAggregationResult = {
 export async function getAdminSkills(): Promise<
     ServerResponse<SkillData[]>
 > {
-    "use cache";
-
-    cacheLife("max");
-    cacheTag("skills");
+    await requireAuth();
 
     try {
         await connectDB();

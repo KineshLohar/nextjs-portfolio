@@ -23,6 +23,8 @@ export async function getSkillOptions(): Promise<
 > {
 
   try {
+    await requireAuth();
+
     await connectDB();
 
     const skills = await Skill.find(

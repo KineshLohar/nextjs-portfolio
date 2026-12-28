@@ -1,8 +1,7 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
-
 import connectDB from "@/db/connectDB";
+import { requireAuth } from "@/lib/server-auth";
 import ContactRequest from "@/models/ContactRequestModel";
 
 import type { ServerResponse } from "@/types/action-response.types";
@@ -24,10 +23,8 @@ type ContactRequestQuery = {
 export async function getContactRequests(): Promise<
     ServerResponse<ContactRequestData[]>
 > {
-    "use cache";
-
-    cacheLife("max");
-    cacheTag("contact-requests");
+    // Private data: checked here as well as in the page, and never cached.
+    await requireAuth();
 
     try {
         await connectDB();

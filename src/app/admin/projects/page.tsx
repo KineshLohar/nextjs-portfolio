@@ -8,8 +8,11 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { getProjects } from "@/lib/data/project";
+import { requireAuth } from "@/lib/server-auth";
 
 export default async function Projects() {
+    await requireAuth();
+
     const response = await getProjects();
 
     if (!response.success) {

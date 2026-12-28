@@ -7,8 +7,11 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { getContactRequests } from "@/lib/data/contact-requests";
+import { requireAuth } from "@/lib/server-auth";
 
 export default async function ContactRequests() {
+    await requireAuth();
+
     const response = await getContactRequests();
 
     if (!response.success) {

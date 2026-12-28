@@ -2,8 +2,10 @@ import { ActionDropdownList } from "@/components/action-dropdown-list";
 import { OpenModalButton } from "@/components/open-modal-button";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { getEducationCertifications } from "@/lib/data/education-certification";
+import { requireAuth } from "@/lib/server-auth";
 
 export default async function EducationCertifications() {
+    await requireAuth();
 
     const response = await getEducationCertifications();
 
