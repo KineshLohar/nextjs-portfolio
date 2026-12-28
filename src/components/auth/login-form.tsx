@@ -47,17 +47,9 @@ export const LoginForm = () => {
     });
 
     useEffect(() => {
-        console.log(
-            "[LOGIN] state:",
-            state.success,
-            state.error
-        );
-
         if (!state.success) {
             return;
         }
-
-        console.log("[LOGIN] REDIRECTING TO ADMIN");
 
         form.reset();
         window.location.replace("/admin/work-experience");

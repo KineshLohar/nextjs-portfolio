@@ -4,6 +4,7 @@ import "server-only";
 
 import connectDB from "@/db/connectDB";
 import ContactRequest from "@/models/ContactRequestModel";
+import { isRateLimited } from "@/lib/rate-limit";
 import { sendMail } from "@/lib/send-mail";
 import type { ServerResponse } from "@/types/action-response.types";
 import {
@@ -26,6 +27,24 @@ export async function createContactRequest(
                 error:
                     parsed.error.issues[0]?.message ??
                     "Invalid contact form data.",
+            } satisfies ServerResponse<never>;
+        }
+
+        // Only bots fill the hidden field. Let them think it worked.
+        if (parsed.data.website) {
+            return {
+                success: true,
+                data: null,
+                error: null,
+            } satisfies ServerResponse<null>;
+        }
+
+        if (await isRateLimited("contact", 5, 60 * 60 * 1000)) {
+            return {
+                success: false,
+                data: null,
+                error:
+                    "Too many messages. Please try again in an hour.",
             } satisfies ServerResponse<never>;
         }
 
@@ -90,12 +109,20 @@ export async function createContactRequest(
             </div>
         `;
 
-        await sendMail({
-            email,
-            subject: emailSubject,
-            text: emailText,
-            html: emailHtml,
-        });
+        // The message is already saved, so a mail failure must not make the visitor resend it.
+        try {
+            await sendMail({
+                replyTo: email,
+                subject: emailSubject,
+                text: emailText,
+                html: emailHtml,
+            });
+        } catch (error) {
+            console.error(
+                "[createContactRequest] Mail not sent:",
+                error instanceof Error ? error.message : "unknown error"
+            );
+        }
 
         return {
             success: true,

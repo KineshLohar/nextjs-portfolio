@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 
 import connectDB from "@/db/connectDB";
+import { isRateLimited } from "@/lib/rate-limit";
 import User from "@/models/UserModel";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -50,6 +51,13 @@ export async function login(
   const { email, password } = result.data;
 
   try {
+    if (await isRateLimited("login", 10, 15 * 60 * 1000)) {
+      return {
+        success: false,
+        error: "Too many attempts. Please try again in 15 minutes.",
+      };
+    }
+
     await connectDB();
 
     const user = await User.findOne({

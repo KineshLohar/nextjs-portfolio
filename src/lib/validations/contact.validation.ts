@@ -17,6 +17,9 @@ export const contactSchema = z.object({
         .trim()
         .min(1, "Message is required.")
         .max(5000, "Message is too long."),
+
+    // Honeypot: hidden from people, so it should stay empty.
+    website: z.string().max(200).optional(),
 });
 
 export type ContactInput =

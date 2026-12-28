@@ -22,7 +22,8 @@ export const ContactForm = () => {
         defaultValues: {
             fullName: '',
             email: '',
-            message: ''
+            message: '',
+            website: ''
         }
 
     })
@@ -191,6 +192,15 @@ export const ContactForm = () => {
                             )}
                         </Field>
                     )}
+                />
+
+                <input
+                    {...form.register("website")}
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="absolute -left-[9999px] h-px w-px"
                 />
 
                 <div className="flex w-full items-center justify-end">
