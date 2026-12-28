@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { createContactRequest, type ContactState } from "@/lib/server-actions/contact.server";
+import { CONTACT_NEWS, type ContactNews } from "@/scene/types";
 import { mainButton } from "./button-link";
 
 const fields = [
@@ -21,8 +22,15 @@ export function ContactForm() {
     "/#contact-form"
   );
 
+  // The live scene carries the message in, or looks at the field that needs help.
+  useEffect(() => {
+    const wrong = fields.find(({ name }) => state.errors?.[name]);
+    const detail: ContactNews | null = state.status === "success" ? { status: "sent" } : wrong ? { status: "error", field: wrong.name } : null;
+    if (detail) document.dispatchEvent(new CustomEvent(CONTACT_NEWS, { detail }));
+  }, [state]);
+
   return (
-    <form id="contact-form" action={action} noValidate className="mt-10 max-w-2xl scroll-mt-8 lg:mt-2">
+    <form id="contact-form" action={action} noValidate className="mt-8 max-w-2xl scroll-mt-8">
       {/* Taking focus announces the result to screen readers. */}
       {!pending && state.message && (
         <p

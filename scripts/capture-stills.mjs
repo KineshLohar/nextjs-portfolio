@@ -21,29 +21,49 @@ const chrome = [
 if (!chrome) throw new Error("Chrome not found. Set CHROME to its path.");
 
 const page = /* html */ `<!doctype html>
+<section id="skills" hidden><details open></details><details></details><details></details><details></details><details></details></section>
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 <script type="module">
   import { levels } from "/scene/quality";
   import { createStudio } from "/scene/studio";
-  import { loadHero, shots } from "/scene/scenes/hero";
+  import { heroCuts, loadStory } from "/scene/scenes/story";
   const send = (path, body) => fetch(path, { method: "POST", body });
   try {
+    const story = ["hero", "about", "skills", "experience", "experience", "contact"].map((beat) => {
+      const text = document.createElement("div");
+      text.dataset.beat = beat;
+      return text;
+    });
+    async function save(canvas, name, width) {
+      const blob = await new Promise((done) => canvas.toBlob(done));
+      await send("/still/" + name + "/" + width, blob);
+    }
     // Phones get the lighter models, so their still shows those as well.
     for (const [shape, level, width] of [["wide", "high", 1250], ["tall", "medium", 744]]) {
       const canvas = document.createElement("canvas");
       const studio = createStudio(canvas, levels[level]);
-      const scene = await loadHero(studio);
-      const { cut } = shots[shape];
+      const scene = await loadStory(studio, story);
+      const cut = heroCuts[shape];
       const area = { width, height: Math.round((width * cut.height) / cut.width) };
       // Drawn twice as large, and made smaller afterwards: the still has the clean edges of a sharp screen.
       studio.setSize(area.width, area.height, 2);
-      scene.place(area, { left: 0, top: 0, ...area }, shape);
+      scene.fit(area, { left: 0, top: 0, ...area }, { phone: shape === "tall", beside: false });
       for (const [name, rested] of [["hero-" + shape, true], ["hero-" + shape + "-start", false]]) {
         scene.enter(rested);
-        scene.update({ step: 0, progress: 0, pointer: null, speed: 0 });
+        scene.update({ step: 0, place: 0, read: 0, pointer: null, speed: 0 });
         studio.render(scene.scene, scene.camera);
-        const blob = await new Promise((done) => canvas.toBlob(done));
-        await send("/still/" + name + "/" + width, blob);
+        await save(canvas, name, width);
+      }
+      if (shape === "wide") {
+        const [width, height] = [900, 800];
+        studio.setSize(width, height, 2);
+        scene.fit({ width, height }, { left: 0, top: 0, width, height }, { phone: false, beside: false });
+        for (const [place, name] of [[1, "about"], [2, "skills"], [3, "experience"], [5, "contact"]]) {
+          // K27 needs a moment to turn its head, and the open layer to come out.
+          for (let i = 0; i < 120; i++) scene.update({ step: 16, place, read: 0.5, pointer: null, speed: 0 });
+          studio.render(scene.scene, scene.camera);
+          await save(canvas, name, width);
+        }
       }
       scene.dispose();
       studio.dispose();

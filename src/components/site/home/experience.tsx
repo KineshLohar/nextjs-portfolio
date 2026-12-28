@@ -2,6 +2,7 @@ import { getEducationCertifications } from "@/lib/data/education-certification";
 import { getWorkExperiences } from "@/lib/data/work-experience";
 import { descriptionLines, monthSpan, yearSpan } from "@/lib/format";
 import { ButtonLink } from "../button-link";
+import { SceneStill } from "../scene-still";
 
 /** Jobs and the degree, newest first. School certificates are on the resume page. */
 export async function Experience() {
@@ -28,30 +29,37 @@ export async function Experience() {
   ].sort((a, b) => b.start.localeCompare(a.start));
 
   return (
-    <section id="experience" aria-labelledby="experience-title" className="gutter py-16 lg:py-28">
-      <h2 id="experience-title" className="display text-section">
-        How I got here
-      </h2>
-      <ol className="mt-10 lg:mt-16">
-        {entries.map((entry) => (
-          <li key={entry.id} className="border-t py-8 lg:grid lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:py-12">
-            <p className="text-ink-soft">{entry.dates}</p>
-            <div className="mt-2 lg:mt-0">
-              <h3 className="max-w-[24ch] text-item leading-tight font-bold">{entry.title}</h3>
-              <div className="mt-3">
-                {entry.lines.map((line) => (
-                  <p key={line} className="text-ink-soft">
-                    {line}
-                  </p>
-                ))}
+    <section id="experience" aria-labelledby="experience-title" className="chapter">
+      <div>
+        <ol>
+          {entries.map((entry, i) => (
+            <li key={entry.id} data-beat="experience" className="beat">
+              {i === 0 && (
+                <h2 id="experience-title" className="display mb-10 text-section lg:mb-14">
+                  How I got here
+                </h2>
+              )}
+              <p className="text-ink-soft">{entry.dates}</p>
+              <div className="mt-2">
+                <h3 className="max-w-[24ch] text-item leading-tight font-bold">{entry.title}</h3>
+                <div className="mt-3">
+                  {entry.lines.map((line) => (
+                    <p key={line} className="text-ink-soft">
+                      {line}
+                    </p>
+                  ))}
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <ButtonLink href="/resume" second className="mt-4">
-        See resume and education
-      </ButtonLink>
+              {i === entries.length - 1 && (
+                <ButtonLink href="/resume" second className="mt-10">
+                  See resume and education
+                </ButtonLink>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <SceneStill scene="experience" />
     </section>
   );
 }

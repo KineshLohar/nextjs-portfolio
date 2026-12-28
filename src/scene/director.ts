@@ -1,8 +1,11 @@
 import { addTask, wake } from "./loop";
 import { levels, steps } from "./quality";
-import { loadHero, shots } from "./scenes/hero";
+import { clamp, damp } from "./ease";
+import { loadStory } from "./scenes/story";
 import { createStudio, type Studio } from "./studio";
-import type { Input, StageScene } from "./types";
+import type { Input, LoadScene, Point, StageScene } from "./types";
+
+const scenes: Record<string, LoadScene> = { story: loadStory };
 
 /** Below this many frames a second the picture gets lighter. Phones that save battery run at 30. */
 const ENOUGH = { high: 50, medium: 26 };
@@ -21,7 +24,12 @@ export class Director {
   private events = new AbortController();
   private sizes = new ResizeObserver(() => this.place());
   private phone = matchMedia("(max-width: 39.99rem)");
-  private pointer: Input["pointer"] = null;
+  private wide = matchMedia("(min-width: 64rem)");
+  private pointer: MouseEvent | null = null;
+  /** The texts of the page, and the scroll positions between which each is being read. */
+  private beats: HTMLElement[] = [];
+  private stops: [number, number][] = [];
+  private at: number | null = null;
   private last = 0;
   private scrolled = scrollY;
   /** Where in the list of steps this device is. */
@@ -33,7 +41,7 @@ export class Director {
   /** Calls `giveUp` when this device cannot show live scenes after all. */
   constructor(
     level: keyof typeof levels,
-    private giveUp: () => void
+    private giveUp: () => void,
   ) {
     this.step = steps.findIndex((step) => step.level === level);
     // A lighter picture on the way down keeps the models that are already there.
@@ -43,9 +51,28 @@ export class Director {
     document.addEventListener("visibilitychange", () => this.wake(), { signal });
     matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", ({ matches }) => matches && giveUp(), { signal });
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      addEventListener("pointermove", (event) => (this.pointer = this.towards(event)), { passive: true, signal });
+      addEventListener("pointermove", (event) => (this.pointer = event), { passive: true, signal });
       document.documentElement.addEventListener("pointerleave", () => (this.pointer = null), { signal });
     }
+    // The texts lie over the scene, so the page itself listens for touches of the scene.
+    document.addEventListener(
+      "click",
+      (event) => {
+        const { target } = event;
+        if (
+          !(target instanceof Element) ||
+          !this.slot?.parentElement?.contains(target) ||
+          target.closest("a, button, input, textarea, label, summary")
+        )
+          return;
+        const { height } = this.slot.getBoundingClientRect();
+        const at = this.onCanvas(event);
+        if (at.y > 0 && at.y < height) this.stage?.tap(at);
+      },
+      { signal },
+    );
+    // On a very low screen the page shows stills.
+    matchMedia("(min-height: 30rem)").addEventListener("change", () => this.refresh(), { signal });
     this.removeTask = addTask(this.tick);
     this.refresh();
   }
@@ -78,14 +105,15 @@ export class Director {
     this.canvas = canvas;
     try {
       studio = createStudio(canvas, { ...levels[steps[this.step].level], suffix: this.suffix });
-      stage = await loadHero(studio);
+      this.beats = [...document.querySelectorAll<HTMLElement>("[data-beat]")];
+      stage = await scenes[slot.dataset.scene!](studio, this.beats);
       if (!stale()) {
         this.studio = studio;
         this.stage = stage;
         this.place();
         // Whoever has scrolled past the start does not need to see it.
         stage.enter(rested || scrollY > innerHeight / 3);
-        stage.update({ step: 0, progress: 0, pointer: null, speed: 0 });
+        stage.update(this.input(0));
         await studio.renderer.compileAsync(stage.scene, stage.camera);
       }
       if (stale()) {
@@ -98,10 +126,8 @@ export class Director {
       slot.append(canvas);
       this.place();
       this.sizes.observe(slot);
-      canvas.addEventListener("click", (event) => {
-        const { x, y } = this.towards(event);
-        stage?.tap(x, y);
-      });
+      // The texts move when a font arrives, a layer opens or an error appears.
+      this.sizes.observe(slot.parentElement!);
       canvas.addEventListener("webglcontextlost", () => this.canvas === canvas && this.giveUp());
       this.slow = { time: -MEASURE, frames: 0, rounds: 0 };
       this.last = 0;
@@ -127,42 +153,81 @@ export class Director {
     this.stage?.dispose();
     this.studio?.dispose();
     this.stage = this.studio = this.canvas = null;
+    this.at = null;
   }
 
-  /** Lines the live picture up with the still below it. */
+  /** Lines the live picture up with the still, and finds the texts. */
   private place() {
     const { slot, canvas, studio, stage } = this;
     if (!slot || !canvas || !studio || !stage || !inSight(slot)) return;
-    const shape = this.phone.matches ? "tall" : "wide";
-    const { cut } = shots[shape];
-    const box = slot.getBoundingClientRect();
-    // Before the canvas is on the page, its size is that of the slot.
-    const area = canvas.isConnected ? canvas.getBoundingClientRect() : box;
-    // The same as "object-fit: contain".
-    const zoom = Math.min(box.width / cut.width, box.height / cut.height);
-    const [width, height] = [cut.width * zoom, cut.height * zoom];
-    const still = { left: box.left - area.left + (box.width - width) / 2, top: box.top - area.top + (box.height - height) / 2, width, height };
+    const beside = this.wide.matches;
+    // Where the slot is before it sticks to the top of the screen.
+    slot.style.position = "relative";
+    const area = slot.getBoundingClientRect();
+    slot.style.position = "";
+    const still = document.querySelector("[data-fit]")!.getBoundingClientRect();
     studio.setSize(area.width, area.height, Math.min(devicePixelRatio, steps[this.step].ratio));
-    stage.place(area, still, shape);
+    stage.fit(
+      area,
+      { left: still.left - area.left, top: still.top - area.top, width: still.width, height: still.height },
+      { phone: this.phone.matches, beside },
+    );
+
+    // A text is read in the part of the screen that the scene leaves free.
+    const top = beside ? 0 : area.height;
+    const free = innerHeight - top;
+    const end = document.documentElement.scrollHeight - innerHeight;
+    let last = 0;
+    this.stops = this.beats.map((beat, i) => {
+      // The first text leaves before anything passes over it. On phones, its picture first scrolls up to its place.
+      if (!i) return [0, (last = beside ? free * 0.2 : area.top + scrollY)];
+      const box = beat.getBoundingClientRect();
+      const first = box.top + scrollY - top;
+      const centre = first + box.height / 2 - free / 2;
+      const from = Math.min(centre, first - free * 0.15) - free * 0.2;
+      const to = Math.max(centre, first + box.height - free * 0.85) + free * 0.2;
+      const stop: [number, number] = [clamp(from, last + 1, Math.max(last + 1, end - 1)), 0];
+      stop[1] = last = clamp(to, stop[0], Math.max(stop[0], end));
+      return stop;
+    });
     if (canvas.isConnected) {
-      stage.update({ ...this.input(0), step: 0 });
+      stage.update(this.input(0));
       studio.render(stage.scene, stage.camera);
     }
   }
 
-  /** Where something on the screen is, seen from the middle of the scene: from -1 to 1. */
-  private towards({ clientX, clientY }: MouseEvent) {
-    const box = this.slot?.getBoundingClientRect();
-    if (!box) return { x: 0, y: 0 };
-    const limit = (n: number) => Math.max(-1, Math.min(1, n));
-    return { x: limit((clientX - box.left - box.width * 0.35) / (innerWidth / 2)), y: limit((clientY - box.top - box.height / 2) / (innerHeight / 2)) };
+  /** Where the visitor is on one long line: every text takes one step, and every way to the next one too. */
+  private reading() {
+    const { stops } = this;
+    const next = stops.findIndex(([from]) => from > scrollY);
+    const now = next < 0 ? stops.length - 1 : Math.max(0, next - 1);
+    const [from, to] = stops[now];
+    if (scrollY <= to || next < 0) return now * 2 + (to > from ? clamp((scrollY - from) / (to - from), 0, 1) : 0);
+    return now * 2 + 1 + (scrollY - to) / (stops[next][0] - to);
+  }
+
+  private onCanvas({ clientX, clientY }: MouseEvent): Point {
+    const box = this.slot!.getBoundingClientRect();
+    return { x: clientX - box.left, y: clientY - box.top };
   }
 
   private input(step: number): Input {
-    const box = this.slot!.getBoundingClientRect();
     const speed = step ? ((scrollY - this.scrolled) / innerHeight / step) * 1000 : 0;
     this.scrolled = scrollY;
-    return { step, progress: Math.max(0, Math.min(1, -box.top / box.height)), pointer: this.pointer, speed };
+    const goal = this.reading();
+    // Takes the edge off a jump, but does not play the whole story for it.
+    const near = step > 0 && this.at !== null && Math.abs(goal - this.at) < 3;
+    this.at = near ? damp(this.at!, goal, 14, step / 1000) : goal;
+    if (Math.abs(this.at - goal) < 0.0005) this.at = goal;
+    const text = Math.floor(this.at / 2);
+    const rest = this.at - text * 2;
+    return {
+      step,
+      place: text + Math.max(0, rest - 1),
+      read: Math.min(1, rest),
+      pointer: this.pointer && this.onCanvas(this.pointer),
+      speed,
+    };
   }
 
   private wake() {
@@ -202,7 +267,10 @@ export class Director {
     this.slow = { time: -MEASURE / 3, frames: 0, rounds: 0 };
     const { level, ratio } = steps[this.step];
     // Skip the steps that would change nothing on this screen.
-    const next = steps.findIndex((step, i) => i > this.step && (step.level !== level || Math.min(step.ratio, devicePixelRatio) < Math.min(ratio, devicePixelRatio)));
+    const next = steps.findIndex(
+      (step, i) =>
+        i > this.step && (step.level !== level || Math.min(step.ratio, devicePixelRatio) < Math.min(ratio, devicePixelRatio)),
+    );
     if (next < 0) return this.giveUp();
     this.step = next;
     if (steps[next].level === level) return this.place();
