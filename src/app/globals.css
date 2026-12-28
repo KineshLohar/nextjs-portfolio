@@ -101,8 +101,19 @@
   padding-inline: clamp(1rem, 5vw, 5rem);
 }
 
+/* A line that draws itself under a link. */
+@utility draw-line {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(50% + 0.58em) / 0 2px;
+  transition: background-size 0.25s;
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 2px;
+  }
+}
+
 @utility prose-link {
-  @apply text-peach-plaster underline decoration-1 underline-offset-4 hover:decoration-2;
+  @apply draw-line text-peach-plaster underline decoration-1 underline-offset-4;
 }
 
 @layer components {
@@ -151,9 +162,38 @@
   }
 }
 
+/* A project's picture grows into its place on the next page. The rest of the page stays live, so every link works at once. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.picture) {
+  z-index: 1;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+::view-transition-old(.picture),
+::view-transition-new(.picture) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

@@ -20,9 +20,9 @@ function Exhibit({ project, index }: { project: ProjectType; index: number }) {
 
   return (
     <article className={cn("lg:grid", hanging.row)}>
-      <SceneSlot stop="gallery" index={index} className={cn("h-44 sm:h-60 lg:h-full", index % 2 === 0 && "lg:order-last")} />
+      <SceneSlot stop="gallery" index={index} project={project.slug} className={cn("h-44 sm:h-60 lg:h-full", index % 2 === 0 && "lg:order-last")} />
       <div className="gutter lg:py-10">
-        <ProjectPicture project={project} sizes={hanging.sizes} />
+        <ProjectPicture project={project} sizes={hanging.sizes} link />
         <h3 className="display mt-6 text-item">{project.title}</h3>
         <div className="mt-4 max-w-[60ch] space-y-3">
           <p>{project.summary ?? project.description}</p>

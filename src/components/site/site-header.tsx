@@ -22,7 +22,7 @@ export function SiteHeader() {
         <ul className="flex gap-4 sm:gap-8">
           {siteLinks.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} className="flex min-h-11 items-center underline-offset-8 hover:underline">
+              <Link href={link.href} className="flex min-h-11 items-center draw-line">
                 {link.name}
               </Link>
             </li>

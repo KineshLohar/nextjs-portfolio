@@ -16,7 +16,7 @@ function MainProject({ project, eager }: { project: ProjectType; eager: boolean 
         project.slug === "eventflow" ? "xl:grid-cols-[1.3fr_1fr]" : "lg:grid-cols-[1.3fr_1fr]"
       )}
     >
-      <ProjectPicture project={project} sizes="(min-width: 1024px) 52vw, 92vw" eager={eager} />
+      <ProjectPicture project={project} sizes="(min-width: 1024px) 52vw, 92vw" eager={eager} link />
       <div>
         <h3 className="display text-item">
           <Link href={`/projects/${project.slug}`} className="hover:text-lit-window">
@@ -38,7 +38,7 @@ function MainProject({ project, eager }: { project: ProjectType; eager: boolean 
 function PracticeBuild({ project }: { project: ProjectType }) {
   return (
     <li className="grid items-start gap-x-6 gap-y-3 border-t py-6 sm:grid-cols-[12rem_1fr]">
-      <ProjectPicture project={project} sizes="(min-width: 640px) 12rem, 92vw" className="rounded-tr-3xl" />
+      <ProjectPicture project={project} sizes="(min-width: 640px) 12rem, 92vw" link className="rounded-tr-3xl" />
       <div>
         <h3 className="text-xl font-bold">
           <Link href={`/projects/${project.slug}`} className="prose-link inline-flex min-h-11 items-center">

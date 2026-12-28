@@ -9,7 +9,7 @@ export function SiteFooter() {
       <ul className="flex flex-wrap gap-x-6">
         {siteLinks.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="flex min-h-11 items-center underline-offset-4 hover:underline">
+            <Link href={link.href} className="flex min-h-11 items-center draw-line">
               {link.name}
             </Link>
           </li>
