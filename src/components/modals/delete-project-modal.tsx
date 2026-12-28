@@ -98,7 +98,7 @@ export const DeleteProjectModal = () => {
                 {serverError && (
                     <div
                         role="alert"
-                        className="mt-2 rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-400"
+                        className="mt-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
                     >
                         {serverError}
                     </div>

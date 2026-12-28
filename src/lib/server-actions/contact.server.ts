@@ -2,6 +2,8 @@
 
 import "server-only";
 
+import { z } from "zod";
+
 import connectDB from "@/db/connectDB";
 import ContactRequest from "@/models/ContactRequestModel";
 import { isRateLimited } from "@/lib/rate-limit";
@@ -13,39 +15,69 @@ import {
 } from "@/lib/validations/contact.validation";
 import { requireAuth } from "../server-auth";
 
+export type ContactState = {
+    status: "idle" | "success" | "error";
+    message?: string;
+    errors?: Partial<Record<keyof ContactInput, string>>;
+    /** What the visitor typed, so an error never empties the form. */
+    values?: Partial<ContactInput>;
+};
+
+const sent: ContactState = {
+    status: "success",
+    message:
+        "Thank you. Your message has arrived, and I will reply by email.",
+};
+
 export async function createContactRequest(
-    input: ContactInput
-) {
+    _previous: ContactState,
+    formData: FormData
+): Promise<ContactState> {
+    const text = (name: keyof ContactInput) => {
+        const value = formData.get(name);
+        return typeof value === "string" ? value : "";
+    };
+    const values = {
+        fullName: text("fullName"),
+        email: text("email"),
+        message: text("message"),
+    };
+    const failed = (message: string): ContactState => ({
+        status: "error",
+        message,
+        values,
+    });
+
     try {
-        const parsed =
-            contactSchema.safeParse(input);
+        const parsed = contactSchema.safeParse({
+            ...values,
+            website: text("website"),
+        });
 
         if (!parsed.success) {
+            const { fieldErrors } = z.flattenError(parsed.error);
+
             return {
-                success: false,
-                data: null,
-                error:
-                    parsed.error.issues[0]?.message ??
-                    "Invalid contact form data.",
-            } satisfies ServerResponse<never>;
+                ...failed(
+                    "Your message was not sent. Please correct the fields marked below."
+                ),
+                errors: {
+                    fullName: fieldErrors.fullName?.[0],
+                    email: fieldErrors.email?.[0],
+                    message: fieldErrors.message?.[0],
+                },
+            };
         }
 
         // Only bots fill the hidden field. Let them think it worked.
         if (parsed.data.website) {
-            return {
-                success: true,
-                data: null,
-                error: null,
-            } satisfies ServerResponse<null>;
+            return sent;
         }
 
         if (await isRateLimited("contact", 5, 60 * 60 * 1000)) {
-            return {
-                success: false,
-                data: null,
-                error:
-                    "Too many messages. Please try again in an hour.",
-            } satisfies ServerResponse<never>;
+            return failed(
+                "Too many messages came from your connection in the last hour. Please try again later."
+            );
         }
 
         await connectDB();
@@ -56,21 +88,11 @@ export async function createContactRequest(
             message,
         } = parsed.data;
 
-        const contactRequest =
-            await ContactRequest.create({
-                fullName,
-                email,
-                message,
-            });
-
-        if (!contactRequest) {
-            return {
-                success: false,
-                data: null,
-                error:
-                    "Unable to create contact request.",
-            } satisfies ServerResponse<never>;
-        }
+        await ContactRequest.create({
+            fullName,
+            email,
+            message,
+        });
 
         const emailSubject =
             `New Contact Request from ${fullName}`;
@@ -124,23 +146,16 @@ export async function createContactRequest(
             );
         }
 
-        return {
-            success: true,
-            data: null,
-            error: null,
-        } satisfies ServerResponse<null>;
+        return sent;
     } catch (error) {
         console.error(
             "[createContactRequest]",
             error
         );
 
-        return {
-            success: false,
-            data: null,
-            error:
-                "Failed to send your message. Please try again.",
-        } satisfies ServerResponse<never>;
+        return failed(
+            "Your message was not sent because something went wrong here. Please try again."
+        );
     }
 }
 

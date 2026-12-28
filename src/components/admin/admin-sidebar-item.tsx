@@ -30,8 +30,8 @@ export const AdminSidebarItem = ({ route, label, id, icon }: {
             key={id}
             href={route}
             className={cn(
-                "flex items-center gap-2 text-sm w-full px-4 py-2.5 rounded-md text-black dark:text-white hover:bg-gray-100 transition dark:hover:bg-zinc-700/60",
-                pathname === route && "bg-gray-100 dark:bg-zinc-700/50"
+                "flex items-center gap-2 text-sm w-full px-4 py-2.5 rounded-md hover:bg-accent transition-colors",
+                pathname === route && "bg-accent font-semibold"
             )}
         >
             {iconMap[icon]}

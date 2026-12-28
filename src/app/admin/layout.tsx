@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AdminNavbar } from "@/components/admin/admin-navbar";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { ModalProvider } from "@/components/providers/modal-provider";
 import { requireAuth } from "@/lib/server-auth";
+
+export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 async function AuthenticatedAdmin({
     children,
@@ -12,7 +16,8 @@ async function AuthenticatedAdmin({
     await requireAuth();
 
     return (
-        <div className="h-full flex flex-col">
+        <div className="h-full flex flex-col text-base">
+            <ModalProvider />
             <div className="w-full h-16 fixed z-50">
                 <AdminNavbar />
             </div>

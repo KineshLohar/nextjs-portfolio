@@ -1,19 +1,23 @@
+import type { Metadata } from "next";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default async function Login() {
+export const metadata: Metadata = { title: "Log in", robots: { index: false } };
 
-    return (
-        <div className="w-full h-screen flex items-center justify-center bg-slate-50 dark:bg-black">
-            <Card className="w-[350px]  dark:bg-zinc-700/30">
-                <CardHeader className="flex items-center justify-between">
-                    <CardTitle>Admin Login</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <LoginForm />
-                </CardContent>
-            </Card>
-        </div>
-    )
+export default function Login() {
+  return (
+    <main className="flex min-h-svh items-center justify-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>
+            <h1 className="text-xl">Admin login</h1>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LoginForm />
+        </CardContent>
+      </Card>
+    </main>
+  );
 }

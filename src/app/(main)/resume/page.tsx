@@ -1,96 +1,141 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 
-import PDFViewer from "@/components/PDFViewer";
-import { domain } from "@/constants/constants";
+import { secondButton } from "@/components/site/button-link";
+import { Certificates } from "@/components/site/certificates";
+import { domain, socialLinks } from "@/constants/constants";
+import { groupSkills } from "@/content/skills";
+import { getEducationCertifications } from "@/lib/data/education-certification";
+import { getProjects } from "@/lib/data/project";
 import { getResume } from "@/lib/data/resume";
-import { Metadata } from "next";
+import { getSkills } from "@/lib/data/skills";
+import { getWorkExperiences } from "@/lib/data/work-experience";
+import { descriptionLines, monthSpan, yearSpan } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Resume | Kinesh Lohar",
-  description: "View the resume of Kinesh Lohar, full-stack MERN developer and AI/ML enthusiast. Explore skills, experience, and technologies used.",
-  alternates: {
-    canonical: `${domain}/resume`,
-  },
-  openGraph: {
-    title: "Resume | Kinesh Lohar",
-    description:
-      "Check out Kinesh Lohar's professional resume including technical skills, work experience, education, and certifications in full-stack development and AI/ML.",
-    url: `${domain}/resume`,
-    siteName: "Kinesh Lohar Portfolio",
-    images: [
-      {
-        url: `${domain}/kineshlohar.jpg`, // optional: create a professional OG image
-        width: 1200,
-        height: 630,
-        alt: "Kinesh Lohar Resume Banner",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@kinesh_lohar",
-    creator: "@kinesh_lohar",
-    title: "Kinesh Lohar | Full-Stack Developer Resume",
-    images: [`${domain}/kineshlohar.jpg`],
-    description:
-      "Download or browse the resume of Kinesh Lohar, MERN-stack developer with AI/ML experience, project highlights, and tech skills.",
-  },
-  keywords: [
-    "Kinesh Lohar resume",
-    "Full-stack developer resume",
-    "React developer resume",
-    "Next.js resume",
-    "MERN stack developer profile",
-    "AI ML resume",
-    "Tech resume India",
-    "Software engineer resume",
-    "Web developer experience",
-    "DevOps resume skills",
-  ],
+  title: "Resume",
+  description: "Work, projects, skills, education and certificates of Kinesh Lohar, full-stack developer in Mumbai.",
+  alternates: { canonical: "/resume" },
 };
 
+/** Google Drive opens its viewer by default. This form of the link downloads the file. */
+function downloadLink(link: string) {
+  const id = link.match(/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
+  return id ? `https://drive.google.com/uc?export=download&id=${id}` : link;
+}
+
+function Part({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-6 border-t py-8 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10 print:block print:py-3">
+      <h2 className="text-2xl font-bold print:text-lg">{title}</h2>
+      <div className="mt-4 max-w-[70ch] space-y-7 lg:mt-0 print:space-y-3">{children}</div>
+    </section>
+  );
+}
 
 export default async function Resume() {
+  const [resume, work, projects, skills, education] = await Promise.all([
+    getResume(),
+    getWorkExperiences(),
+    getProjects(),
+    getSkills(),
+    getEducationCertifications(),
+  ]);
+  const pdf = resume.success ? resume.data?.link : undefined;
 
-  const response = await getResume();
-
-  if (!response.success) {
-    return (
-      <main className="min-h-screen w-full pt-40 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-xl font-semibold text-zinc-200">
-            Unable to load resume
-          </h1>
-
-          <p className="mt-2 text-sm text-zinc-500">
-            {response.error}
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  if (!response.data) {
-    return (
-      <main className="min-h-screen w-full pt-40 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-xl font-semibold text-zinc-200">
-            Resume Not Found
-          </h1>
-
-          <p className="mt-2 text-sm text-zinc-500">
-            The resume is currently unavailable.
-          </p>
-        </div>
-      </main>
-    );
-  }
   return (
-    <div className="min-h-screen w-full pt-40">
+    <article className="gutter max-w-6xl pt-8 pb-20 lg:pt-16 print:p-0">
+      <h1 className="display text-page print:text-3xl">Kinesh Lohar</h1>
+      <p className="mt-4 text-xl print:mt-1 print:text-base">Full-stack developer in Mumbai</p>
+      <ul className="mt-2 flex flex-wrap gap-x-6 text-base">
+        <li className="hidden print:block">{domain.replace("https://", "")}</li>
+        {socialLinks.slice(0, 2).map((link) => (
+          <li key={link.href}>
+            <a href={link.href} className="prose-link flex min-h-11 items-center print:min-h-0 print:no-underline">
+              <span className="print:hidden">{link.name}</span>
+              <span className="hidden print:inline">{link.href.replace(/https:\/\/(www\.)?/, "")}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {pdf && (
+        <a href={downloadLink(pdf)} className={`${secondButton} mt-5 print:hidden`}>
+          Download PDF
+        </a>
+      )}
 
-      <div className="h-full mx-auto max-w-2xl flex items-center flex-col">
-        <PDFViewer url={response.data?.link} />
+      <div className="mt-12 print:mt-4">
+        {work.success && (
+          <Part title="Work">
+            {work.data.map((job) => (
+              <section key={job._id}>
+                <h3 className="text-xl leading-snug font-bold print:text-base">{job.role}</h3>
+                <p>
+                  {job.company}, {job.location}
+                </p>
+                <p className="text-base text-sea-mist">
+                  {monthSpan(job.startDate, job.currentlyWorking ? null : job.endDate)}
+                </p>
+                <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-pista print:mt-1 print:space-y-0.5">
+                  {job.descriptions.map((description) => (
+                    <li key={description.text}>{description.text}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </Part>
+        )}
+
+        {projects.success && (
+          <Part title="Projects">
+            {projects.data
+              .filter((project) => project.featured)
+              .map((project) => (
+                <section key={project._id} className="break-inside-avoid">
+                  <h3 className="text-xl font-bold print:text-base">
+                    <Link href={`/projects/${project.slug}`} className="prose-link print:no-underline">
+                      {project.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-1">{project.summary ?? project.description}</p>
+                  {project.role && <p className="text-sea-mist">{project.role}</p>}
+                </section>
+              ))}
+          </Part>
+        )}
+
+        {skills.success && projects.success && (
+          <Part title="Skills">
+            <dl className="space-y-3 print:space-y-0.5">
+              {groupSkills(skills.data, projects.data).map((layer) => (
+                <div key={layer.id} className="sm:grid sm:grid-cols-[13rem_1fr] print:grid print:grid-cols-[13rem_1fr]">
+                  <dt className="font-semibold">{layer.name}</dt>
+                  <dd>{layer.tools.map((tool) => tool.name).join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </Part>
+        )}
+
+        {education.success && (
+          <>
+            <Part id="education" title="Education">
+              {education.data.education.map((item) => (
+                <section key={item._id} className="break-inside-avoid">
+                  <h3 className="text-xl leading-snug font-bold print:text-base">{item.title}</h3>
+                  <p className="text-base text-sea-mist">{yearSpan(item.startDate, item.endDate)}</p>
+                  {descriptionLines(item.description).map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </section>
+              ))}
+            </Part>
+            <Part title="Certificates and tests">
+              <Certificates data={education.data} detailed />
+            </Part>
+          </>
+        )}
       </div>
-
-    </div>
-  )
+    </article>
+  );
 }

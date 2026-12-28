@@ -21,7 +21,7 @@ export const ActionDropdownList = ({ data, dataKey, viewModal, editModal, delete
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button type="button" variant='ghost' className="  hover:bg-zinc-300/30 dark:hover:bg-zinc-300/30">
+                <Button type="button" variant='ghost' className="size-11">
                     <Ellipsis />
                 </Button>
             </DropdownMenuTrigger>
@@ -40,8 +40,8 @@ export const ActionDropdownList = ({ data, dataKey, viewModal, editModal, delete
                 }
                 {
                     deleteModal &&
-                    <DropdownMenuItem onClick={() => onOpen(deleteModal, { [dataKey]: data ? JSON.parse(data) : null })} className="text-rose-400 ">
-                        <Trash className="text-rose-400" /> Delete
+                    <DropdownMenuItem onClick={() => onOpen(deleteModal, { [dataKey]: data ? JSON.parse(data) : null })} className="text-destructive ">
+                        <Trash className="text-destructive" /> Delete
                     </DropdownMenuItem>
                 }
             </DropdownMenuContent>

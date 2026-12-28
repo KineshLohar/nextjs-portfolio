@@ -1,22 +1,25 @@
+import type { Metadata } from "next";
 
-import { AboutSection } from "@/components/viewer/about/about-section";
-import { ContactSection } from "@/components/viewer/contact/contact-section";
-import { HeroSection } from "@/components/viewer/hero/hero-section";
-import { ProjectsSection } from "@/components/viewer/projects/projects-section";
-import { SkillsSection } from "@/components/viewer/skills/skill-section";
-import { Socials } from "@/components/viewer/socials/socials";
-import { WorkExpSection } from "@/components/viewer/work-exp/work-exp-section";
+import { Building } from "@/components/site/building";
+import { Gallery } from "@/components/site/home/gallery";
+import { LivingRoom } from "@/components/site/home/living-room";
+import { PlantRoom } from "@/components/site/home/plant-room";
+import { Staircase } from "@/components/site/home/staircase";
+import { StreetDoor } from "@/components/site/home/street-door";
+import { Terrace } from "@/components/site/home/terrace";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
-    <div className="max-w-full select-none overflow-hidden">
-      <HeroSection />
-      <Socials />
-      <AboutSection />
-      <WorkExpSection />
-      <ProjectsSection />
-      <SkillsSection />
-      <ContactSection />
-    </div>
+    <>
+      <Building />
+      <Terrace />
+      <LivingRoom />
+      <Gallery />
+      <PlantRoom />
+      <Staircase />
+      <StreetDoor />
+    </>
   );
 }

@@ -26,7 +26,7 @@ export default async function EducationCertifications() {
         ...response.data.otherCertificates,
     ];
     return (
-        <div className="w-full h-full flex flex-col gap-4 bg-gray p-4 bg-white border-b dark:bg-zinc-900/70 text-black dark:text-white">
+        <div className="w-full h-full flex flex-col gap-4 p-4 sm:p-6">
             <div className="flex w-full items-center justify-end">
                 <OpenModalButton modelType='addEduOrCert' label="Add Edu or Cert" />
             </div>

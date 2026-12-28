@@ -29,4 +29,11 @@ export const educationOrCertification = [
   "Other Certificates"
 ]
 
-export const domain = 'https://kineshlohar.vercel.app' 
+export const domain = "https://kineshlohar.vercel.app";
+
+export const socialLinks = [
+  { name: "GitHub", href: "https://github.com/KineshLohar" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/kineshlohar" },
+  { name: "X", href: "https://x.com/kinesh_lohar" },
+  { name: "Instagram", href: "https://www.instagram.com/kinesh_lohar" },
+];

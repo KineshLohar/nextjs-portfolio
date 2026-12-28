@@ -43,7 +43,7 @@ const routes: { id: number; route: string; label: string; icon: IconName }[] = [
 
 export const AdminSidebar = () => {
     return (
-        <div className="w-full h-full gap-1 p-2 flex flex-col border-r items-center drop-shadow bg-white dark:bg-zinc-900/70 ">
+        <div className="w-full h-full gap-1 p-2 flex flex-col border-r items-center bg-card">
             {
                 routes.map((item) => (
                     <AdminSidebarItem key={item?.id} id={item.id} route={item.route} label={item.label} icon={item.icon}  />

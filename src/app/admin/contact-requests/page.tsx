@@ -17,7 +17,7 @@ export default async function ContactRequests() {
     if (!response.success) {
         return (
             <div className="flex min-h-[400px] items-center justify-center p-4">
-                <p className="text-sm text-red-500">
+                <p className="text-sm text-destructive">
                     {response.error}
                 </p>
             </div>
@@ -27,7 +27,7 @@ export default async function ContactRequests() {
     const contactRequests = response.data;
 
     return (
-        <div className="w-full min-h-screen flex flex-col gap-4 bg-gray p-4 bg-white border-b dark:bg-zinc-900/70 text-black dark:text-white">
+        <div className="w-full min-h-screen flex flex-col gap-4 p-4 sm:p-6">
             <h1 className="text-2xl font-bold mb-4">
                 Latest Contact Requests
             </h1>

@@ -4,19 +4,19 @@ export const contactSchema = z.object({
     fullName: z
         .string()
         .trim()
-        .min(1, "Full name is required.")
-        .max(100, "Full name is too long."),
+        .min(1, "Please enter your name.")
+        .max(100, "Please use 100 characters or fewer."),
 
     email: z
         .string()
         .trim()
-        .email("Please enter a valid email."),
+        .email("Please enter an email address, like name@example.com."),
 
     message: z
         .string()
         .trim()
-        .min(1, "Message is required.")
-        .max(5000, "Message is too long."),
+        .min(1, "Please write a message.")
+        .max(5000, "Please use 5,000 characters or fewer."),
 
     // Honeypot: hidden from people, so it should stay empty.
     website: z.string().max(200).optional(),

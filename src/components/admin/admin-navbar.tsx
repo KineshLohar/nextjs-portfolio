@@ -1,7 +1,6 @@
 'use client'
 
 import { Button } from "../ui/button"
-import { ModeToggle } from "../ui/mode-toggle";
 import { useTransition } from "react"
 import { logout } from "@/lib/server-actions/auth.server"
 
@@ -15,18 +14,14 @@ export const AdminNavbar = () => {
     };
 
     return (
-        <div className="w-full h-full rounded flex items-center justify-between px-4 bg-white border-b dark:bg-zinc-900/70 text-black dark:text-white">
+        <div className="w-full h-full rounded flex items-center justify-between px-4 bg-card border-b">
             <div>
                 Kinesh Lohar
             </div>
-            <div className="ml-auto mr-2">
-                <ModeToggle />
-            </div>
-
             <Button
                 type="button"
                 disabled={isLoggingOut}
-                className="bg-transparent text-black shadow-none hover:bg-transparent dark:text-white"
+                className="min-h-11 bg-transparent text-foreground hover:bg-accent"
                 onClick={handleSignOut}
             >
                 {isLoggingOut

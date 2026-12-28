@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   images: {
     remotePatterns: [
       {
@@ -10,7 +9,22 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  cacheComponents: true
+  cacheComponents: true,
+  redirects: async () => [
+    { source: "/educations-certifications", destination: "/resume#education", permanent: true },
+  ],
+  // Each filter is a ready-made page, so filtering works without JavaScript.
+  rewrites: async () => ({
+    beforeFiles: [
+      {
+        source: "/projects",
+        has: [{ type: "query", key: "tech", value: "(?<tech>[^/]+)" }],
+        destination: "/projects/tech/:tech",
+      },
+    ],
+    afterFiles: [],
+    fallback: [],
+  }),
 };
 
 export default nextConfig;
