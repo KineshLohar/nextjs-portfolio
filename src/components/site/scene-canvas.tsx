@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import { whenIdle } from "@/lib/when-idle";
+import { whenScrolled } from "@/lib/when-scrolled";
 import type { Director } from "@/scene/director";
 import type { Model } from "@/scene/model";
 
@@ -16,26 +18,6 @@ function wantsStills() {
     connection?.saveData === true ||
     deviceMemory <= 2
   );
-}
-
-/** Calls back once the page has loaded and painted, and the browser has nothing better to do. */
-function whenIdle(run: () => void) {
-  let cancel = () => {};
-  const wait = () => {
-    if ("requestIdleCallback" in window) {
-      const id = requestIdleCallback(run, { timeout: 5000 });
-      cancel = () => cancelIdleCallback(id);
-    } else {
-      const id = setTimeout(run, 300);
-      cancel = () => clearTimeout(id);
-    }
-  };
-  if (document.readyState === "complete") wait();
-  else window.addEventListener("load", wait, { once: true });
-  return () => {
-    window.removeEventListener("load", wait);
-    cancel();
-  };
 }
 
 function loadModel() {
@@ -54,10 +36,9 @@ export function SceneCanvas() {
 
   useEffect(() => {
     if (director.current) {
-      director.current.refresh();
-      return;
+      return whenScrolled(() => director.current?.refresh());
     }
-    if (wantsStills() || !document.querySelector("[data-stop]")) return;
+    if (wantsStills() || !document.querySelector("[data-stop]:not([data-faint])")) return;
 
     let left = false;
     const cancel = whenIdle(async () => {

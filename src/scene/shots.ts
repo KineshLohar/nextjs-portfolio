@@ -97,6 +97,25 @@ export function shotFor(stop: Stop, shape: Shape, { index = 0, count = 1, floor 
   }
 }
 
+/** In the doorway of a project, and then inside the dark room behind it. */
+export function throughDoor(index: number): [Shot, Shot] {
+  const { x, side } = doorways[index % doorways.length];
+  const lights = { [light.door + (index % doorways.length)]: 1 };
+  const step = (depth: number) =>
+    shot([x, GALLERY_FLOOR + 1.5, side * depth], [x, GALLERY_FLOOR + 1.45, side * (depth + 5)], 60, { gallery: 1 }, lights);
+  const room = step(3);
+  room[at.alpha] = 0;
+  return [step(0.6), room];
+}
+
+/** The same view, a step further back and dark. */
+export function stepBack(from: Shot): Shot {
+  const back = [...from];
+  for (let i = 0; i < 3; i++) back[i] += (from[i] - from[at.target + i]) * 0.2;
+  back[at.alpha] = 0;
+  return back;
+}
+
 /** What the camera passes on its way to a stop, so it never cuts through a wall by accident. */
 export function wayTo(stop: Stop): Shot | null {
   switch (stop) {

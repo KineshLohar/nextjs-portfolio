@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { secondButton } from "@/components/site/button-link";
 import { Certificates } from "@/components/site/certificates";
+import { SceneSlot } from "@/components/site/scene-slot";
 import { domain, socialLinks } from "@/constants/constants";
 import { groupSkills } from "@/content/skills";
 import { getEducationCertifications } from "@/lib/data/education-certification";
@@ -44,98 +45,101 @@ export default async function Resume() {
   const pdf = resume.success ? resume.data?.link : undefined;
 
   return (
-    <article className="gutter max-w-6xl pt-8 pb-20 lg:pt-16 print:p-0">
-      <h1 className="display text-page print:text-3xl">Kinesh Lohar</h1>
-      <p className="mt-4 text-xl print:mt-1 print:text-base">Full-stack developer in Mumbai</p>
-      <ul className="mt-2 flex flex-wrap gap-x-6 text-base">
-        <li className="hidden print:block">{domain.replace("https://", "")}</li>
-        {socialLinks.slice(0, 2).map((link) => (
-          <li key={link.href}>
-            <a href={link.href} className="prose-link flex min-h-11 items-center print:min-h-0 print:no-underline">
-              <span className="print:hidden">{link.name}</span>
-              <span className="hidden print:inline">{link.href.replace(/https:\/\/(www\.)?/, "")}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      {pdf && (
-        <a href={downloadLink(pdf)} className={`${secondButton} mt-5 print:hidden`}>
-          Download PDF
-        </a>
-      )}
-
-      <div className="mt-12 print:mt-4">
-        {work.success && (
-          <Part title="Work">
-            {work.data.map((job) => (
-              <section key={job._id}>
-                <h3 className="text-xl leading-snug font-bold print:text-base">{job.role}</h3>
-                <p>
-                  {job.company}, {job.location}
-                </p>
-                <p className="text-base text-sea-mist">
-                  {monthSpan(job.startDate, job.currentlyWorking ? null : job.endDate)}
-                </p>
-                <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-pista print:mt-1 print:space-y-0.5">
-                  {job.descriptions.map((description) => (
-                    <li key={description.text}>{description.text}</li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </Part>
+    <>
+      <SceneSlot stop="plant-room" faint className="fixed inset-y-0 right-0 -z-20 w-1/2 max-lg:hidden print:hidden" />
+      <article className="gutter max-w-6xl pt-8 pb-20 lg:pt-16 print:p-0">
+        <h1 className="display text-page print:text-3xl">Kinesh Lohar</h1>
+        <p className="mt-4 text-xl print:mt-1 print:text-base">Full-stack developer in Mumbai</p>
+        <ul className="mt-2 flex flex-wrap gap-x-6 text-base">
+          <li className="hidden print:block">{domain.replace("https://", "")}</li>
+          {socialLinks.slice(0, 2).map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className="prose-link flex min-h-11 items-center print:min-h-0 print:no-underline">
+                <span className="print:hidden">{link.name}</span>
+                <span className="hidden print:inline">{link.href.replace(/https:\/\/(www\.)?/, "")}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {pdf && (
+          <a href={downloadLink(pdf)} className={`${secondButton} mt-5 print:hidden`}>
+            Download PDF
+          </a>
         )}
 
-        {projects.success && (
-          <Part title="Projects">
-            {projects.data
-              .filter((project) => project.featured)
-              .map((project) => (
-                <section key={project._id} className="break-inside-avoid">
-                  <h3 className="text-xl font-bold print:text-base">
-                    <Link href={`/projects/${project.slug}`} className="prose-link print:no-underline">
-                      {project.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-1">{project.summary ?? project.description}</p>
-                  {project.role && <p className="text-sea-mist">{project.role}</p>}
-                </section>
-              ))}
-          </Part>
-        )}
-
-        {skills.success && projects.success && (
-          <Part title="Skills">
-            <dl className="space-y-3 print:space-y-0.5">
-              {groupSkills(skills.data, projects.data).map((layer) => (
-                <div key={layer.id} className="sm:grid sm:grid-cols-[13rem_1fr] print:grid print:grid-cols-[13rem_1fr]">
-                  <dt className="font-semibold">{layer.name}</dt>
-                  <dd>{layer.tools.map((tool) => tool.name).join(", ")}</dd>
-                </div>
-              ))}
-            </dl>
-          </Part>
-        )}
-
-        {education.success && (
-          <>
-            <Part id="education" title="Education">
-              {education.data.education.map((item) => (
-                <section key={item._id} className="break-inside-avoid">
-                  <h3 className="text-xl leading-snug font-bold print:text-base">{item.title}</h3>
-                  <p className="text-base text-sea-mist">{yearSpan(item.startDate, item.endDate)}</p>
-                  {descriptionLines(item.description).map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
+        <div className="mt-12 print:mt-4">
+          {work.success && (
+            <Part title="Work">
+              {work.data.map((job) => (
+                <section key={job._id}>
+                  <h3 className="text-xl leading-snug font-bold print:text-base">{job.role}</h3>
+                  <p>
+                    {job.company}, {job.location}
+                  </p>
+                  <p className="text-base text-sea-mist">
+                    {monthSpan(job.startDate, job.currentlyWorking ? null : job.endDate)}
+                  </p>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-pista print:mt-1 print:space-y-0.5">
+                    {job.descriptions.map((description) => (
+                      <li key={description.text}>{description.text}</li>
+                    ))}
+                  </ul>
                 </section>
               ))}
             </Part>
-            <Part title="Certificates and tests">
-              <Certificates data={education.data} detailed />
+          )}
+
+          {projects.success && (
+            <Part title="Projects">
+              {projects.data
+                .filter((project) => project.featured)
+                .map((project) => (
+                  <section key={project._id} className="break-inside-avoid">
+                    <h3 className="text-xl font-bold print:text-base">
+                      <Link href={`/projects/${project.slug}`} className="prose-link print:no-underline">
+                        {project.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-1">{project.summary ?? project.description}</p>
+                    {project.role && <p className="text-sea-mist">{project.role}</p>}
+                  </section>
+                ))}
             </Part>
-          </>
-        )}
-      </div>
-    </article>
+          )}
+
+          {skills.success && projects.success && (
+            <Part title="Skills">
+              <dl className="space-y-3 print:space-y-0.5">
+                {groupSkills(skills.data, projects.data).map((layer) => (
+                  <div key={layer.id} className="sm:grid sm:grid-cols-[13rem_1fr] print:grid print:grid-cols-[13rem_1fr]">
+                    <dt className="font-semibold">{layer.name}</dt>
+                    <dd>{layer.tools.map((tool) => tool.name).join(", ")}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Part>
+          )}
+
+          {education.success && (
+            <>
+              <Part id="education" title="Education">
+                {education.data.education.map((item) => (
+                  <section key={item._id} className="break-inside-avoid">
+                    <h3 className="text-xl leading-snug font-bold print:text-base">{item.title}</h3>
+                    <p className="text-base text-sea-mist">{yearSpan(item.startDate, item.endDate)}</p>
+                    {descriptionLines(item.description).map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </section>
+                ))}
+              </Part>
+              <Part title="Certificates and tests">
+                <Certificates data={education.data} detailed />
+              </Part>
+            </>
+          )}
+        </div>
+      </article>
+    </>
   );
 }

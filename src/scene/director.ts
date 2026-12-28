@@ -1,6 +1,8 @@
 import { layers } from "@/content/skills";
+import { whenScrolled } from "@/lib/when-scrolled";
+import { addTask, wake as wakeLoop } from "./loop";
 import { light, type Model } from "./model";
-import { at, mix, type Shape, shotFor, type Shot, type Stop, wayTo } from "./shots";
+import { at, mix, type Shape, shotFor, type Shot, stepBack, type Stop, throughDoor, wayTo } from "./shots";
 import { type Rect, Stage, type View } from "./stage";
 
 /** The most points in one picture. */
@@ -15,6 +17,22 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /** One place where the camera rests, and the scroll positions between which it stays there. */
 type Rest = { slot: HTMLElement; stop: Stop; index: number; count: number; from: number; to: number };
 
+/** How the camera travels when the visitor opens another page. Without `to`, it ends at the view of the new page. */
+type Flight = { from: View; by?: Shot; to?: View; door?: number; time: number; length: number };
+
+/** The building behind text is only an outline. */
+const FAINT = 0.16;
+
+const mixRect = (a: Rect, b: Rect, t: number): Rect => ({
+  left: a.left + (b.left - a.left) * t,
+  top: a.top + (b.top - a.top) * t,
+  width: a.width + (b.width - a.width) * t,
+  height: a.height + (b.height - a.height) * t,
+});
+
+const caseStudy = (pathname: string) => pathname.match(/^\/projects\/([^/]+)$/)?.[1];
+const inSight = (slot: Element) => slot.getClientRects().length > 0;
+
 /** Follows the page: it finds the slots, works out where the camera should be, and draws only when that changes. */
 export class Director {
   private stage: Stage;
@@ -24,8 +42,8 @@ export class Director {
   private wide = matchMedia("(min-width: 64rem)");
   private reduced = matchMedia("(prefers-reduced-motion: reduce)");
   private events = new AbortController();
-  private sizes = new ResizeObserver(() => this.refresh());
-  private frame = 0;
+  private sizes = new ResizeObserver(() => whenScrolled(() => this.refresh()));
+  private removeTask = () => {};
   private last = 0;
   private live = false;
   private settle = 0;
@@ -33,7 +51,13 @@ export class Director {
   private pointer = { x: 0, y: 0, on: 0 };
   private lite = false;
   private moving = false;
-  private painted = false;
+  private flight: Flight | null = null;
+  /** The views of the last drawing, and all that went into it. */
+  private views: View[] = [];
+  private painted = "";
+  private pathname = location.pathname;
+  /** Which doorway belongs to which project. */
+  private doors = new Map<string, number>();
   private slow = { time: 0, frames: 0 };
 
   constructor(
@@ -62,6 +86,7 @@ export class Director {
     this.reduced.addEventListener("change", () => this.reduced.matches && this.dispose(), { signal });
     canvas.addEventListener("webglcontextlost", () => this.dispose(), { signal });
     this.sizes.observe(document.body);
+    this.removeTask = addTask(this.tick);
 
     this.stage.ready().then(() => {
       if (signal.aborted) return;
@@ -79,7 +104,9 @@ export class Director {
     this.stage.setBudget((this.wide.matches ? DESKTOP_POINTS : PHONE_POINTS) / (this.lite ? 2 : 1));
 
     // Next.js keeps earlier pages in the document, hidden.
-    const slots = [...document.querySelectorAll<HTMLElement>("[data-stop]")].filter((slot) => slot.getClientRects().length);
+    const slots = [...document.querySelectorAll<HTMLElement>("[data-stop]")].filter(inSight);
+    const newPage = this.rests.length ? !this.rests.some((rest) => slots.includes(rest.slot)) : slots.length > 0;
+    this.painted = "";
     this.rests = slots.flatMap((slot): Rest[] => {
       const stop = slot.dataset.stop as Stop;
       const home = slot.parentElement!;
@@ -99,12 +126,9 @@ export class Director {
         return { slot, stop, index: i, count: landings.length, from: place, to: i === landings.length - 1 ? to : place };
       });
     });
-    if (!slots.length) {
-      // This page has no view of the building.
-      this.drawn.clear();
-      this.show(false);
-      return;
-    }
+    for (const { slot, index } of this.rests) if (slot.dataset.project) this.doors.set(slot.dataset.project, index);
+    if (newPage) this.takeOff();
+    this.pathname = location.pathname;
     for (const key of this.drawn.keys()) if (key ? !slots.includes(key) || this.wide.matches : !this.wide.matches) this.drawn.delete(key);
     this.wake();
   }
@@ -112,7 +136,7 @@ export class Director {
   dispose() {
     this.events.abort();
     this.sizes.disconnect();
-    cancelAnimationFrame(this.frame);
+    this.removeTask();
     this.show(false);
     this.live = false;
     this.stage.dispose();
@@ -120,18 +144,19 @@ export class Director {
 
   private wake() {
     if (!this.live || document.hidden) this.last = 0;
-    else if (!this.frame) this.frame = requestAnimationFrame(this.tick);
+    else wakeLoop();
   }
 
   private tick = (now: number) => {
-    this.frame = 0;
-    if (document.hidden) return;
+    if (!this.live || document.hidden) return false;
+    // The page has changed, and React has not told us yet.
+    if (this.rests.length && !inSight(this.rests[0].slot)) this.refresh();
     const passed = this.last ? now - this.last : 0;
     const step = passed ? Math.min(passed, 100) : 16;
-    const views = this.wide.matches ? this.onePicture(step) : this.windows(step);
+    const views = this.fly(this.wide.matches ? this.onePicture(step) : this.windows(step), step);
 
     if (views.length) this.show(true);
-    const outside = views.some((view) => view.shot[at.zones] > 0.9);
+    const outside = views.some(({ shot }) => shot[at.zones] > 0.9 && shot[at.alpha] > 0.9);
     const settling = this.settle < 1;
     if (settling) this.settle = scrollY > innerHeight / 2 ? 1 : Math.min(1, this.settle + step / 1500);
 
@@ -143,18 +168,80 @@ export class Director {
     torch.z += ((outside ? pointer.on : 0) - torch.z) * pull;
     const torchMoves = Math.abs(torch.x + torch.y + torch.z * 100 - before) > 0.3;
 
-    // One more empty drawing wipes the canvas when the last window has left the screen.
-    if (views.length || this.painted) this.stage.draw(views, { settle: this.settle, torch });
-    this.painted = views.length > 0;
+    // Draw only what differs from the last drawing. An empty list wipes the canvas.
+    const painting = JSON.stringify([views, this.settle, torch]);
+    if (painting !== this.painted) this.stage.draw(views, { settle: this.settle, torch });
+    this.painted = painting;
+    this.views = views;
 
-    if (this.moving || settling || torchMoves) {
-      this.last = now;
-      if (!this.measure(passed)) return;
-      this.wake();
-    } else {
-      this.last = 0;
-    }
+    const more = this.moving || settling || torchMoves || this.flight !== null;
+    this.last = more ? now : 0;
+    return more && this.measure(passed);
   };
+
+  /** Plans the way from the last view of the old page to the new page. */
+  private takeOff() {
+    this.drawn.clear();
+    const { views, rests } = this;
+    const flight = { time: 0, length: 600 };
+    const cameFrom = this.doors.get(caseStudy(this.pathname) ?? "");
+    const goesTo = this.doors.get(caseStudy(location.pathname) ?? "");
+    const page = { left: 0, top: 0, width: document.documentElement.clientWidth, height: innerHeight };
+    const whole = { frame: page, area: page, soft: 28, fit: "cover", shape: this.wide.matches ? "tall" : "wide", over: true } as const;
+    const middle = (slot: HTMLElement) => {
+      const { top, bottom } = slot.parentElement!.getBoundingClientRect();
+      return top < innerHeight / 2 && bottom > innerHeight / 2;
+    };
+    this.flight = null;
+
+    if (rests.length) {
+      if (cameFrom !== undefined && rests.some((rest) => rest.index === cameFrom && rest.slot.dataset.project && middle(rest.slot))) {
+        const [door, room] = throughDoor(cameFrom);
+        this.flight = { ...flight, from: { ...whole, shot: room }, by: door, door: cameFrom };
+      } else if (this.wide.matches && views[0]) {
+        this.flight = { ...flight, from: views[0] };
+      } else if (this.wide.matches && this.settle === 1) {
+        const [view] = this.onePicture(0);
+        this.drawn.clear();
+        this.flight = { ...flight, from: { ...view, shot: stepBack(view.shot) } };
+      }
+      return;
+    }
+
+    const doorView = views.find((view) => this.wide.matches || view.door === goesTo);
+    if (goesTo !== undefined && doorView) {
+      const [door, room] = throughDoor(goesTo);
+      this.flight = { ...flight, from: doorView, by: door, to: { ...whole, shot: room } };
+    } else if (this.wide.matches && views[0]) {
+      this.flight = { ...flight, length: 350, from: views[0], to: { ...views[0], shot: stepBack(views[0].shot) } };
+    }
+  }
+
+  /** Replaces the view of the page while the camera travels to it. */
+  private fly(views: View[], step: number): View[] {
+    const { flight } = this;
+    if (!flight) return views;
+    const goal = flight.to ?? views.find((view) => this.wide.matches || view.door === flight.door);
+    flight.time += step;
+    const t = smooth(clamp(flight.time / flight.length));
+    if (t === 1 || !goal) {
+      this.flight = null;
+      return views;
+    }
+    const { from, by } = flight;
+    const shot = !by ? mix(from.shot, goal.shot, t) : t < 0.5 ? mix(from.shot, by, t * 2) : mix(by, goal.shot, t * 2 - 1);
+    return [
+      ...views.filter((view) => view !== goal),
+      {
+        ...goal,
+        shot,
+        frame: mixRect(from.frame, goal.frame, t),
+        area: mixRect(from.area, goal.area, t),
+        cut: false,
+        over: !this.wide.matches,
+      },
+    ];
+  }
 
   /** Eases what was drawn last towards what is wanted now. */
   private ease(key: HTMLElement | null, wanted: number[], step: number) {
@@ -180,7 +267,9 @@ export class Director {
       const open = slot.parentElement!.querySelector("details[open]")?.id;
       floor = layers.findIndex((layer) => open === `layer-${layer.id}`);
     }
-    return shotFor(stop, shape, { index, count, floor });
+    const shot = shotFor(stop, shape, { index, count, floor });
+    if (slot.dataset.faint) shot[at.alpha] = FAINT;
+    return shot;
   }
 
   /** Large screens: one picture as tall as the window. It moves from side to side as the camera travels. */
@@ -270,6 +359,7 @@ export class Director {
         area,
         soft: 28,
         cut: true,
+        door: stop === "gallery" ? own[0].index : undefined,
       });
     }
     return views;

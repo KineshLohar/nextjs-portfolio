@@ -29,7 +29,9 @@ const stills = {
 export function SceneSlot({
   stop,
   index = 0,
+  project,
   fit = "cover",
+  faint,
   eager,
   className,
   children,
@@ -37,7 +39,11 @@ export function SceneSlot({
   stop: Stop;
   /** Which doorway of the gallery. */
   index?: number;
+  /** The project behind that doorway. */
+  project?: string;
   fit?: "cover" | "contain";
+  /** Only an outline, behind text. It never starts the live scene by itself. */
+  faint?: boolean;
   eager?: boolean;
   className?: string;
   /** Drawn over the still only. */
@@ -45,8 +51,16 @@ export function SceneSlot({
 }) {
   const { tall, wide } = stills[stop];
   return (
-    <div data-stop={stop} data-index={index} data-fit={fit} aria-hidden="true" className={cn("flex overflow-hidden", className)}>
-      <div className="scene-still relative flex-1">
+    <div
+      data-stop={stop}
+      data-index={index}
+      data-project={project}
+      data-fit={fit}
+      data-faint={faint}
+      aria-hidden="true"
+      className={cn("flex overflow-hidden", className)}
+    >
+      <div className={cn("scene-still relative flex-1", faint && "opacity-15")}>
         <picture>
           <source media="(min-width: 1024px)" srcSet={tall.src} width={tall.width} height={tall.height} />
           <img

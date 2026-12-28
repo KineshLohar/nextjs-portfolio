@@ -4,6 +4,7 @@ import {
   Color,
   CustomBlending,
   OneFactor,
+  OneMinusSrcAlphaFactor,
   OneMinusSrcColorFactor,
   PerspectiveCamera,
   Points,
@@ -12,7 +13,6 @@ import {
   Vector2,
   Vector4,
   WebGLRenderer,
-  ZeroFactor,
 } from "three";
 
 import { light, type Model, zones } from "./model";
@@ -31,6 +31,10 @@ export type View = {
   soft: number;
   /** Draw only inside the area, and leave the rest of the canvas clear. */
   cut?: boolean;
+  /** Draw on a clear canvas, so the page shows between the points. */
+  over?: boolean;
+  /** The doorway in this view, if it shows only one. */
+  door?: number;
 };
 
 const vertexShader = /* glsl */ `
@@ -101,7 +105,8 @@ const fragmentShader = /* glsl */ `
   varying vec3 tint;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
-    gl_FragColor = vec4(tint * (1.0 - smoothstep(0.55, 1.0, d)), 0.0);
+    vec3 colour = tint * (1.0 - smoothstep(0.55, 1.0, d));
+    gl_FragColor = vec4(colour, max(colour.r, max(colour.g, colour.b)));
   }
 `;
 
@@ -147,12 +152,12 @@ export class Stage {
       transparent: true,
       depthTest: false,
       depthWrite: false,
-      // Overlapping points get lighter but never burn out. The canvas stays opaque.
+      // Overlapping points get lighter but never burn out.
       blending: CustomBlending,
       blendSrc: OneFactor,
       blendDst: OneMinusSrcColorFactor,
-      blendSrcAlpha: ZeroFactor,
-      blendDstAlpha: OneFactor,
+      blendSrcAlpha: OneFactor,
+      blendDstAlpha: OneMinusSrcAlphaFactor,
     });
     const points = new Points(this.geometry, [this.material]);
     points.frustumCulled = false;
@@ -195,7 +200,7 @@ export class Stage {
   draw(views: View[], { settle = 1, torch = { x: 0, y: 0, z: 0 } } = {}) {
     const { renderer, camera, uniforms } = this;
     renderer.setScissorTest(false);
-    renderer.setClearAlpha(views.some((view) => !view.cut) ? 1 : 0);
+    renderer.setClearAlpha(views.some((view) => !view.cut && !view.over) ? 1 : 0);
     renderer.clear();
     renderer.setClearAlpha(1);
 
@@ -229,9 +234,9 @@ export class Stage {
       uniforms.area.value.set(area.left, area.top, area.left + area.width, area.top + area.height);
       uniforms.torch.value = torch;
 
+      renderer.setScissorTest(!!cut);
       if (cut) {
         renderer.setScissor(area.left, this.height - area.top - area.height, area.width, area.height);
-        renderer.setScissorTest(true);
         renderer.clear();
       }
       renderer.render(this.scene, camera);
