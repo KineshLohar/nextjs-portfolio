@@ -26,7 +26,7 @@ export function Hero() {
       <SceneSlot
         scene="hero"
         eager
-        className="mx-auto mb-10 w-[min(92vw,44rem)] lg:absolute lg:inset-y-0 lg:right-[5vw] lg:m-0 lg:w-[62.5vw]"
+        className="relative mx-auto mb-10 aspect-[744/690] w-[92vw] sm:aspect-[1000/650] sm:w-[min(92vw,44rem)] lg:absolute lg:inset-y-0 lg:right-[5vw] lg:m-0 lg:aspect-auto lg:w-[62.5vw]"
       />
     </section>
   );
