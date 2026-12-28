@@ -189,6 +189,8 @@ export class Stage {
   }
 
   setSize(width: number, height: number, ratio: number) {
+    // A new size, even the same one, makes the browser build the canvas again.
+    if (width === this.width && height === this.height && ratio === this.uniforms.ratio.value) return;
     this.width = width;
     this.height = height;
     this.renderer.setPixelRatio(ratio);
