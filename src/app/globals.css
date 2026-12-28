@@ -106,43 +106,35 @@
 }
 
 @layer components {
-  /* The building is drawn in points: zero-length dashes with round ends. */
-  .scan {
-    fill: none;
-    stroke: var(--color-pista);
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-dasharray: 0 5;
+  /* The stills fade at their edges and give way to the live scene. */
+  .scene-still {
+    mask-image:
+      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+      linear-gradient(to bottom, transparent, #000 10%, #000 85%, transparent);
+    mask-composite: intersect;
   }
-  .scan .far {
-    opacity: 0.4;
+  [data-scene="live"] .scene-still {
+    display: none;
+    opacity: 0;
+    transition:
+      opacity 0.7s,
+      display 0.7s allow-discrete;
   }
-  .scan .lit {
-    stroke: var(--color-lit-window);
-  }
-  .scan .glow {
-    stroke: none;
-    fill: url(#lamplight);
-  }
-  .scan .door {
-    stroke: var(--color-peach-plaster);
-  }
-  .scan .doorway {
-    stroke: none;
-    fill: var(--color-peach-plaster);
-    fill-opacity: 0.3;
-  }
-  .scan .sea {
-    stroke: var(--color-sea-mist);
-    opacity: 0.55;
-  }
-  .scan .solid {
-    fill: var(--color-night-sea);
+
+  /* On small screens the building stays above the text it belongs to, if there is room for both. */
+  @media (max-width: 63.99rem) and (min-height: 40rem) {
+    .scene-follow {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .scene-follow ~ * :is(a, summary) {
+      scroll-margin-top: 21rem;
+    }
   }
 
   /* Plant room: the chosen layer switches on the lights of its floor. */
   .floor-light {
-    fill: var(--color-lit-window);
     opacity: 0;
     transition: opacity 0.3s;
   }
@@ -151,7 +143,7 @@
   #plant-room:has(#layer-data[open]) .floor-data,
   #plant-room:has(#layer-services[open]) .floor-services,
   #plant-room:has(#layer-deployment[open]) .floor-deployment {
-    opacity: 0.55;
+    opacity: 0.9;
   }
 
   summary::-webkit-details-marker {

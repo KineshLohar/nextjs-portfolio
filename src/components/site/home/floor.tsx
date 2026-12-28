@@ -1,38 +1,38 @@
-import type { LayerId } from "@/content/skills";
 import { cn } from "@/lib/utils";
-import { Scene } from "../building";
+import type { Stop } from "@/scene/shots";
+import { SceneSlot } from "../scene-slot";
 
 /**
  * One stop in the building: text on one side, the building on the other.
- * On small screens the building sits above the text.
+ * On small screens the building sits above the text. With `follow` it stays in sight while the text scrolls.
  */
 export function Floor({
   id,
-  view,
-  fit,
   sceneFirst,
-  floors,
+  follow,
+  overStill,
   className,
   children,
 }: {
-  id: string;
-  view: string;
-  fit?: string;
+  id: Stop;
   sceneFirst?: boolean;
-  floors?: readonly LayerId[];
+  follow?: boolean;
+  overStill?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="lg:grid lg:grid-cols-2">
-      <div className={cn("h-64 sm:h-80 lg:h-auto", !sceneFirst && "lg:order-last")}>
-        <Scene
-          view={view}
-          fit={fit}
-          floors={floors}
-          className="size-full mask-x-from-88% mask-x-to-100% mask-y-from-85% mask-y-to-100% lg:sticky lg:top-0 lg:h-svh"
-        />
-      </div>
+      <SceneSlot
+        stop={id}
+        className={cn(
+          "h-64 bg-night-sea sm:h-80 lg:sticky lg:top-0 lg:h-svh lg:bg-transparent",
+          follow && "scene-follow",
+          !sceneFirst && "lg:order-last"
+        )}
+      >
+        {overStill}
+      </SceneSlot>
       <div className={cn("gutter flex flex-col justify-center py-12 lg:min-h-svh lg:py-28", className)}>{children}</div>
     </section>
   );

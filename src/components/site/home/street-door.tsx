@@ -4,7 +4,7 @@ import { Floor } from "./floor";
 
 export function StreetDoor() {
   return (
-    <Floor id="street-door" view="170 1130 460 440">
+    <Floor id="street-door">
       <h2 id="street-door-title" className="display text-section">
         The door is open
       </h2>

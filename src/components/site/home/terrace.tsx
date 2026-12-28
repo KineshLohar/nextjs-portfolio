@@ -1,5 +1,5 @@
-import { Scene } from "../building";
 import { ButtonLink } from "../button-link";
+import { SceneSlot } from "../scene-slot";
 
 export function Terrace() {
   return (
@@ -20,11 +20,7 @@ export function Terrace() {
           </ButtonLink>
         </div>
       </div>
-      <Scene
-        view="60 0 680 860"
-        fit="xMidYMin slice"
-        className="min-h-64 w-full flex-1 mask-b-from-80% mask-b-to-100% max-lg:h-0 lg:h-[calc(100svh-4.5rem)]"
-      />
+      <SceneSlot stop="terrace" eager className="min-h-64 w-full flex-1 max-lg:h-0 lg:h-[calc(100svh-4.5rem)]" />
     </section>
   );
 }

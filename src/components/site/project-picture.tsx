@@ -31,7 +31,7 @@ export function ProjectPicture({
       sizes={sizes}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : "auto"}
-      className={cn("h-auto w-full rounded-tr-[4rem] bg-wet-stone", project.slug === smallPicture && "max-w-lg", className)}
+      className={cn("aspect-[1366/655] w-full rounded-tr-[4rem] bg-wet-stone object-cover object-top", project.slug === smallPicture && "max-w-lg", className)}
     />
   );
 }

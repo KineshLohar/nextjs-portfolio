@@ -26,7 +26,7 @@ export async function Staircase() {
   ].sort((a, b) => a.start.localeCompare(b.start));
 
   return (
-    <Floor id="staircase" view="210 540 380 500" sceneFirst>
+    <Floor id="staircase" sceneFirst follow>
       <h2 id="staircase-title" className="display text-section">
         How I got here
       </h2>
@@ -34,6 +34,7 @@ export async function Staircase() {
         {landings.map((landing, i) => (
           <li
             key={landing.id}
+            data-landing
             style={{ "--step": i } as React.CSSProperties}
             className="ml-[calc(var(--step)*0.75rem)] border-b-4 border-l-4 border-dotted border-pista/60 py-6 pl-5 sm:ml-[calc(var(--step)*2.25rem)]"
           >

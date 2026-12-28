@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { Building } from "@/components/site/building";
 import { Gallery } from "@/components/site/home/gallery";
 import { LivingRoom } from "@/components/site/home/living-room";
 import { PlantRoom } from "@/components/site/home/plant-room";
@@ -13,7 +12,6 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
-      <Building />
       <Terrace />
       <LivingRoom />
       <Gallery />

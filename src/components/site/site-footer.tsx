@@ -4,7 +4,7 @@ import { siteLinks } from "./site-header";
 
 export function SiteFooter() {
   return (
-    <footer className="gutter flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t py-6 text-base text-sea-mist print:hidden">
+    <footer className="gutter flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t bg-night-sea py-6 text-base text-sea-mist print:hidden">
       <p>Kinesh Lohar, Mumbai</p>
       <ul className="flex flex-wrap gap-x-6">
         {siteLinks.map((link) => (

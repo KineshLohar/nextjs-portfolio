@@ -1,16 +1,36 @@
 import Link from "next/link";
 
 import { groupSkills, layers } from "@/content/skills";
+import floors from "@/content/stills/floors.json";
 import { getProjects } from "@/lib/data/project";
 import { getSkills } from "@/lib/data/skills";
 import { Floor } from "./floor";
+
+/** Lights the windows of the open layer in the still picture. The live scene does this by itself. */
+function FloorLights() {
+  return Object.entries({ tall: "0 0 960 1200", wide: "0 0 960 720" }).map(([shape, viewBox]) => (
+    <svg key={shape} viewBox={viewBox} className={`absolute inset-0 size-full ${shape === "tall" ? "max-lg:hidden" : "lg:hidden"}`}>
+      <pattern id={`lamplight-${shape}`} width="7" height="7" patternUnits="userSpaceOnUse">
+        <circle cx="3.5" cy="3.5" r="1.7" className="fill-lit-window" />
+      </pattern>
+      {layers.map((layer, i) => (
+        <path
+          key={layer.id}
+          className={`floor-light floor-${layer.id}`}
+          fill={`url(#lamplight-${shape})`}
+          d={floors[shape as keyof typeof floors][i]}
+        />
+      ))}
+    </svg>
+  ));
+}
 
 export async function PlantRoom() {
   const [skills, projects] = await Promise.all([getSkills(), getProjects()]);
   if (!skills.success || !projects.success) return null;
 
   return (
-    <Floor id="plant-room" view="60 170 680 1330" fit="xMidYMid meet" floors={layers.map((layer) => layer.id)}>
+    <Floor id="plant-room" follow overStill={<FloorLights />}>
       <h2 id="plant-room-title" className="display text-section">
         What keeps it running
       </h2>

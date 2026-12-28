@@ -1,17 +1,13 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { Building, Scene } from "./building";
 import { ButtonLink } from "./button-link";
+import { SceneSlot } from "./scene-slot";
 
 export function StuckLift() {
   return (
     <div className="lg:grid lg:min-h-[75svh] lg:grid-cols-2">
-      <Building />
-      <Scene
-        view="210 780 380 330"
-        className="h-64 w-full mask-x-from-88% mask-x-to-100% mask-y-from-85% mask-y-to-100% sm:h-80 lg:order-last lg:h-full"
-      />
+      <SceneSlot stop="staircase" eager className="h-64 sm:h-80 lg:order-last lg:h-full" />
       <div className="gutter flex flex-col justify-center py-12">
         <h1 className="display text-section">This lift is stuck between floors</h1>
         <p className="mt-5 max-w-[45ch]">There is no page at this address. The stairs still work.</p>

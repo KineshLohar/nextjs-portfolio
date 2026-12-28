@@ -2,7 +2,7 @@ import { Floor } from "./floor";
 
 export function LivingRoom() {
   return (
-    <Floor id="living-room" view="-60 250 480 560" sceneFirst>
+    <Floor id="living-room" sceneFirst>
       <h2 id="living-room-title" className="display text-section">
         At home in the whole stack
       </h2>
