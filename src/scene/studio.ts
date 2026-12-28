@@ -174,16 +174,20 @@ function createBloom(renderer: WebGLRenderer) {
     depthWrite: false,
   });
   const lay = new ShaderMaterial({
-    uniforms: { near: { value: near[0].texture }, far: { value: far[0].texture } },
+    uniforms: { mask: { value: mask.texture }, near: { value: near[0].texture }, far: { value: far[0].texture } },
     vertexShader: quadVertex,
     fragmentShader: /* glsl */ `
-      uniform sampler2D near; uniform sampler2D far; varying vec2 at;
-      void main() { gl_FragColor = vec4(texture2D(near, at).rgb * 0.28 + texture2D(far, at).rgb * 0.22, 1.0); }`,
+      uniform sampler2D mask; uniform sampler2D near; uniform sampler2D far; varying vec2 at;
+      void main() {
+        vec3 glow = texture2D(near, at).rgb * 0.28 + texture2D(far, at).rgb * 0.22;
+        // The light itself keeps its exact colour.
+        gl_FragColor = vec4(glow * (1.0 - min(1.0, texture2D(mask, at).g)), 1.0);
+      }`,
     depthTest: false,
     depthWrite: false,
     transparent: true,
     toneMapped: false,
-    // Like "screen": it brightens the dark around the light, and leaves the light itself as it is.
+    // Like "screen": it brightens the dark more than the bright.
     blending: CustomBlending,
     blendSrc: OneMinusDstColorFactor,
     blendDst: OneFactor,
@@ -208,9 +212,9 @@ function createBloom(renderer: WebGLRenderer) {
 
   return {
     setSize(width: number, height: number) {
-      mask.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
-      for (const target of near) target.setSize(Math.ceil(width / 4), Math.ceil(height / 4));
-      for (const target of far) target.setSize(Math.ceil(width / 12), Math.ceil(height / 12));
+      mask.setSize(Math.ceil(width / 3), Math.ceil(height / 3));
+      for (const target of near) target.setSize(Math.ceil(width / 5), Math.ceil(height / 5));
+      for (const target of far) target.setSize(Math.ceil(width / 14), Math.ceil(height / 14));
     },
     render(scene: Scene, camera: PerspectiveCamera) {
       const swapped: [Mesh, Mesh["material"]][] = [];

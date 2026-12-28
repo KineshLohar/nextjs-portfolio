@@ -127,3 +127,22 @@ export function smoothNormals(root: Object3D) {
     object.geometry.setAttribute("normal", new BufferAttribute(next, 3));
   });
 }
+
+/** Takes away the triangles of a material that lie further out to either side than this. */
+export function removeInside(root: Object3D, material: string, beyond: number) {
+  const at = new Vector3();
+  root.updateWorldMatrix(true, true);
+  const toRoot = root.matrixWorld.clone().invert();
+  root.traverse((object) => {
+    if (!(object instanceof Mesh) || object.material.name !== material) return;
+    const { index, attributes } = object.geometry;
+    const matrix = toRoot.clone().multiply(object.matrixWorld);
+    const hidden = (i: number) => Math.abs(at.fromBufferAttribute(attributes.position, i).applyMatrix4(matrix).x) > beyond;
+    const kept: number[] = [];
+    for (let i = 0; i < index.count; i += 3) {
+      const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+      if (!corners.every(hidden)) kept.push(...corners);
+    }
+    object.geometry.setIndex(kept);
+  });
+}

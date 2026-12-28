@@ -1,6 +1,6 @@
-import { DirectionalLight, Group, MathUtils, Mesh, type MeshPhysicalMaterial, PerspectiveCamera, Scene } from "three";
+import { DirectionalLight, FrontSide, Group, MathUtils, Mesh, type MeshPhysicalMaterial, PerspectiveCamera, Scene } from "three";
 
-import { loadModel, releaseModel, rig, smoothCorners, smoothNormals } from "../assets";
+import { loadModel, releaseModel, removeInside, rig, smoothCorners, smoothNormals } from "../assets";
 import type { Studio, Volt } from "../studio";
 import type { Box, Input, Shape, StageScene } from "../types";
 
@@ -29,7 +29,16 @@ const RODS = 1.76;
 
 type Pose = { at: [number, number, number]; turn: [number, number, number]; size: number };
 /** The camera, the two machines, and the part of the camera's picture that the still shows. */
-type Shot = { eye: [number, number, number]; look: [number, number, number]; frame: { width: number; height: number }; cut: Box; core: Pose; k27: Pose };
+type Shot = {
+  eye: [number, number, number];
+  look: [number, number, number];
+  frame: { width: number; height: number };
+  cut: Box;
+  core: Pose;
+  k27: Pose;
+  /** How far K27 lies below its place before it wakes up. */
+  sleep: number;
+};
 
 export const shots: Record<Shape, Shot> = {
   wide: {
@@ -39,6 +48,7 @@ export const shots: Record<Shape, Shot> = {
     cut: { left: 520, top: 155, width: 1000, height: 650 },
     core: { at: [2.35, -1.72, -1], turn: [0, 33, 0], size: 0.86 },
     k27: { at: [-0.35, 0.25, 2.6], turn: [4, 17, 7], size: 0.86 },
+    sleep: 0.5,
   },
   tall: {
     eye: [0.15, 3.2, 13.6],
@@ -47,6 +57,7 @@ export const shots: Record<Shape, Shot> = {
     cut: { left: 806, top: 142, width: 744, height: 690 },
     core: { at: [2.35, -1.72, -1], turn: [0, 33, 0], size: 0.86 },
     k27: { at: [0.98, -0.92, 2.6], turn: [4, 8, 7], size: 0.72 },
+    sleep: 0.12,
   },
 };
 
@@ -61,10 +72,10 @@ export async function loadHero(studio: Studio): Promise<StageScene> {
   const key = new DirectionalLight("#fff", 0.5);
   key.position.set(-5, 6.5, 6);
   key.castShadow = studio.level.shadow;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   key.shadow.bias = -0.0004;
-  key.shadow.normalBias = 0.012;
-  key.shadow.radius = 3;
+  key.shadow.normalBias = 0.02;
+  key.shadow.radius = 2;
   Object.assign(key.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 20 });
   scene.add(key);
 
@@ -80,6 +91,8 @@ export async function loadHero(studio: Studio): Promise<StageScene> {
 
   smoothCorners(layers);
   smoothNormals(k27Model);
+  // The white shell goes on under the dark caps, and would shine through the openings for the vanes.
+  removeInside(k27Model, "ceramic_white", 0.9);
   const eyeRest = body.k27_eye.position.clone();
 
   // Materials: one volt light per part, so that each can be switched on by itself.
@@ -101,6 +114,8 @@ export async function loadHero(studio: Studio): Promise<StageScene> {
         object.castShadow = false;
       } else {
         studio.withStudioLight(material);
+        // Otherwise the inside of the shell shows through the openings for the vanes.
+        if (material.name === "ceramic_white") material.side = FrontSide;
         for (const map of [material.map, material.normalMap, material.roughnessMap, material.emissiveMap]) if (map) map.anisotropy = 16;
         if (material.name === "board") screens.push({ material, layer: 2, strength: 4 });
         if (material.name === "interface") screens.push({ material, layer: 4, strength: 3 });
@@ -169,7 +184,7 @@ export async function loadHero(studio: Studio): Promise<StageScene> {
 
     const hover = (Math.sin(now * 1.35) * 0.05 + Math.sin(now * 0.77) * 0.02) * alive;
     const hop = touched < 2 ? 0.26 * Math.sin(touched * 8) * Math.exp(-touched * 3.2) : 0;
-    const height = at[1] + lerp(-0.5, 0, awake) + hover + hop + rush * 0.09 + progress * 0.3;
+    const height = at[1] + lerp(-shots[shape].sleep, 0, awake) + hover + hop + rush * 0.09 + progress * 0.3;
     const yaw = turn[1] + lerp(40, 0, awake) + head.x * 20;
     const pitch = turn[0] + lerp(20, 0, awake) + head.y * 11 + rush * 5 + progress * 10;
     k27.position.set(at[0], height, at[2]);

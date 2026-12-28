@@ -2,9 +2,19 @@
 export type Quality = "high" | "medium" | "still";
 
 export const levels = {
-  high: { suffix: "", pixelRatio: 2, shadow: true, bloom: true },
-  medium: { suffix: "-phone", pixelRatio: 1.5, shadow: false, bloom: false },
+  high: { suffix: "", shadow: true, bloom: true },
+  medium: { suffix: "-phone", shadow: false, bloom: false },
 };
+
+/** From the best picture to the lightest: the level, and the most pixels for each pixel of the page. */
+export const steps: { level: keyof typeof levels; ratio: number }[] = [
+  { level: "high", ratio: 2 },
+  { level: "high", ratio: 1.5 },
+  { level: "high", ratio: 1.2 },
+  { level: "medium", ratio: 1.5 },
+  { level: "medium", ratio: 1.2 },
+  { level: "medium", ratio: 0.8 },
+];
 
 type Hints = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
 

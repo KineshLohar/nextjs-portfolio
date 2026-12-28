@@ -1,15 +1,11 @@
 import { addTask, wake } from "./loop";
-import { levels } from "./quality";
+import { levels, steps } from "./quality";
 import { loadHero, shots } from "./scenes/hero";
 import { createStudio, type Studio } from "./studio";
 import type { Input, StageScene } from "./types";
 
-type Level = keyof typeof levels;
-
 /** Below this many frames a second the picture gets lighter. Phones that save battery run at 30. */
-const ENOUGH: Record<Level, number> = { high: 45, medium: 26 };
-/** The share of the full sharpness, from the first try to the last. */
-const SHARPNESS = [1, 0.8, 0.65];
+const ENOUGH = { high: 50, medium: 26 };
 /** How long one measurement takes, in milliseconds. */
 const MEASURE = 1500;
 
@@ -28,15 +24,20 @@ export class Director {
   private pointer: Input["pointer"] = null;
   private last = 0;
   private scrolled = scrollY;
-  private sharpness = 0;
+  /** Where in the list of steps this device is. */
+  private step: number;
+  private suffix: string;
   private slow = { time: 0, frames: 0, rounds: 0 };
   private removeTask: () => void;
 
   /** Calls `giveUp` when this device cannot show live scenes after all. */
   constructor(
-    private level: Level,
+    level: keyof typeof levels,
     private giveUp: () => void
   ) {
+    this.step = steps.findIndex((step) => step.level === level);
+    // A lighter picture on the way down keeps the models that are already there.
+    this.suffix = levels[level].suffix;
     const { signal } = this.events;
     addEventListener("scroll", () => this.wake(), { passive: true, signal });
     document.addEventListener("visibilitychange", () => this.wake(), { signal });
@@ -76,7 +77,7 @@ export class Director {
     const stale = () => this.slot !== slot || this.canvas !== canvas;
     this.canvas = canvas;
     try {
-      studio = createStudio(canvas, levels[this.level]);
+      studio = createStudio(canvas, { ...levels[steps[this.step].level], suffix: this.suffix });
       stage = await loadHero(studio);
       if (!stale()) {
         this.studio = studio;
@@ -93,6 +94,7 @@ export class Director {
         return;
       }
       studio.render(stage.scene, stage.camera);
+      this.clear(slot);
       slot.append(canvas);
       this.place();
       this.sizes.observe(slot);
@@ -113,9 +115,14 @@ export class Director {
     }
   }
 
-  private close() {
+  private clear(slot: HTMLElement) {
+    for (const canvas of slot.querySelectorAll(".scene-canvas")) canvas.remove();
+  }
+
+  /** Stops the scene. With `freeze`, its last picture stays until the next scene is ready. */
+  private close(freeze = false) {
     this.sizes.disconnect();
-    this.canvas?.remove();
+    if (this.slot && !freeze) this.clear(this.slot);
     this.stage?.leave();
     this.stage?.dispose();
     this.studio?.dispose();
@@ -135,7 +142,7 @@ export class Director {
     const zoom = Math.min(box.width / cut.width, box.height / cut.height);
     const [width, height] = [cut.width * zoom, cut.height * zoom];
     const still = { left: box.left - area.left + (box.width - width) / 2, top: box.top - area.top + (box.height - height) / 2, width, height };
-    studio.setSize(area.width, area.height, Math.min(devicePixelRatio, levels[this.level].pixelRatio) * SHARPNESS[this.sharpness]);
+    studio.setSize(area.width, area.height, Math.min(devicePixelRatio, steps[this.step].ratio));
     stage.place(area, still, shape);
     if (canvas.isConnected) {
       stage.update({ ...this.input(0), step: 0 });
@@ -190,17 +197,16 @@ export class Director {
     slow.frames++;
     if (slow.time < MEASURE) return;
     const rate = (slow.frames * 1000) / slow.time;
-    this.slow = { time: 0, frames: 0, rounds: rate < ENOUGH[this.level] ? slow.rounds + 1 : 0 };
+    this.slow = { time: 0, frames: 0, rounds: rate < ENOUGH[steps[this.step].level] ? slow.rounds + 1 : 0 };
     if (this.slow.rounds < 2) return;
     this.slow = { time: -MEASURE / 3, frames: 0, rounds: 0 };
-    if (this.sharpness < SHARPNESS.length - 1) {
-      this.sharpness++;
-      this.place();
-    } else if (this.level === "high") {
-      this.level = "medium";
-      this.sharpness = 0;
-      this.close();
-      if (slot) this.open(slot, true);
-    } else this.giveUp();
+    const { level, ratio } = steps[this.step];
+    // Skip the steps that would change nothing on this screen.
+    const next = steps.findIndex((step, i) => i > this.step && (step.level !== level || Math.min(step.ratio, devicePixelRatio) < Math.min(ratio, devicePixelRatio)));
+    if (next < 0) return this.giveUp();
+    this.step = next;
+    if (steps[next].level === level) return this.place();
+    this.close(true);
+    if (slot) this.open(slot, true);
   }
 }
