@@ -1,7 +1,7 @@
 // export const dynamic = 'force-dynamic';
 
 import { Timeline } from "@/components/ui/timeline";
-import { getWorkExperiences } from "@/lib/server-actions/work.server";
+import { getWorkExperiences } from "@/lib/data/work-experience";
 
 export async function WorkExpSection() {
     const response =

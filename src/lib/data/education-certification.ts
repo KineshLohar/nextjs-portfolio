@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
+import snapshot from "@/content/snapshot";
 import connectDB from "@/db/connectDB";
 import EduCert from "@/models/EduCertModel";
 
@@ -28,7 +29,7 @@ interface EduCertQueryResult {
   link?: string | null;
 
   thumbnail?: {
-    id?: string;
+    public_id?: string;
     url?: string;
   } | null;
 }
@@ -56,9 +57,9 @@ function serializeEduCert(
     link: item.link ?? null,
 
     thumbnail:
-      item.thumbnail?.id && item.thumbnail?.url
+      item.thumbnail?.public_id && item.thumbnail?.url
         ? {
-            id: item.thumbnail.id,
+            public_id: item.thumbnail.public_id,
             url: item.thumbnail.url,
           }
         : null,
@@ -70,7 +71,6 @@ export async function getEducationCertifications(): Promise<
 > {
   "use cache";
 
-  cacheLife("max");
   cacheTag("education-certifications");
 
   try {
@@ -120,6 +120,8 @@ export async function getEducationCertifications(): Promise<
       }
     }
 
+    cacheLife("max");
+
     return {
       success: true,
       data,
@@ -130,11 +132,13 @@ export async function getEducationCertifications(): Promise<
       "[getEducationCertifications]",
       error
     );
+    cacheLife("minutes");
 
     return {
-      success: false,
-      data: null,
-      error: "Failed to load education and certifications.",
+      success: true,
+      data: snapshot.education,
+      error: null,
+      isFallback: true,
     };
   }
 }

@@ -22,10 +22,17 @@ export default async function connectDB() {
     cached.promise = mongoose.connect(MONGO_URI, {
       dbName: "nextjs-portfolio",
       bufferCommands: false,
+      serverSelectionTimeoutMS: 5000,
     });
   }
 
-  cached.conn = await cached.promise;
+  try {
+    cached.conn = await cached.promise;
+  } catch (error) {
+    // Let the next request try again instead of reusing the failure.
+    cached.promise = null;
+    throw error;
+  }
 
   return cached.conn;
 }

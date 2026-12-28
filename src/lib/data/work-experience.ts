@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
 
+import snapshot from "@/content/snapshot";
+import connectDB from "@/db/connectDB";
 import { WorkExperience } from "@/models/WorkExpModel";
+import type { ServerResponse } from "@/types/action-response.types";
 import type { WorkExperienceType } from "@/types/work-experience.types";
 import { cacheLife, cacheTag } from 'next/cache';
 
@@ -24,11 +27,33 @@ type WorkExperienceQuery = {
 };
   
 
-export async function getCachedWorkExperiences(): Promise<WorkExperienceType[]> {
+export async function getWorkExperiences(): Promise<
+    ServerResponse<WorkExperienceType[]>
+> {
     "use cache";
 
-    cacheLife("max");
     cacheTag("work-experience");
+
+    try {
+        const data = await queryWorkExperiences();
+        cacheLife("max");
+
+        return { success: true, data, error: null };
+    } catch (error) {
+        console.error("[getWorkExperiences]", error);
+        cacheLife("minutes");
+
+        return {
+            success: true,
+            data: snapshot.workExperience,
+            error: null,
+            isFallback: true,
+        };
+    }
+}
+
+async function queryWorkExperiences(): Promise<WorkExperienceType[]> {
+    await connectDB();
 
     const experiences = await WorkExperience.find()
         .sort({ startDate: -1 })

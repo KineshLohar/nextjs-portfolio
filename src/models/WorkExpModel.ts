@@ -1,6 +1,6 @@
-import { Schema, model, models, InferSchemaType } from "mongoose";
+import mongoose, { type InferSchemaType } from "mongoose";
 
-const workExperienceSchema = new Schema(
+const workExperienceSchema = new mongoose.Schema(
   {
     role: {
       type: String,
@@ -47,5 +47,5 @@ export type WorkExperienceDocument = InferSchemaType<
 >;
 
 export const WorkExperience =
-  models.WorkExperience ||
-  model("WorkExperience", workExperienceSchema);
+  mongoose.models.WorkExperience ||
+  mongoose.model("WorkExperience", workExperienceSchema);

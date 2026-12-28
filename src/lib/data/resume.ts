@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
+import snapshot from "@/content/snapshot";
 import connectDB from "@/db/connectDB";
 import ResumeModel from "@/models/ResumeModel";
 
@@ -18,7 +19,6 @@ export async function getResume(): Promise<
 > {
   "use cache";
 
-  cacheLife("max");
   cacheTag("resume");
 
   try {
@@ -31,6 +31,8 @@ export async function getResume(): Promise<
       resumeId: number;
       link: string;
     }>();
+
+    cacheLife("max");
 
     if (!resume) {
       return {
@@ -51,11 +53,13 @@ export async function getResume(): Promise<
     };
   } catch (error) {
     console.error("[getResume]", error);
+    cacheLife("minutes");
 
     return {
-      success: false,
-      data: null,
-      error: "Failed to load resume.",
+      success: true,
+      data: snapshot.resume,
+      error: null,
+      isFallback: true,
     };
   }
 }

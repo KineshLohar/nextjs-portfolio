@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { Github, Instagram, Linkedin, X } from "@/lib/icons";
 import Image from "next/image";
 import Link from "next/link";
@@ -48,6 +49,7 @@ export const colorMap: Record<SocialMediaLabel, string> = {
 
 async function CopyrightYear() {
     "use cache";
+    cacheLife("days");
 
     return new Date().getFullYear();
 }

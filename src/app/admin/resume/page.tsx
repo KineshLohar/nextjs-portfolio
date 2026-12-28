@@ -8,11 +8,11 @@ export default async function Resume() {
 
     const response = await getResume();
 
-    if (!response.success) {
+    if (!response.success || response.isFallback) {
         return (
             <div className="flex min-h-[400px] items-center justify-center p-4">
                 <p className="text-sm text-red-500">
-                    {response.error}
+                    The database is unreachable. Please try again.
                 </p>
             </div>
         );

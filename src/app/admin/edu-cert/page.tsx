@@ -9,10 +9,10 @@ export default async function EducationCertifications() {
 
     const response = await getEducationCertifications();
 
-    if (!response.success || !response.data) {
+    if (!response.success || response.isFallback) {
         return (
             <div className="w-full p-4 text-center">
-                Failed to load education and certifications.
+                The database is unreachable. Please try again.
             </div>
         );
     }

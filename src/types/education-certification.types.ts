@@ -22,7 +22,7 @@ export interface EduCertItem {
   link: string | null;
 
   thumbnail: {
-    id: string;
+    public_id: string;
     url: string;
   } | null;
 }

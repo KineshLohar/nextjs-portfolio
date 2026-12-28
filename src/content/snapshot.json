@@ -1,0 +1,1138 @@
+{
+  "projects": [
+    {
+      "_id": "6ac62768b691f8aa1a942ef5",
+      "title": "EventFlow Microservices Event Management System",
+      "description": "Designed a microservices-based event management system using NestJS with an API Gateway, Auth, Events, Tickets, and Notifications services.\nImplemented Kafka-based event-driven communication between services, along with JWT authentication and role-based authorization.\nBuilt PostgreSQL data models using Drizzle ORM and Dockerized the development environment with Kafka, PostgreSQL, Redis, and MailHog.",
+      "demoLink": null,
+      "repoLink": "https://github.com/KineshLohar/eventflow-microservices-nestjs",
+      "thumbnail": {
+        "id": "projects/thumbnails/a4h8eqg7jsogxxjrlcwg",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1791371112/projects/thumbnails/a4h8eqg7jsogxxjrlcwg.jpg"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "695293714a41b9dee1a99d50",
+          "skill": "Drizzle",
+          "logo": {
+            "public_id": "projects/skills/lpja15bm3bonemqu4a2s",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027982/projects/skills/lpja15bm3bonemqu4a2s.png"
+          }
+        },
+        {
+          "_id": "6ac627b0a2e2aa136c15f452",
+          "skill": "NestJs",
+          "logo": {
+            "public_id": "projects/skills/b9jgmeirkhvwezy2xzmz",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1791371184/projects/skills/b9jgmeirkhvwezy2xzmz.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        },
+        {
+          "_id": "680a6746e11d681eaafc3039",
+          "skill": "Postman",
+          "logo": {
+            "public_id": "projects/skills/zphvfntnpp04mn9whshe",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512263/projects/skills/zphvfntnpp04mn9whshe.png"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "6a75e6eba0b0b14253efa064",
+      "title": "Project Management System",
+      "description": "Project Management System is a full-stack web application designed to help teams organize and manage their work efficiently. The application supports multiple workspaces, allowing users to create separate environments for different teams or organizations. Within each workspace, users can create and manage multiple projects, and each project can contain multiple tasks with customizable statuses, priorities, assignees, and due dates. Authentication and user management are powered by Clerk, ensuring secure sign-in and workspace access. The backend is built with Node.js and Express, using Prisma ORM to interact with a Neon PostgreSQL database, while the frontend is developed with React and TypeScript for a responsive and modern user experience.",
+      "demoLink": "https://project-management-seven-mauve.vercel.app/",
+      "repoLink": "https://github.com/KineshLohar/project-management",
+      "thumbnail": {
+        "id": "projects/thumbnails/ib48zugukkthlyq6x4ni",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1786111722/projects/thumbnails/ib48zugukkthlyq6x4ni.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809b9c781a4c97e1d1c9fa1",
+          "skill": "Redux Toolkit",
+          "logo": {
+            "public_id": "projects/skills/vi7bldyr6xsgvymgtizz",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745467847/projects/skills/vi7bldyr6xsgvymgtizz.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "6809bf0d81a4c97e1d1c9fc6",
+          "skill": "Express Js",
+          "logo": {
+            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        },
+        {
+          "_id": "6952926570a5eed06ab5f382",
+          "skill": "Prisma",
+          "logo": {
+            "public_id": "projects/skills/hhdfppfqsnguqwtxdbtc",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027964/projects/skills/hhdfppfqsnguqwtxdbtc.png"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "696a0720c93a1efaafff7471",
+      "title": "React GSAP Mojito Landing Page",
+      "description": "Built a smooth, interactive landing page using React and GSAP. Implemented ScrollTrigger-based animations, staggered effects, text splitting, fades, and masking to create engaging user experiences while learning GSAP fundamentals and React integration.",
+      "demoLink": "",
+      "repoLink": "https://github.com/KineshLohar/gsap-cocktail",
+      "thumbnail": {
+        "id": "projects/thumbnails/xmadxtwuxpzoeb6ap3oc",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1768556319/projects/thumbnails/xmadxtwuxpzoeb6ap3oc.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "6952921170a5eed06ab5f37f",
+      "title": "Nike Ecommerce Nextjs Drizzle",
+      "description": "Built a Nike-style e-commerce platform using Next.js, TypeScript, Drizzle ORM, and PostgreSQL, featuring SSR product pages, variant-aware cart system, guest-to-user cart merging, advanced filtering, and real-time global cart state with Zustand.",
+      "demoLink": "https://nike-ecommerce-nextjs-drizzle-pg-w1.vercel.app/",
+      "repoLink": "https://github.com/KineshLohar/nike-ecommerce-nextjs-drizzle-pg",
+      "thumbnail": {
+        "id": "projects/thumbnails/htpkgphjhv86llhqu7ex",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767019025/projects/thumbnails/htpkgphjhv86llhqu7ex.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809bba881a4c97e1d1c9fa6",
+          "skill": "NextJs",
+          "logo": {
+            "public_id": "projects/skills/crrrpdrwkyi7a6hmb9ug",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745468748/projects/skills/crrrpdrwkyi7a6hmb9ug.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        },
+        {
+          "_id": "680a6aece11d681eaafc304e",
+          "skill": "Zustand",
+          "logo": {
+            "public_id": "projects/skills/ae2gpei0cpf9ebhrzrhj",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745513198/projects/skills/ae2gpei0cpf9ebhrzrhj.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "694e115852a347bffc4bcb9c",
+      "title": "Immarsify",
+      "description": "Led project management efforts and coordinated cross-functional teams across frontend, backend, DevOps, and\r\ntesting to ensure timely delivery and integration.\r\n• Designed and implemented a robust Role-Based Access Control (RBAC) system to enhance platform security and\r\nuser access control.\r\n• Developed backend features involving complex MongoDB aggregations for real-time data processing and analytics.\r\n• Integrated Razorpay for seamless subscription and order-based payments.\r\n• Built and enhanced dashboard analytics to provide actionable insights and improved user experience.\r\n• Optimized application performance, achieving up to 20\r\n",
+      "demoLink": "https://app.immarsify.com/#/auth/sign-in",
+      "repoLink": "",
+      "thumbnail": {
+        "id": "projects/thumbnails/bkiovtk2kjvfxjugffj2",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1766723927/projects/thumbnails/bkiovtk2kjvfxjugffj2.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809b9c781a4c97e1d1c9fa1",
+          "skill": "Redux Toolkit",
+          "logo": {
+            "public_id": "projects/skills/vi7bldyr6xsgvymgtizz",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745467847/projects/skills/vi7bldyr6xsgvymgtizz.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "6809bf0d81a4c97e1d1c9fc6",
+          "skill": "Express Js",
+          "logo": {
+            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a64c2e11d681eaafc3024",
+          "skill": "MongoDB",
+          "logo": {
+            "public_id": "projects/skills/f4xnkextwcfkwux7nhni",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511619/projects/skills/f4xnkextwcfkwux7nhni.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "68988665fd6f591b47c19e62",
+      "title": "AI pdf chatbot RAG",
+      "description": "This project is an AI-powered PDF chatbot that allows users to upload PDFs and ask questions based on the document's content. It uses LlamaParse to extract text, splits the content into chunks, and generates vector embeddings using OpenAI’s API. These embeddings are stored in a Weaviate vector database for efficient retrieval. A Retrieval-Augmented Generation (RAG) pipeline ensures the chatbot provides accurate, context-aware answers. The tech stack includes React, Node.js, Tailwind CSS, and Shadcn UI.",
+      "demoLink": "https://ai-pdf-chatbot-rag-vectorization.vercel.app/",
+      "repoLink": "https://github.com/KineshLohar/ai-pdf-chatbot-rag-vectorization",
+      "thumbnail": {
+        "id": "projects/thumbnails/esnhwlwzfvmpvfw8ysul",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1754826340/projects/thumbnails/esnhwlwzfvmpvfw8ysul.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "6809bf0d81a4c97e1d1c9fc6",
+          "skill": "Express Js",
+          "logo": {
+            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "6832e6a7c31f2f440e884ac1",
+      "title": "AI-Powered Interview Analysis System",
+      "description": "A full-stack recruitment platform that automates candidate interview analysis using AI/ML. The system evaluates facial expressions, speech emotions, and spoken responses in real-time to generate performance insights. It helps recruiters make unbiased, data-driven hiring decisions with detailed AI-generated reports.",
+      "demoLink": "https://dpu-front-end.vercel.app/",
+      "repoLink": "",
+      "thumbnail": {
+        "id": "projects/thumbnails/y8bas36haoj3mhou2bfq",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1748166311/projects/thumbnails/y8bas36haoj3mhou2bfq.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "6809bf0d81a4c97e1d1c9fc6",
+          "skill": "Express Js",
+          "logo": {
+            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a64c2e11d681eaafc3024",
+          "skill": "MongoDB",
+          "logo": {
+            "public_id": "projects/skills/f4xnkextwcfkwux7nhni",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511619/projects/skills/f4xnkextwcfkwux7nhni.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        },
+        {
+          "_id": "680a68ece11d681eaafc3042",
+          "skill": "Mongoose",
+          "logo": {
+            "public_id": "projects/skills/wcxg903gvkmefkmt2bjw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512685/projects/skills/wcxg903gvkmefkmt2bjw.png"
+          }
+        },
+        {
+          "_id": "6832d9f48ebc6e3fca268526",
+          "skill": "Python",
+          "logo": {
+            "public_id": "projects/skills/luxklkpmjmamlaae3xnl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1748163059/projects/skills/luxklkpmjmamlaae3xnl.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "682624a203c95c32ea6900f0",
+      "title": "Personal Portfolio using Nextjs",
+      "description": "Created a full stack dynamic personal portfolio with MongoDB and mongoose. It also consist of authenticated admin dashboard to handle various data through the portfolio. Utilized SSR and lazy loading for performance optimization.",
+      "demoLink": "https://kineshlohar.vercel.app/",
+      "repoLink": "https://github.com/KineshLohar/nextjs-portfolio",
+      "thumbnail": {
+        "id": "projects/thumbnails/iacrnpwcj6mpzqqm6ke4",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747330233/projects/thumbnails/iacrnpwcj6mpzqqm6ke4.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809bba881a4c97e1d1c9fa6",
+          "skill": "NextJs",
+          "logo": {
+            "public_id": "projects/skills/crrrpdrwkyi7a6hmb9ug",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745468748/projects/skills/crrrpdrwkyi7a6hmb9ug.png"
+          }
+        },
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          }
+        },
+        {
+          "_id": "6809bf0d81a4c97e1d1c9fc6",
+          "skill": "Express Js",
+          "logo": {
+            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "680a64c2e11d681eaafc3024",
+          "skill": "MongoDB",
+          "logo": {
+            "public_id": "projects/skills/f4xnkextwcfkwux7nhni",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511619/projects/skills/f4xnkextwcfkwux7nhni.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        },
+        {
+          "_id": "680a68ece11d681eaafc3042",
+          "skill": "Mongoose",
+          "logo": {
+            "public_id": "projects/skills/wcxg903gvkmefkmt2bjw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512685/projects/skills/wcxg903gvkmefkmt2bjw.png"
+          }
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "68174a261fd4825b8f125457",
+      "title": "Discord Clone",
+      "description": "A full-featured Discord clone built with Next.js, Tailwind CSS, Prisma, PostgreSQL, and LiveKit, supporting real-time chat, voice, and video communication. This project highlights my ability to build scalable, production-ready applications with real-time features and modern authentication. It also deepened my experience with tools like Socket.io, TanStack Query, and Clerk to manage state, data, and user sessions efficiently.",
+      "demoLink": "https://www.linkedin.com/posts/kineshlohar_webdevelopment-nextjs-realtimecommunication-activity-7308170196706328577-X48v?utm_source=share&utm_medium=member_desktop&rcm=ACoAADUZs98BPnUtuVZGloJtwKNdUWOJPESU3kc",
+      "repoLink": "https://github.com/KineshLohar/discord-clone",
+      "thumbnail": {
+        "id": "projects/thumbnails/phaquaph4xwtv0qaeins",
+        "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1748160176/projects/thumbnails/phaquaph4xwtv0qaeins.png"
+      },
+      "images": [],
+      "techs": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          }
+        },
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          }
+        },
+        {
+          "_id": "6809bba881a4c97e1d1c9fa6",
+          "skill": "NextJs",
+          "logo": {
+            "public_id": "projects/skills/crrrpdrwkyi7a6hmb9ug",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745468748/projects/skills/crrrpdrwkyi7a6hmb9ug.png"
+          }
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          }
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          }
+        },
+        {
+          "_id": "680a6aece11d681eaafc304e",
+          "skill": "Zustand",
+          "logo": {
+            "public_id": "projects/skills/ae2gpei0cpf9ebhrzrhj",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745513198/projects/skills/ae2gpei0cpf9ebhrzrhj.jpg"
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "type": "Frontend",
+      "skills": [
+        {
+          "_id": "6809218016ebd94c0f91a0f0",
+          "skill": "React",
+          "level": "Intermediate",
+          "experience": "2+ Years",
+          "projects": "20+",
+          "logo": {
+            "public_id": "projects/skills/lvvfuksjjehbx1nki521",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745428863/projects/skills/lvvfuksjjehbx1nki521.png"
+          },
+          "description": "Built high-quality, production-ready SaaS web applications using React with optimized performance and scalable architecture."
+        },
+        {
+          "_id": "6809b9c781a4c97e1d1c9fa1",
+          "skill": "Redux Toolkit",
+          "level": "Intermediate",
+          "experience": "2+ Years",
+          "projects": "5+",
+          "logo": {
+            "public_id": "projects/skills/vi7bldyr6xsgvymgtizz",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745467847/projects/skills/vi7bldyr6xsgvymgtizz.png"
+          },
+          "description": "Implemented complex state management in multiple Saas Application including RBAC's"
+        },
+        {
+          "_id": "6809bba881a4c97e1d1c9fa6",
+          "skill": "NextJs",
+          "level": "Intermediate",
+          "experience": "1+ Year",
+          "projects": "10+",
+          "logo": {
+            "public_id": "projects/skills/crrrpdrwkyi7a6hmb9ug",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745468748/projects/skills/crrrpdrwkyi7a6hmb9ug.png"
+          },
+          "description": "Create 10+ production ready full stack applications successfully with proper utilization of features such as SSR, Lazy Loading, etc"
+        },
+        {
+          "_id": "680a66cae11d681eaafc3034",
+          "skill": "Tailwind CSS",
+          "level": "Intermediate",
+          "experience": "2+ Years",
+          "projects": "20+",
+          "logo": {
+            "public_id": "projects/skills/escyoa3nh5sxvnn7bnyl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512139/projects/skills/escyoa3nh5sxvnn7bnyl.png"
+          },
+          "description": "Practical knowledge from complex layouts to third party component usage and updating based on requirements."
+        },
+        {
+          "_id": "680a6aece11d681eaafc304e",
+          "skill": "Zustand",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/ae2gpei0cpf9ebhrzrhj",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745513198/projects/skills/ae2gpei0cpf9ebhrzrhj.jpg"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6ae342d5efd49f887e67cbe5",
+          "skill": "React Native",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/kevtbfu5vg3pe7wqezle",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1793278676/projects/skills/kevtbfu5vg3pe7wqezle.webp"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6ae34386efd49f887e67cbe8",
+          "skill": "Typescript",
+          "level": "Intermediate",
+          "experience": "2",
+          "projects": "30+",
+          "logo": {
+            "public_id": "projects/skills/rdtj3x0qsfj3hxbrx6iw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1793278853/projects/skills/rdtj3x0qsfj3hxbrx6iw.png"
+          },
+          "description": ""
+        }
+      ]
+    },
+    {
+      "type": "Tools",
+      "skills": [
+        {
+          "_id": "6809c0fa81a4c97e1d1c9fd0",
+          "skill": "Git",
+          "level": "Intermediate",
+          "experience": "2+",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/wn4td9y0k5hmg588rqnx",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469689/projects/skills/wn4td9y0k5hmg588rqnx.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "680a6746e11d681eaafc3039",
+          "skill": "Postman",
+          "level": "Intermediate",
+          "experience": "1+ Years",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/zphvfntnpp04mn9whshe",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512263/projects/skills/zphvfntnpp04mn9whshe.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6ae34317efd49f887e67cbe6",
+          "skill": "Docker",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/dbcntfsnqmozzbzekn99",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1793278743/projects/skills/dbcntfsnqmozzbzekn99.png"
+          },
+          "description": ""
+        }
+      ]
+    },
+    {
+      "type": "Backend",
+      "skills": [
+        {
+          "_id": "6809bea581a4c97e1d1c9fc1",
+          "skill": "Node Js",
+          "level": "Intermediate",
+          "experience": "2+ Years",
+          "projects": "15+",
+          "logo": {
+            "public_id": "projects/skills/zfeddcfsasyorlzq57gm",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469092/projects/skills/zfeddcfsasyorlzq57gm.png"
+          },
+          "description": "Hands-on experience with 15+ projects."
+        },
+        {
+          "_id": "6809bf0d81a4c97e1d1c9fc6",
+          "skill": "Express Js",
+          "level": "Intermediate",
+          "experience": "2+ Years",
+          "projects": "15+",
+          "logo": {
+            "public_id": "projects/skills/wlb2pjg6lmt4rbd5kvkw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745469395/projects/skills/wlb2pjg6lmt4rbd5kvkw.png"
+          },
+          "description": "Gained practical skills ranging from database connection, management to complex aggregations and proper error, response handling."
+        },
+        {
+          "_id": "680a64c2e11d681eaafc3024",
+          "skill": "MongoDB",
+          "level": "Intermediate",
+          "experience": "1+ Years",
+          "projects": "5+",
+          "logo": {
+            "public_id": "projects/skills/f4xnkextwcfkwux7nhni",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511619/projects/skills/f4xnkextwcfkwux7nhni.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "680a65abe11d681eaafc302b",
+          "skill": "PostgreSQL",
+          "level": "Beginner",
+          "experience": "1+ Years",
+          "projects": "2+",
+          "logo": {
+            "public_id": "projects/skills/o4qivwosbye86rvkbl9n",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745511852/projects/skills/o4qivwosbye86rvkbl9n.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "680a68ece11d681eaafc3042",
+          "skill": "Mongoose",
+          "level": "Intermediate",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/wcxg903gvkmefkmt2bjw",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512685/projects/skills/wcxg903gvkmefkmt2bjw.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "680a6a06e11d681eaafc3047",
+          "skill": "RESTFUL API's",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/s8u0scw9idt5gkbvbcxd",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1745512967/projects/skills/s8u0scw9idt5gkbvbcxd.jpg"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6832d9f48ebc6e3fca268526",
+          "skill": "Python",
+          "level": "Beginner",
+          "experience": "3 Months",
+          "projects": "1",
+          "logo": {
+            "public_id": "projects/skills/luxklkpmjmamlaae3xnl",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1748163059/projects/skills/luxklkpmjmamlaae3xnl.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6898855ffd6f591b47c19e5d",
+          "skill": "tRPC",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/curbr5ytkpcdqbrhjo5i",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1754826079/projects/skills/curbr5ytkpcdqbrhjo5i.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6952926570a5eed06ab5f382",
+          "skill": "Prisma",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/hhdfppfqsnguqwtxdbtc",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027964/projects/skills/hhdfppfqsnguqwtxdbtc.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "695293714a41b9dee1a99d50",
+          "skill": "Drizzle",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/lpja15bm3bonemqu4a2s",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1767027982/projects/skills/lpja15bm3bonemqu4a2s.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6ac627b0a2e2aa136c15f452",
+          "skill": "NestJs",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "2",
+          "logo": {
+            "public_id": "projects/skills/b9jgmeirkhvwezy2xzmz",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1791371184/projects/skills/b9jgmeirkhvwezy2xzmz.png"
+          },
+          "description": ""
+        },
+        {
+          "_id": "6ae34346efd49f887e67cbe7",
+          "skill": "Apache Kafka",
+          "level": "Beginner",
+          "experience": "",
+          "projects": "",
+          "logo": {
+            "public_id": "projects/skills/sw6u21iglliocwhrrz1w",
+            "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1793278790/projects/skills/sw6u21iglliocwhrrz1w.png"
+          },
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "education": {
+    "education": [
+      {
+        "_id": "6825d3946808bd49ae070009",
+        "title": "Bachelors of Science in Information Technology",
+        "description": "L S Raheja College of Arts and Commerce, Santacruz(west), Mumbai | Grade : 9.13 CGPA.",
+        "type": "Education",
+        "startDate": "2020-06-15T11:41:01.000Z",
+        "endDate": "2023-05-15T11:41:01.000Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/tl1ag4gwbbnc1frerrry",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747314945/projects/edu-cert/tl1ag4gwbbnc1frerrry.png"
+        }
+      },
+      {
+        "_id": "6825e9336808bd49ae07003d",
+        "title": "Higher Secondary Certificate (HSC)",
+        "description": "L S Raheja College of Arts and Commerce, Santacruz(west), Mumbai | Perc : 78.92 %.",
+        "type": "Education",
+        "startDate": "2018-06-15T13:12:12.000Z",
+        "endDate": "2020-04-15T13:12:12.000Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/hpskgthguvg4bezxhds0",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315018/projects/edu-cert/hpskgthguvg4bezxhds0.png"
+        }
+      },
+      {
+        "_id": "6825ea1b6808bd49ae070041",
+        "title": "Secondary School Certificate (SSC)",
+        "description": "B. P. M High School, Khar(west), Mumbai | Percentage : 81.40%.",
+        "type": "Education",
+        "startDate": "2008-06-16T13:12:12.000Z",
+        "endDate": "2018-05-15T13:12:12.000Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/zshfl3tzpdeahiov84mq",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315249/projects/edu-cert/zshfl3tzpdeahiov84mq.png"
+        }
+      }
+    ],
+    "achievements": [
+      {
+        "_id": "6825ebb86808bd49ae070055",
+        "title": "TCS NQT JAN 2023",
+        "description": "Obtained a total score of 1488.44 out of 1800 (82.69%) in Foundation Section, score of 879.22 out of 1200 (73.27%) in the Advanced Section and a score of 457.30 out of 600 (76.22%) in the Hands-on Assessment(Programming).",
+        "type": "Achievements",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/of97tvlpcwoddbl5hb49",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315663/projects/edu-cert/of97tvlpcwoddbl5hb49.png"
+        }
+      }
+    ],
+    "professionalCertificates": [
+      {
+        "_id": "6825ebfc6808bd49ae070059",
+        "title": "Developer Virtual Experience Program",
+        "description": "By Accenture (Forage)",
+        "type": "Professional Certificates",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/Accenture%20Nordics/PxenP4rHNE6Bh4nQz_Accenture%20Nordics_m8T3W2NMfrSexxg2v_1689843318753_completion_certificate.pdf",
+        "thumbnail": {
+          "public_id": "projects/edu-cert/qzwewplacvehcfmkfubn",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315731/projects/edu-cert/qzwewplacvehcfmkfubn.png"
+        }
+      },
+      {
+        "_id": "6825ec646808bd49ae07005d",
+        "title": "Front-End Software Engineering Virtual Experience Programme",
+        "description": "By SkyScanner (Forage)",
+        "type": "Professional Certificates",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/Skyscanner/km4rw7dihDr3etqom_Skyscanner_m8T3W2NMfrSexxg2v_1686846625476_completion_certificate.pdf",
+        "thumbnail": {
+          "public_id": "projects/edu-cert/czpfbojtpk4hvprnjmbc",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315835/projects/edu-cert/czpfbojtpk4hvprnjmbc.jpg"
+        }
+      },
+      {
+        "_id": "6825ecb46808bd49ae070061",
+        "title": "Cybersecurity Virtual Experience Program",
+        "description": "By MasterCard (Forage)",
+        "type": "Professional Certificates",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mastercard/vcKAB5yYAgvemepGQ_Mastercard_m8T3W2NMfrSexxg2v_1653494924893_completion_certificate.pdf",
+        "thumbnail": {
+          "public_id": "projects/edu-cert/rm5f5nuysjl7tz9pytfy",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315915/projects/edu-cert/rm5f5nuysjl7tz9pytfy.png"
+        }
+      },
+      {
+        "_id": "6825ece46808bd49ae070065",
+        "title": "Personal Brand Virtual Experience Programme",
+        "description": "By Ashurst (Forage)",
+        "type": "Professional Certificates",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/Ashurst/nkcHurhKngD7a898m_Ashurst%20UK_m8T3W2NMfrSexxg2v_1653153064515_completion_certificate.pdf",
+        "thumbnail": {
+          "public_id": "projects/edu-cert/iu6jwvfgjcf32yeni1fm",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315962/projects/edu-cert/iu6jwvfgjcf32yeni1fm.png"
+        }
+      },
+      {
+        "_id": "6825ed176808bd49ae070069",
+        "title": "Google Analytics for Beginners",
+        "description": "By Google",
+        "type": "Professional Certificates",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/qaabpfukjzw6phzvd49j",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747316014/projects/edu-cert/qaabpfukjzw6phzvd49j.png"
+        }
+      }
+    ],
+    "institutionalCertificates": [
+      {
+        "_id": "6825eae26808bd49ae07004d",
+        "title": "Animation and Graphics",
+        "description": "Successfully Completed 30 hours certificate course with O grade held from Aug 2021 to Oct 2021 by L S Raheja College of Arts and Commerce.",
+        "type": "Institutional Certificates",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/vzylt2x18dtepv8spl3l",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315448/projects/edu-cert/vzylt2x18dtepv8spl3l.png"
+        }
+      },
+      {
+        "_id": "6825eb106808bd49ae070051",
+        "title": "Analytical Model Building (Machine Learning)",
+        "description": "Successfully Completed 30 hours certificate course with A+ grade held from Jan 2023 to Mar 2023 by L S Raheja College of Arts and Commerce.",
+        "type": "Institutional Certificates",
+        "startDate": "2025-05-15T13:12:12.311Z",
+        "endDate": "2025-05-15T13:12:12.311Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/w7g5rgplqrqkjg3nxayd",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747315495/projects/edu-cert/w7g5rgplqrqkjg3nxayd.png"
+        }
+      }
+    ],
+    "onlineCertificates": [
+      {
+        "_id": "6a79a4f4660332af05328416",
+        "title": "CS50x: Introduction to Computer Science (HarvardX)",
+        "description": "I learned the fundamentals of computer science and programming through CS50x. The course helped me develop problem-solving and logical-thinking skills while learning languages such as C and Python. I also gained an understanding of algorithms, data structures, SQL, and web development through practical projects and problem sets.",
+        "type": "Online Certificates",
+        "startDate": "2026-07-01T10:13:14.000Z",
+        "endDate": "2026-07-27T10:13:14.000Z",
+        "link": "https://certificates.cs50.io/890cc1b0-10be-4003-8bb1-c84014652701.pdf?size=letter",
+        "thumbnail": {
+          "public_id": "projects/edu-cert/hax74tpeu0oxn0uflsl6",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1786356979/projects/edu-cert/hax74tpeu0oxn0uflsl6.png"
+        }
+      },
+      {
+        "_id": "6825f64a2d10b2f6dac85e59",
+        "title": "JavaScript Algorithms and Data Structures",
+        "description": "By FreeCodeCamp",
+        "type": "Online Certificates",
+        "startDate": "2025-05-15T13:41:06.646Z",
+        "endDate": "2025-05-15T13:41:06.646Z",
+        "link": "https://www.freecodecamp.org/certification/fcc59cce604-c645-497c-a473-73b95c9182d1/javascript-algorithms-and-data-structures",
+        "thumbnail": {
+          "public_id": "projects/edu-cert/iwkxlvqwvfbnc4oyghwq",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747318368/projects/edu-cert/iwkxlvqwvfbnc4oyghwq.png"
+        }
+      },
+      {
+        "_id": "6825f6e72d10b2f6dac85e5d",
+        "title": "The Complete 2023 Web Development Bootcamp",
+        "description": "By Udemy",
+        "type": "Online Certificates",
+        "startDate": "2025-05-15T13:41:06.646Z",
+        "endDate": "2025-05-15T13:41:06.646Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/gsjxuvvltf8wtjncatpb",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747318525/projects/edu-cert/gsjxuvvltf8wtjncatpb.png"
+        }
+      },
+      {
+        "_id": "6825f76a2d10b2f6dac85e61",
+        "title": "The Complete React Native + Hooks Course",
+        "description": "By Udemy",
+        "type": "Online Certificates",
+        "startDate": "2025-05-15T13:41:06.646Z",
+        "endDate": "2025-05-15T13:41:06.646Z",
+        "link": null,
+        "thumbnail": {
+          "public_id": "projects/edu-cert/oroqcjndnyjexq88mkii",
+          "url": "https://res.cloudinary.com/dmbpkraub/image/upload/v1747318656/projects/edu-cert/oroqcjndnyjexq88mkii.png"
+        }
+      }
+    ],
+    "otherCertificates": []
+  },
+  "workExperience": [
+    {
+      "_id": "67f6316d8ef5983f27bf116a",
+      "role": "Software Developer",
+      "company": "I-Pangram Digital Service LLP",
+      "location": "Surat (Remote)",
+      "techs": "react",
+      "descriptions": [
+        {
+          "_id": "6a7999e56aff3a4428d12363",
+          "text": "Collaborated with senior developers to design scalable and maintainable system architectures."
+        },
+        {
+          "_id": "6a7999e56aff3a4428d12364",
+          "text": "Acquired expertise in system design, industrystandard coding practices, prompt engineering, and AR/VR application development during initial training."
+        },
+        {
+          "_id": "6a7999e56aff3a4428d12365",
+          "text": "Successfully led the delivery of two client projects, ensuring high client satisfaction through effective communication and timely execution."
+        },
+        {
+          "_id": "6a7999e56aff3a4428d12366",
+          "text": "Dedicated to continuously enhancing my skills to excel as a full-stack developer, with a strong focus on leveraging technology stacks to meet and exceed client requirements."
+        },
+        {
+          "_id": "6a7999e56aff3a4428d12367",
+          "text": "Utilized industry-standard coding practices and code review processes to ensure clean, reusable code, improving team collaboration and code maintainability."
+        }
+      ],
+      "currentlyWorking": false,
+      "startDate": "2023-11-20T08:35:29.000Z",
+      "endDate": "2026-01-31T00:00:00.000Z"
+    }
+  ],
+  "resume": {
+    "_id": "67fb9e1223fc57400d8edac6",
+    "resumeId": 1,
+    "link": "https://drive.google.com/file/d/1XXt8PoI3RmIs-z1dtJY_RPHa895G5tiP/view?usp=sharing"
+  }
+}

@@ -1,7 +1,7 @@
 
 import { format } from "date-fns"
 import { ActionDropdownList } from "../action-dropdown-list"
-import type { getWorkExperiences } from "@/lib/server-actions/work.server";
+import type { getWorkExperiences } from "@/lib/data/work-experience";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "../ui/table";
 
 type WorkExperienceList = NonNullable<

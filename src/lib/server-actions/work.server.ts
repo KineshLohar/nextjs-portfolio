@@ -2,7 +2,7 @@
 
 import "server-only";
 
-import { revalidateTag, updateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { z } from "zod";
 
 import { withDb } from "@/db/db-helper";
@@ -10,38 +10,11 @@ import { requireAuth } from "@/lib/server-auth";
 import type { ServerResponse } from "@/types/action-response.types";
 import { workExperienceSchema, type WorkExperienceInput } from "../validations/work.validation";
 import { WorkExperience } from "@/models/WorkExpModel";
-import { getCachedWorkExperiences } from "../data/work-experience";
 
 
 
 export type CreateWorkExperienceInput =
   z.infer<typeof workExperienceSchema>;
-
-export async function getWorkExperiences() {
-  try {
-    const data = await withDb(
-      () => getCachedWorkExperiences()
-    );
-
-    return {
-      success: true,
-      data,
-      error: null,
-    } satisfies ServerResponse<typeof data>;
-  } catch (error) {
-    console.error(
-      "[getWorkExperiences]",
-      error
-    );
-
-    return {
-      success: false,
-      data: null,
-      error:
-        "Failed to load work experiences.",
-    } satisfies ServerResponse<never>;;
-  }
-}
 
 export async function createWorkExperience(
   input: CreateWorkExperienceInput
@@ -77,7 +50,7 @@ export async function createWorkExperience(
     );
 
 
-    revalidateTag("work-experience", "max");
+    updateTag("work-experience");
 
     return {
       success: true,
@@ -104,7 +77,7 @@ export async function updateWorkExperience(
   input: WorkExperienceInput
 ) {
   try {
-    const user = await requireAuth();
+    await requireAuth();
 
     if (!id) {
       return {
@@ -140,8 +113,6 @@ export async function updateWorkExperience(
             "WORK_EXPERIENCE_NOT_FOUND"
           );
         }
-
-        console.log("USER", JSON.stringify(user), JSON.stringify(existing));
 
         existing.role =
           parsed.data.role;
@@ -198,19 +169,6 @@ export async function updateWorkExperience(
       } satisfies ServerResponse<never>;
     }
 
-    if (
-      error instanceof Error &&
-      error.message ===
-      "WORK_EXPERIENCE_UNAUTHORIZED"
-    ) {
-      return {
-        success: false,
-        data: null,
-        error:
-          "You are not authorized to update this work experience.",
-      } satisfies ServerResponse<never>;
-    }
-
     console.error(
       "[updateWorkExperience]",
       error
@@ -229,7 +187,7 @@ export async function deleteWorkExperience(
   id: string
 ) {
   try {
-    const user = await requireAuth();
+    await requireAuth();
 
     if (!id) {
       return {
@@ -250,24 +208,12 @@ export async function deleteWorkExperience(
         );
       }
 
-      if (
-        String(existing.userId) !==
-        String(user.id)
-      ) {
-        throw new Error(
-          "WORK_EXPERIENCE_UNAUTHORIZED"
-        );
-      }
-
       await WorkExperience.findByIdAndDelete(
         id
       );
     });
 
-    revalidateTag(
-      "work-experience",
-      "max"
-    );
+    updateTag("work-experience");
 
     return {
       success: true,
@@ -285,19 +231,6 @@ export async function deleteWorkExperience(
         data: null,
         error:
           "Work experience not found.",
-      } satisfies ServerResponse<never>;
-    }
-
-    if (
-      error instanceof Error &&
-      error.message ===
-      "WORK_EXPERIENCE_UNAUTHORIZED"
-    ) {
-      return {
-        success: false,
-        data: null,
-        error:
-          "You are not authorized to delete this work experience.",
       } satisfies ServerResponse<never>;
     }
 

@@ -1,3 +1,6 @@
+import "server-only";
+
+import snapshot from "@/content/snapshot";
 import connectDB from "@/db/connectDB";
 import ProjectModel from "@/models/ProjectsModel";
 import type { ServerResponse } from "@/types/action-response.types";
@@ -78,8 +81,8 @@ export async function getFeaturedProjects(): Promise<
 > {
     "use cache";
 
-    cacheLife("max");
-    cacheTag("projects");
+    // Projects include skill names and logos.
+    cacheTag("projects", "skills");
 
     try {
         await connectDB();
@@ -92,6 +95,8 @@ export async function getFeaturedProjects(): Promise<
 
         const data: ProjectType[] = projects.map(serializeProject);
 
+        cacheLife("max");
+
         return {
             success: true,
             data,
@@ -99,11 +104,13 @@ export async function getFeaturedProjects(): Promise<
         };
     } catch (error) {
         console.error("[getFeaturedProjects]", error);
+        cacheLife("minutes");
 
         return {
-            success: false,
-            data: null,
-            error: "Failed to load projects.",
+            success: true,
+            data: snapshot.projects.slice(0, 3),
+            error: null,
+            isFallback: true,
         };
     }
 }
@@ -113,8 +120,8 @@ export async function getProjects(): Promise<
 > {
     "use cache";
 
-    cacheLife("max");
-    cacheTag("projects");
+    // Projects include skill names and logos.
+    cacheTag("projects", "skills");
 
     try {
         await connectDB();
@@ -124,6 +131,8 @@ export async function getProjects(): Promise<
             .populate("techs", "_id skill logo")
             .lean<ProjectQueryResult[]>();
 
+        cacheLife("max");
+
         return {
             success: true,
             data: projects.map(serializeProject),
@@ -131,11 +140,13 @@ export async function getProjects(): Promise<
         };
     } catch (error) {
         console.error("[getProjects]", error);
+        cacheLife("minutes");
 
         return {
-            success: false,
-            data: null,
-            error: "Failed to load projects.",
+            success: true,
+            data: snapshot.projects,
+            error: null,
+            isFallback: true,
         };
     }
 }

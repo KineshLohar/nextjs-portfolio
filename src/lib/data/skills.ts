@@ -1,5 +1,6 @@
 import "server-only";
 
+import snapshot from "@/content/snapshot";
 import connectDB from "@/db/connectDB";
 import { requireAuth } from "@/lib/server-auth";
 import Skill from "@/models/SkillModel";
@@ -71,7 +72,6 @@ export async function getSkills(): Promise<
 > {
     "use cache";
 
-    cacheLife("max");
     cacheTag("skills");
 
     try {
@@ -123,6 +123,8 @@ export async function getSkills(): Promise<
             })),
         }));
 
+        cacheLife("max");
+
         return {
             success: true,
             data: serializedData,
@@ -130,11 +132,13 @@ export async function getSkills(): Promise<
         };
     } catch (error) {
         console.error("[getSkills]", error);
+        cacheLife("minutes");
 
         return {
-            success: false,
-            data: null,
-            error: "Failed to load skills.",
+            success: true,
+            data: snapshot.skills,
+            error: null,
+            isFallback: true,
         };
     }
 }

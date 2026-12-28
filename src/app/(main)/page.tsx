@@ -6,13 +6,8 @@ import { ProjectsSection } from "@/components/viewer/projects/projects-section";
 import { SkillsSection } from "@/components/viewer/skills/skill-section";
 import { Socials } from "@/components/viewer/socials/socials";
 import { WorkExpSection } from "@/components/viewer/work-exp/work-exp-section";
-import { cacheLife, cacheTag } from "next/cache";
 
-export default async function Home() {
-  "use cache";
-  cacheLife("max");
-  cacheTag("home");
-  
+export default function Home() {
   return (
     <div className="max-w-full select-none overflow-hidden">
       <HeroSection />

@@ -1,5 +1,5 @@
 import mongoose, {
-  InferRawDocType,
+  type InferRawDocType,
   type Model,
 } from "mongoose";
 
