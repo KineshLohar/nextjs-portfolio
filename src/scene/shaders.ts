@@ -22,7 +22,7 @@ const eachPanel = (call: string) =>
       const right = new Vector3(0, 1, 0).cross(front).normalize();
       const up = front.clone().cross(right);
       const light = volt ? new Vector3(0.658, 1, 0.05) : new Vector3(1, 1, 1);
-      return `sum += ${call}(${[centre, right, up, front].map(vec3).join(", ")}, vec2(${(width / 2).toFixed(3)}, ${(height / 2).toFixed(3)}), ${vec3(light.multiplyScalar(strength))}, from, along, normal, soft);`;
+      return `sum += ${call}(${[centre, right, up, front].map(vec3).join(", ")}, vec2(${(width / 2).toFixed(3)}, ${(height / 2).toFixed(3)}), ${vec3(light.multiplyScalar(strength))}${volt ? " * rim" : ""}, from - lightsMoved, along, normal, soft);`;
     })
     .join("\n    ");
 
@@ -34,8 +34,11 @@ const room = /* glsl */ `
   uniform mat4 coreInverse;
   uniform float layerY[5];
   uniform float layerGlow[5];
+  uniform vec2 layerShift[5];
   uniform float coreSeen;
   uniform float studioLevel;
+  uniform vec3 lightsMoved;
+  uniform float rim;
 
   const vec3 VOLT_LIGHT = vec3(0.658, 1.0, 0.05);
 
@@ -75,7 +78,7 @@ const room = /* glsl */ `
       float face = layerY[i] + (up ? (i == 0 ? -0.2 : -0.09) : (i == 0 ? 0.38 : 0.09));
       float t = (up ? face - p.y : p.y - face) / slope;
       if (t < 0.03) continue;
-      vec2 at = p.xz + r.xz * t;
+      vec2 at = p.xz + r.xz * t - layerShift[i];
       float soft = 0.015 + t * roughness * 0.55;
       float cover = inPlate(at, i == 0 || i == 4 ? 1.65 : 1.55, soft);
       seen.rgb += (1.0 - seen.w) * cover * (layerLight(i, at, !up, soft * 0.6) + vec3(0.0025));
@@ -137,8 +140,8 @@ const room = /* glsl */ `
     vec3 p = (coreInverse * vec4(from, 1.0)).xyz;
     float up = normalize(mat3(coreInverse) * normal).y;
     sum *= 1.0 - 0.85 * between(p, normal);
-    float board = layerGlow[2] * inPlate(p.xz, 1.58, 0.06) * smoothstep(0.35, 0.05, abs(p.y - layerY[2] - 0.05)) * (0.4 + 0.6 * exp(-max(length(p.xz) - 0.6, 0.0) * 1.2));
-    float tray = layerGlow[1] * smoothstep(0.3, 0.05, abs(p.y - layerY[1] - 0.05)) * inPlate(p.xz, 1.35, 0.25);
+    float board = layerGlow[2] * inPlate(p.xz - layerShift[2], 1.58, 0.06) * smoothstep(0.35, 0.05, abs(p.y - layerY[2] - 0.05)) * (0.4 + 0.6 * exp(-max(length(p.xz - layerShift[2]) - 0.6, 0.0) * 1.2));
+    float tray = layerGlow[1] * smoothstep(0.3, 0.05, abs(p.y - layerY[1] - 0.05)) * inPlate(p.xz - layerShift[1], 1.35, 0.25);
     return sum + VOLT_LIGHT * max(up, 0.0) * coreSeen * (board * 150.0 + tray * 13.0);
   }
 `;
@@ -171,9 +174,13 @@ export const glassVertex = /* glsl */ `
   varying vec3 vWorld;
   varying vec3 vNormalWorld;
   void main() {
-    vec4 world = modelMatrix * vec4(position, 1.0);
+    mat4 matrix = modelMatrix;
+    #ifdef USE_INSTANCING
+      matrix = modelMatrix * instanceMatrix;
+    #endif
+    vec4 world = matrix * vec4(position, 1.0);
     vWorld = world.xyz;
-    vNormalWorld = normalize(mat3(modelMatrix) * normal);
+    vNormalWorld = normalize(mat3(matrix) * normal);
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
@@ -239,6 +246,7 @@ export const glassFragment = /* glsl */ `
   vec3 trace(vec3 world, vec3 n, vec3 view) {
     vec3 p = (coreInverse * vec4(world, 1.0)).xyz;
     p.y -= layerY[1];
+    p.xz -= layerShift[1];
     vec3 normal = normalize(mat3(coreInverse) * n);
     vec3 r = refract(normalize(mat3(coreInverse) * view), normal, 1.0 / 1.45);
     vec2 cell = clamp(floor(p.xz / STEP + 0.5), vec2(-2.0), vec2(2.0));
@@ -305,7 +313,7 @@ export const glassFragment = /* glsl */ `
     light /= float(RAYS);
 
     // The rounded edges of a block gather the light around it into thin bright lines.
-    vec3 local = (coreInverse * vec4(vWorld, 1.0)).xyz - vec3(0.0, layerY[1] + 0.1, 0.0);
+    vec3 local = (coreInverse * vec4(vWorld, 1.0)).xyz - vec3(layerShift[1].x, layerY[1] + 0.1, layerShift[1].y);
     vec2 cell = clamp(floor(local.xz / STEP + 0.5), vec2(-2.0), vec2(2.0));
     vec3 q = abs(local - vec3(cell.x * STEP, 0.0, cell.y * STEP)) / vec3(HALF, 0.21, HALF);
     float second = max(min(q.x, q.y), min(max(q.x, q.y), q.z));
@@ -325,5 +333,26 @@ export const glassFragment = /* glsl */ `
     gl_FragColor = vec4(light * vec3(0.94, 0.97, 0.88) * (1.0 - fresnel) + mirror * fresnel, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+  }
+`;
+
+/** Thin clear glass: almost nothing where you look straight through, bright at the edges. Meant for premultiplied blending. */
+export const clearFragment = /* glsl */ `
+  varying vec3 vWorld;
+  varying vec3 vNormalWorld;
+  uniform float strength;
+  ${room}
+  void main() {
+    vec3 n = normalize(vNormalWorld);
+    vec3 view = normalize(vWorld - cameraPosition);
+    if (dot(n, view) > 0.0) n = -n;
+    float edge = 1.0 - clamp(-dot(n, view), 0.0, 1.0);
+    float fresnel = 0.05 + 0.95 * pow(edge, 4.0);
+    vec3 light = studioMirror(vWorld, reflect(view, n), n, 0.12) * fresnel + vec3(0.02, 0.022, 0.018) * studioLevel;
+    gl_FragColor = vec4(light, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    float alpha = clamp(0.10 + 0.6 * fresnel, 0.0, 1.0);
+    gl_FragColor = vec4(gl_FragColor.rgb, alpha) * strength;
   }
 `;

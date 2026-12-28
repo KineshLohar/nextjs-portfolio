@@ -20,12 +20,13 @@ import {
   ShaderMaterial,
   type Texture,
   Vector2,
+  Vector3,
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
 
 import type { levels } from "./quality";
-import { glassFragment, glassVertex, studioLight, studioLightUse } from "./shaders";
+import { clearFragment, glassFragment, glassVertex, studioLight, studioLightUse } from "./shaders";
 
 export const PAPER = "#141416";
 export const VOLT = "#D4FF3F";
@@ -40,6 +41,19 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
 );
 
 export type Studio = ReturnType<typeof createStudio>;
+
+/** What one machine can have for itself. */
+export type Own = {
+  /** A round hole through it, around its eye. */
+  toEye?: { value: Matrix4 };
+  opening?: { value: number };
+  /** The lights follow it this far. */
+  lightsMoved?: { value: Vector3 };
+  /** How much of the volt light from behind it shows. */
+  rim?: { value: number };
+  /** 0 keeps the Core out of its reflections. */
+  coreSeen?: { value: number };
+};
 
 /** The renderer, the light and the materials that all scenes share. Throws if there is no usable WebGL. */
 export function createStudio(canvas: HTMLCanvasElement, level: (typeof levels)["high" | "medium"]) {
@@ -59,26 +73,53 @@ export function createStudio(canvas: HTMLCanvasElement, level: (typeof levels)["
     layerY: { value: [0, 0.5, 1, 1.5, 2] },
     /** How bright the volt light of each layer is, from 0 to 1. */
     layerGlow: { value: [1, 1, 1, 1, 1] },
+    /** How far each layer has slid out, along its own X and Z. */
+    layerShift: { value: [0, 1, 2, 3, 4].map(() => new Vector2()) },
     /** 0 hides the Core from all reflections. */
     coreSeen: { value: 0 },
     studioLevel: { value: 1 },
+    lightsMoved: { value: new Vector3() },
+    rim: { value: 1 },
   };
 
   /** Reflections see the layers of the Core, so it is dark between them and their light shows up in the metal. */
-  function withStudioLight(material: MeshPhysicalMaterial) {
+  function withStudioLight(material: MeshPhysicalMaterial, own?: Own) {
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, shared);
+      Object.assign(shader.uniforms, shared, own);
+      if (own?.opening) {
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nuniform mat4 toEye; varying vec3 vFromEye;")
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvFromEye = (toEye * modelMatrix * vec4(transformed, 1.0)).xyz;");
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", "#include <common>\nuniform float opening; varying vec3 vFromEye;")
+          .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (length(vFromEye.xy) < opening) discard;");
+      }
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <lights_physical_pars_fragment>", `#include <lights_physical_pars_fragment>\n${studioLight}`)
         .replace("#include <lights_fragment_maps>", studioLightUse);
     };
-    material.customProgramCacheKey = () => "studio";
+    material.customProgramCacheKey = () => (own?.opening ? "studio with opening" : "studio");
     return material;
   }
 
-
   const glass = () =>
     new ShaderMaterial({ name: "clear_glass", uniforms: shared, vertexShader: glassVertex, fragmentShader: glassFragment, defines: { RAYS: level.bloom ? 4 : 1 } });
+
+  /** Thin glass. Any number of sheets can lie behind each other. */
+  function clear() {
+    const uniforms = { ...shared, strength: { value: 1 } };
+    const material = new ShaderMaterial({
+      name: "clear",
+      uniforms,
+      vertexShader: glassVertex,
+      fragmentShader: clearFragment,
+      transparent: true,
+      premultipliedAlpha: true,
+      depthWrite: false,
+      side: DoubleSide,
+    });
+    return { material, uniforms };
+  }
 
   let width = 1;
   let height = 1;
@@ -90,6 +131,7 @@ export function createStudio(canvas: HTMLCanvasElement, level: (typeof levels)["
     withStudioLight,
     volt: createVolt,
     glass,
+    clear,
     setSize(w: number, h: number, ratio: number) {
       if (w === width && h === height && ratio === renderer.getPixelRatio()) return;
       [width, height] = [w, h];
@@ -120,6 +162,12 @@ function createVolt() {
     run: { value: 1 },
     /** Everything further than this from the middle is dark: the eyelids. */
     lid: { value: 100 },
+    /** The hole in the middle, and how far out the light still reaches. */
+    inner: { value: 0 },
+    outer: { value: 100 },
+    /** Lines around a circle that move like a voice. */
+    wave: { value: 0 },
+    time: { value: 0 },
     /** From the world to the space of the part. */
     toPart: { value: new Matrix4() },
   };
@@ -127,13 +175,30 @@ function createVolt() {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform mat4 toPart; varying vec3 vAt;")
+      .replace("#include <common>", "#include <common>\nuniform mat4 toPart; uniform float wave; varying vec3 vAt;")
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        if (wave > 0.0) {
+          // Makes room for loud moments: the lines of the lens grow from the circle at 1.30. The model is stored 1.376 times smaller.
+          vec2 at = (toPart * modelMatrix * vec4(position, 1.0)).xy;
+          transformed.xy += normalize(at) * (length(at) - 1.30) * 2.0 * wave / 1.376;
+        }`
+      )
       .replace("#include <project_vertex>", "#include <project_vertex>\nvAt = (toPart * modelMatrix * vec4(transformed, 1.0)).xyz;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float power; uniform float run; uniform float lid; varying vec3 vAt;")
+      .replace("#include <common>", "#include <common>\nuniform float wave; uniform float time; uniform float power; uniform float run; uniform float lid; uniform float inner; uniform float outer; varying vec3 vAt;")
       .replace(
         "#include <color_fragment>",
-        `// The line starts at the corner on the left of the picture and comes past the front first.
+        `float away = length(vAt.xy);
+        if (away < inner || (outer < 1.0 && away > outer)) discard;
+        if (wave > 0.0) {
+          // Each line reaches out from the circle in the middle of the band as far as the voice is loud there.
+          float angle = floor((atan(vAt.y, vAt.x) / 6.28318 + 0.5) * 72.0 + 0.5);
+          float loud = abs(sin(angle * 0.55 + time * 3.1) * sin(angle * 0.19 - time * 1.7 + 0.6)) * (0.7 + 0.3 * sin(time * 5.3));
+          if (abs(away - 1.30) > mix(0.09, 0.012 + 0.075 * loud, wave)) discard;
+        }
+        // The line starts at the corner on the left of the picture and comes past the front first.
         float place = fract((-2.356 - atan(vAt.z, vAt.x)) / 6.2832);
         float lit = power * (1.0 - smoothstep(run - 0.03, run, place * 0.999)) * (1.0 - smoothstep(lid - 0.012, lid, abs(vAt.y)));
         if (run >= 1.0) lit = power * (1.0 - smoothstep(lid - 0.012, lid, abs(vAt.y)));
