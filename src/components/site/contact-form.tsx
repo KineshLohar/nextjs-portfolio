@@ -22,14 +22,14 @@ export function ContactForm() {
   );
 
   return (
-    <form id="contact-form" action={action} noValidate className="mt-8 max-w-xl scroll-mt-8">
+    <form id="contact-form" action={action} noValidate className="mt-10 max-w-2xl scroll-mt-8 lg:mt-2">
       {/* Taking focus announces the result to screen readers. */}
       {!pending && state.message && (
         <p
           role={state.status === "error" ? "alert" : "status"}
           tabIndex={-1}
           ref={(element) => element?.focus()}
-          className="mb-6 rounded-tr-3xl border-l-4 border-lit-window bg-wet-stone p-4 pr-8 outline-none"
+          className="mb-6 rounded-xl bg-glass p-4 outline-none"
         >
           {state.message}
         </p>
@@ -45,7 +45,7 @@ export function ContactForm() {
           "aria-invalid": error ? true : undefined,
           "aria-describedby": error ? `${name}-error` : undefined,
           className:
-            "mt-1 block min-h-12 w-full rounded-sm border border-input bg-wet-stone px-4 py-2.5 aria-invalid:border-2 aria-invalid:border-destructive",
+            "mt-1 block min-h-12 w-full rounded-xl border border-input bg-glass px-4 py-2.5 aria-invalid:border-2 aria-invalid:border-destructive",
         };
         return (
           <div key={name} className="mb-5">

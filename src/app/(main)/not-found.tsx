@@ -1,5 +1,5 @@
-import { StuckLift } from "@/components/site/missing-page";
+import { PageNotFound } from "@/components/site/missing-page";
 
 export default function NotFound() {
-  return <StuckLift />;
+  return <PageNotFound />;
 }

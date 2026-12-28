@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { secondButton } from "@/components/site/button-link";
 import { Certificates } from "@/components/site/certificates";
-import { SceneSlot } from "@/components/site/scene-slot";
 import { domain, socialLinks } from "@/constants/constants";
 import { groupSkills } from "@/content/skills";
 import { getEducationCertifications } from "@/lib/data/education-certification";
@@ -14,7 +13,7 @@ import { getWorkExperiences } from "@/lib/data/work-experience";
 import { descriptionLines, monthSpan, yearSpan } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Resume",
+  title: "Resume & education",
   description: "Work, projects, skills, education and certificates of Kinesh Lohar, full-stack developer in Mumbai.",
   alternates: { canonical: "/resume" },
 };
@@ -46,10 +45,13 @@ export default async function Resume() {
 
   return (
     <>
-      <SceneSlot stop="plant-room" faint className="fixed inset-y-0 right-0 -z-20 w-1/2 max-lg:hidden print:hidden" />
       <article className="gutter max-w-6xl pt-8 pb-20 lg:pt-16 print:p-0">
-        <h1 className="display text-page print:text-3xl">Kinesh Lohar</h1>
-        <p className="mt-4 text-xl print:mt-1 print:text-base">Full-stack developer in Mumbai</p>
+        <h1 className="display text-page print:hidden">Resume & education</h1>
+        <p className="display hidden text-3xl print:block">Kinesh Lohar</p>
+        <p className="mt-4 text-xl print:mt-1 print:text-base">
+          <span className="print:hidden">Kinesh Lohar, full</span>
+          <span className="hidden print:inline">Full</span>-stack developer in Mumbai
+        </p>
         <ul className="mt-2 flex flex-wrap gap-x-6 text-base">
           <li className="hidden print:block">{domain.replace("https://", "")}</li>
           {socialLinks.slice(0, 2).map((link) => (
@@ -67,19 +69,31 @@ export default async function Resume() {
           </a>
         )}
 
-        <div className="mt-12 print:mt-4">
+        <nav aria-label="On this page" className="mt-10 print:hidden">
+          <ul className="flex flex-wrap gap-x-8">
+            {["Work", "Education", "Certificates"].map((name) => (
+              <li key={name}>
+                <a href={`#${name.toLowerCase()}`} className="prose-link flex min-h-11 items-center font-semibold">
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-6 print:mt-4">
           {work.success && (
-            <Part title="Work">
+            <Part id="work" title="Work">
               {work.data.map((job) => (
                 <section key={job._id}>
                   <h3 className="text-xl leading-snug font-bold print:text-base">{job.role}</h3>
                   <p>
                     {job.company}, {job.location}
                   </p>
-                  <p className="text-base text-sea-mist">
+                  <p className="text-base text-ink-soft">
                     {monthSpan(job.startDate, job.currentlyWorking ? null : job.endDate)}
                   </p>
-                  <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-pista print:mt-1 print:space-y-0.5">
+                  <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-input print:mt-1 print:space-y-0.5">
                     {job.descriptions.map((description) => (
                       <li key={description.text}>{description.text}</li>
                     ))}
@@ -101,7 +115,7 @@ export default async function Resume() {
                       </Link>
                     </h3>
                     <p className="mt-1">{project.summary ?? project.description}</p>
-                    {project.role && <p className="text-sea-mist">{project.role}</p>}
+                    {project.role && <p className="text-ink-soft">{project.role}</p>}
                   </section>
                 ))}
             </Part>
@@ -126,15 +140,15 @@ export default async function Resume() {
                 {education.data.education.map((item) => (
                   <section key={item._id} className="break-inside-avoid">
                     <h3 className="text-xl leading-snug font-bold print:text-base">{item.title}</h3>
-                    <p className="text-base text-sea-mist">{yearSpan(item.startDate, item.endDate)}</p>
+                    <p className="text-base text-ink-soft">{yearSpan(item.startDate, item.endDate)}</p>
                     {descriptionLines(item.description).map((line) => (
                       <p key={line}>{line}</p>
                     ))}
                   </section>
                 ))}
               </Part>
-              <Part title="Certificates and tests">
-                <Certificates data={education.data} detailed />
+              <Part id="certificates" title="Certificates and tests">
+                <Certificates data={education.data} />
               </Part>
             </>
           )}

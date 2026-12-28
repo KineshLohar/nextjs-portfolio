@@ -50,8 +50,7 @@ export function ProjectPicture({
       <div
         data-picture={project.slug}
         className={cn(
-          "relative overflow-hidden",
-          !diagram && "rounded-tr-[4rem] bg-wet-stone",
+          "relative overflow-hidden rounded-xl bg-well",
           project.slug === smallPicture && "max-w-lg",
           className
         )}

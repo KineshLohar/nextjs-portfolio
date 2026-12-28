@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
 
-import { Gallery } from "@/components/site/home/gallery";
-import { LivingRoom } from "@/components/site/home/living-room";
-import { PlantRoom } from "@/components/site/home/plant-room";
-import { Staircase } from "@/components/site/home/staircase";
-import { StreetDoor } from "@/components/site/home/street-door";
-import { Terrace } from "@/components/site/home/terrace";
+import { About } from "@/components/site/home/about";
+import { Contact } from "@/components/site/home/contact";
+import { Experience } from "@/components/site/home/experience";
+import { Hero } from "@/components/site/home/hero";
+import { Projects } from "@/components/site/home/projects";
+import { Skills } from "@/components/site/home/skills";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
     <>
-      <Terrace />
-      <LivingRoom />
-      <Gallery />
-      <PlantRoom />
-      <Staircase />
-      <StreetDoor />
+      <Hero />
+      <About />
+      <Projects />
+      <Skills />
+      <Experience />
+      <Contact />
     </>
   );
 }

@@ -19,12 +19,12 @@ function MainProject({ project, eager }: { project: ProjectType; eager: boolean 
       <ProjectPicture project={project} sizes="(min-width: 1024px) 52vw, 92vw" eager={eager} link />
       <div>
         <h3 className="display text-item">
-          <Link href={`/projects/${project.slug}`} className="hover:text-lit-window">
+          <Link href={`/projects/${project.slug}`} className="draw-line">
             {project.title}
           </Link>
         </h3>
         <p className="mt-4 max-w-[60ch]">{project.summary ?? project.description}</p>
-        <p className="mt-3 text-base text-sea-mist">
+        <p className="mt-3 text-base text-ink-soft">
           {[project.kind && kindNames[project.kind], project.year].filter(Boolean).join(", ")}
         </p>
         <Link href={`/projects/${project.slug}`} className="prose-link mt-2 inline-flex min-h-11 items-center font-semibold">
@@ -38,14 +38,14 @@ function MainProject({ project, eager }: { project: ProjectType; eager: boolean 
 function PracticeBuild({ project }: { project: ProjectType }) {
   return (
     <li className="grid items-start gap-x-6 gap-y-3 border-t py-6 sm:grid-cols-[12rem_1fr]">
-      <ProjectPicture project={project} sizes="(min-width: 640px) 12rem, 92vw" link className="rounded-tr-3xl" />
+      <ProjectPicture project={project} sizes="(min-width: 640px) 12rem, 92vw" link />
       <div>
         <h3 className="text-xl font-bold">
           <Link href={`/projects/${project.slug}`} className="prose-link inline-flex min-h-11 items-center">
             {project.title}
           </Link>
         </h3>
-        <p className="max-w-[60ch] text-base text-sea-mist">{project.summary ?? project.description}</p>
+        <p className="max-w-[60ch] text-base text-ink-soft">{project.summary ?? project.description}</p>
       </div>
     </li>
   );
@@ -84,8 +84,8 @@ export async function ProjectsPage({ tech }: { tech?: string }) {
                   href={item.slug ? `/projects?tech=${item.slug}` : "/projects"}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center rounded-l-sm rounded-r-full border py-1 pr-5 pl-3 text-base",
-                    active ? "border-lit-window bg-lit-window font-semibold text-night-sea" : "border-input hover:border-lit-window"
+                    "flex min-h-11 items-center rounded-full border px-4 py-1 text-base transition-colors",
+                    active ? "border-volt bg-volt font-semibold text-on-volt" : "border-input hover:border-ink"
                   )}
                 >
                   {item.name}

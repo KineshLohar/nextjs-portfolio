@@ -60,7 +60,7 @@ export default async function CaseStudy({ params }: Props) {
       <p className="mt-6 max-w-[48ch] text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] leading-snug">
         {project.summary ?? project.description}
       </p>
-      <p className="mt-4 text-base text-sea-mist">
+      <p className="mt-4 text-base text-ink-soft">
         {[project.kind && kindNames[project.kind], project.year].filter(Boolean).join(", ")}
       </p>
       {links.length > 0 && (
@@ -79,7 +79,7 @@ export default async function CaseStudy({ params }: Props) {
         <figure className="mt-8 max-w-6xl">
           <ProjectPicture project={project} sizes="(min-width: 1280px) 72rem, 92vw" eager />
           {project.slug === "eventflow" && (
-            <figcaption className="mt-3 max-w-[65ch] text-base text-sea-mist">
+            <figcaption className="mt-3 max-w-[65ch] text-base text-ink-soft">
               How a request travels through EventFlow, drawn from the public repository.
             </figcaption>
           )}
@@ -91,11 +91,9 @@ export default async function CaseStudy({ params }: Props) {
         {project.role && <Part title="My role">{project.role}</Part>}
         {!!project.decisions?.length && (
           <Part title="Key decisions">
-            <ul className="space-y-4">
+            <ul className="list-disc space-y-4 pl-5 marker:text-input">
               {project.decisions.map((decision) => (
-                <li key={decision} className="border-l-2 border-pista pl-4">
-                  {decision}
-                </li>
+                <li key={decision}>{decision}</li>
               ))}
             </ul>
           </Part>
@@ -106,9 +104,9 @@ export default async function CaseStudy({ params }: Props) {
         )}
       </div>
 
-      <nav aria-label="Next project" className="mt-10 rounded-tr-[4rem] bg-wet-stone p-6 lg:p-10">
-        <p className="text-sea-mist">Next project</p>
-        <Link href={`/projects/${next.slug}`} className="display text-item mt-1 inline-flex min-h-11 items-center text-peach-plaster hover:text-lit-window">
+      <nav aria-label="Next project" className="mt-10 rounded-xl bg-well p-6 lg:p-10">
+        <p className="text-ink-soft">Next project</p>
+        <Link href={`/projects/${next.slug}`} className="display text-item mt-1 inline-flex min-h-11 items-center draw-line">
           {next.title}
         </Link>
       </nav>

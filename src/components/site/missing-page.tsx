@@ -2,21 +2,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ButtonLink } from "./button-link";
-import { SceneSlot } from "./scene-slot";
 
-export function StuckLift() {
+export function PageNotFound() {
   return (
-    <div className="lg:grid lg:min-h-[75svh] lg:grid-cols-2">
-      <SceneSlot stop="staircase" eager className="h-64 sm:h-80 lg:order-last lg:h-full" />
-      <div className="gutter flex flex-col justify-center py-12">
-        <h1 className="display text-section">This lift is stuck between floors</h1>
-        <p className="mt-5 max-w-[45ch]">There is no page at this address. The stairs still work.</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="/">Go home</ButtonLink>
-          <ButtonLink href="/projects" second>
-            See projects
-          </ButtonLink>
-        </div>
+    <div className="gutter flex min-h-[75svh] flex-col justify-center py-12">
+      <h1 className="display max-w-[10ch] text-page">This page is unplugged</h1>
+      <p className="mt-5 max-w-[45ch] text-ink-soft">There is no page at this address. The rest of the site is still running.</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <ButtonLink href="/">Go home</ButtonLink>
+        <ButtonLink href="/projects" second>
+          See projects
+        </ButtonLink>
       </div>
     </div>
   );
@@ -29,7 +25,7 @@ function Interrupt(): never {
 /** Answers 404. On its own, notFound() sends an empty page to visitors without JavaScript. */
 export function MissingPage() {
   return (
-    <Suspense fallback={<StuckLift />}>
+    <Suspense fallback={<PageNotFound />}>
       <Interrupt />
     </Suspense>
   );

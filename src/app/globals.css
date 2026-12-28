@@ -4,37 +4,37 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme static {
-  --color-night-sea: #05211f;
-  --color-wet-stone: #0c322e;
-  --color-lime-wash: #e9efe3;
-  --color-sea-mist: #9db5ab;
-  --color-pista: #b9d8a0;
-  --color-peach-plaster: #f4b08c;
-  --color-lit-window: #ffe0a3;
+  --color-paper: #141416;
+  --color-well: #0c0c0d;
+  --color-glass: #303034;
+  --color-ink: #f1f1ee;
+  --color-ink-soft: #b4b4b0;
+  --color-volt: #d4ff3f;
+  --color-on-volt: #111111;
 }
 
 @theme inline {
   --font-sans: var(--font-anek);
 
   /* Names used by the admin components. */
-  --color-background: var(--color-night-sea);
-  --color-foreground: var(--color-lime-wash);
-  --color-card: var(--color-wet-stone);
-  --color-card-foreground: var(--color-lime-wash);
-  --color-popover: var(--color-wet-stone);
-  --color-popover-foreground: var(--color-lime-wash);
-  --color-primary: var(--color-peach-plaster);
-  --color-primary-foreground: var(--color-night-sea);
-  --color-secondary: #17443f;
-  --color-secondary-foreground: var(--color-lime-wash);
-  --color-muted: #17443f;
-  --color-muted-foreground: var(--color-sea-mist);
-  --color-accent: #17443f;
-  --color-accent-foreground: var(--color-lime-wash);
-  --color-destructive: #ff9d8f;
-  --color-border: #2a5550;
-  --color-input: #6f8f86;
-  --color-ring: var(--color-pista);
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-well);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-glass);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-volt);
+  --color-primary-foreground: var(--color-on-volt);
+  --color-secondary: var(--color-glass);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-glass);
+  --color-muted-foreground: var(--color-ink-soft);
+  --color-accent: #45454a;
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: #ff8f8a;
+  --color-border: #3a3a3e;
+  --color-input: #7e7e83;
+  --color-ring: var(--color-volt);
 
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
@@ -48,18 +48,18 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-pista);
+    outline: 3px solid var(--color-volt);
     outline-offset: 3px;
   }
 
   html {
     color-scheme: dark;
-    background: var(--color-night-sea);
-    scrollbar-color: var(--color-input) var(--color-night-sea);
+    background: var(--color-paper);
+    scrollbar-color: var(--color-input) var(--color-paper);
   }
 
   body {
-    @apply font-sans text-lime-wash;
+    @apply font-sans text-ink;
     font-size: 1.125rem;
     line-height: 1.6;
   }
@@ -71,17 +71,17 @@
   }
 
   ::selection {
-    background: var(--color-lit-window);
-    color: var(--color-night-sea);
+    background: var(--color-volt);
+    color: var(--color-on-volt);
   }
 }
 
 /* Wide, heavy letters for headlines. */
 @utility display {
   font-stretch: 125%;
-  font-weight: 800;
+  font-weight: 750;
   line-height: 1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 
 @utility text-page {
@@ -98,12 +98,12 @@
 
 /* Same side margins on every public page. */
 @utility gutter {
-  padding-inline: clamp(1rem, 5vw, 5rem);
+  padding-inline: clamp(1rem, 4vw, 5rem);
 }
 
 /* A line that draws itself under a link. */
 @utility draw-line {
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(50% + 0.58em) / 0 2px;
+  background: linear-gradient(var(--color-volt), var(--color-volt)) no-repeat 0 calc(50% + 0.58em) / 0 2px;
   transition: background-size 0.25s;
 
   &:hover,
@@ -113,18 +113,12 @@
 }
 
 @utility prose-link {
-  @apply draw-line text-peach-plaster underline decoration-1 underline-offset-4;
+  @apply draw-line underline decoration-input decoration-1 underline-offset-4;
 }
 
 @layer components {
-  /* The stills fade at their edges and give way to the live scene. */
-  .scene-still {
-    mask-image:
-      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
-      linear-gradient(to bottom, transparent, #000 10%, #000 85%, transparent);
-    mask-composite: intersect;
-  }
-  [data-scene="live"] .scene-still {
+  /* The live scene takes over from the still. */
+  [data-live] .scene-still {
     display: none;
     opacity: 0;
     transition:
@@ -132,29 +126,33 @@
       display 0.7s allow-discrete;
   }
 
-  /* On small screens the building stays above the text it belongs to, if there is room for both. */
-  @media (max-width: 63.99rem) and (min-height: 40rem) {
-    .scene-follow {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-    .scene-follow ~ * :is(a, summary) {
-      scroll-margin-top: 21rem;
-    }
+  /* The phone menu fills the screen below the header, which stays in reach to close it. */
+  .site-menu {
+    position: fixed;
+    inset: 4.5rem 0 0;
+    width: 100%;
+    height: auto;
+    overflow-y: auto;
+    padding-block: 1rem 3rem;
+    background: var(--color-paper);
+    color: inherit;
   }
+  :root:has(.site-menu:popover-open) {
+    overflow: hidden;
 
-  /* Plant room: the chosen layer switches on the lights of its floor. */
-  .floor-light {
-    opacity: 0;
-    transition: opacity 0.3s;
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+    }
+    body {
+      padding-top: 4.5rem;
+    }
   }
-  #plant-room:has(#layer-interface[open]) .floor-interface,
-  #plant-room:has(#layer-api[open]) .floor-api,
-  #plant-room:has(#layer-data[open]) .floor-data,
-  #plant-room:has(#layer-services[open]) .floor-services,
-  #plant-room:has(#layer-deployment[open]) .floor-deployment {
-    opacity: 0.9;
+  @media (min-width: 48rem) {
+    .site-menu {
+      display: none;
+    }
   }
 
   summary::-webkit-details-marker {
@@ -199,12 +197,11 @@
 
 @media print {
   :root {
-    --color-night-sea: #fff;
-    --color-wet-stone: #fff;
-    --color-lime-wash: #111;
-    --color-sea-mist: #444;
-    --color-pista: #111;
-    --color-peach-plaster: #111;
+    --color-paper: #fff;
+    --color-well: #fff;
+    --color-ink: #111;
+    --color-ink-soft: #444;
+    --color-volt: #111;
   }
   @page {
     margin: 14mm;

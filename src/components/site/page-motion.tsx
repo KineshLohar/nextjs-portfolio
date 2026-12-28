@@ -61,7 +61,10 @@ function useNoWaiting() {
     const listen = (type: "click" | "popstate", scrollBehavior: string) =>
       addEventListener(
         type,
-        () => {
+        (event) => {
+          // The header stays on the page, so its phone menu has to be told that a link was followed.
+          const menu = event.target instanceof Element && event.target.closest("a")?.closest<HTMLElement>("[popover]");
+          if (menu) menu.hidePopover();
           // React would keep the next page back until the picture has arrived.
           document.activeViewTransition?.skipTransition();
           // Back and Forward jump straight to the old scroll position. Only links on the page itself scroll smoothly.
@@ -85,7 +88,7 @@ function visiblePicture(slug: string) {
 }
 
 /**
- * A new page fades in, over the building that is still moving. After a link, React makes the project picture grow.
+ * A new page fades in. After a link, React makes the project picture grow.
  * It does not animate the browser's Back and Forward buttons, so that scroll positions stay right.
  * There, this moves the picture from its old place to its new one, after the page has already changed.
  */

@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   verification: { google: "a03BjLVPwh2y04RlnKD-GgSxWiLZKYo1DWBpD8dK6AU" },
 };
 
-export const viewport: Viewport = { themeColor: "#05211f", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#141416", colorScheme: "dark" };
 
 const person = {
   "@context": "https://schema.org",

@@ -18,8 +18,8 @@ export const skillSlug = (saved: string) => slugify(skillName(saved));
 export const layers = [
   { id: "interface", name: "Interface", about: "What people see and touch." },
   { id: "api", name: "API", about: "The rules, and who is allowed to do what." },
+  { id: "services", name: "AI and services", about: "The models and outside systems a product depends on." },
   { id: "data", name: "Data", about: "Where everything is kept and counted." },
-  { id: "services", name: "Payments and services", about: "The outside systems a product depends on." },
   { id: "deployment", name: "Deployment", about: "How it is packaged, checked and shipped." },
 ] as const;
 

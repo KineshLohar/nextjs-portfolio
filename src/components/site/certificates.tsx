@@ -1,7 +1,7 @@
 import type { EducationCertificationsData } from "@/types/education-certification.types";
 
 /** Certificates and achievements. The saved dates are upload dates, so they are not shown. */
-export function Certificates({ data, detailed }: { data: EducationCertificationsData; detailed?: boolean }) {
+export function Certificates({ data }: { data: EducationCertificationsData }) {
   const items = [
     ...data.achievements,
     ...data.onlineCertificates,
@@ -21,8 +21,7 @@ export function Certificates({ data, detailed }: { data: EducationCertifications
           ) : (
             item.title
           )}
-          {/* The short descriptions only name who issued the certificate. */}
-          {(detailed || item.description.length < 40) && <span className="block text-sea-mist">{item.description}</span>}
+          <span className="block text-ink-soft">{item.description}</span>
         </li>
       ))}
     </ul>
