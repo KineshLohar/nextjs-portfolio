@@ -6,14 +6,14 @@ export const levels = {
   medium: { suffix: "-phone", shadow: false, bloom: false },
 };
 
-/** From the best picture to the lightest: the level, and the most pixels for each pixel of the page. */
-export const steps: { level: keyof typeof levels; ratio: number }[] = [
-  { level: "high", ratio: 2 },
-  { level: "high", ratio: 1.5 },
-  { level: "high", ratio: 1.2 },
-  { level: "medium", ratio: 1.5 },
-  { level: "medium", ratio: 1.2 },
-  { level: "medium", ratio: 0.8 },
+/** From the best picture to the lightest: with or without glow, and the most pixels for each pixel of the page. None of this needs a new scene. */
+export const steps = [
+  { glow: true, ratio: 2 },
+  { glow: true, ratio: 1.5 },
+  { glow: true, ratio: 1.2 },
+  { glow: false, ratio: 1.5 },
+  { glow: false, ratio: 1.2 },
+  { glow: false, ratio: 0.8 },
 ];
 
 type Hints = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };

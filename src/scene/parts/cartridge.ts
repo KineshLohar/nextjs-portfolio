@@ -91,27 +91,27 @@ export async function loadCartridges(studio: Studio, labels: Label[]) {
   return {
     groups,
     /** Gets the picture of one cartridge, the first time it is needed. */
-    async show(i: number) {
+    show(i: number) {
       const screen = screens[i];
       if (!screen || screen.texture) return;
       const { picture, title } = labels[i];
-      let texture: Texture;
-      if (picture) {
-        screen.texture = texture = loader.load(picture, ({ image }) => {
-          if (gone) return;
-          fit(texture, image.width, image.height);
-          screen.material.map = texture;
-          screen.material.needsUpdate = true;
-        });
-      } else {
-        screen.texture = texture = drawTitle(title);
-        screen.material.map = texture;
+      const put = (texture: Texture) => {
+        texture.colorSpace = SRGBColorSpace;
+        texture.minFilter = LinearMipmapLinearFilter;
+        texture.magFilter = LinearFilter;
+        texture.anisotropy = 8;
+        screen.texture?.dispose();
+        screen.material.map = screen.texture = texture;
         screen.material.needsUpdate = true;
-      }
-      texture.colorSpace = SRGBColorSpace;
-      texture.minFilter = LinearMipmapLinearFilter;
-      texture.magFilter = LinearFilter;
-      texture.anisotropy = 8;
+      };
+      // The title stays if there is no picture, or if it does not arrive.
+      put(drawTitle(title));
+      if (!picture) return;
+      loader.load(picture, (texture) => {
+        if (gone) return texture.dispose();
+        fit(texture, texture.image.width, texture.image.height);
+        put(texture);
+      });
     },
     /** How bright the screen of a cartridge is, from 0 to 1. */
     light(i: number, power: number) {

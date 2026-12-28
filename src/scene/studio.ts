@@ -123,6 +123,7 @@ export function createStudio(canvas: HTMLCanvasElement, level: (typeof levels)["
 
   let width = 1;
   let height = 1;
+  let glowing = true;
 
   return {
     renderer,
@@ -132,7 +133,9 @@ export function createStudio(canvas: HTMLCanvasElement, level: (typeof levels)["
     volt: createVolt,
     glass,
     clear,
-    setSize(w: number, h: number, ratio: number) {
+    /** `glow` only counts where the level has bloom. */
+    setSize(w: number, h: number, ratio: number, glow = true) {
+      glowing = glow;
       if (w === width && h === height && ratio === renderer.getPixelRatio()) return;
       [width, height] = [w, h];
       renderer.setPixelRatio(ratio);
@@ -142,7 +145,7 @@ export function createStudio(canvas: HTMLCanvasElement, level: (typeof levels)["
     render(scene: Scene, camera: PerspectiveCamera) {
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
-      bloom?.render(scene, camera);
+      if (glowing) bloom?.render(scene, camera);
     },
     dispose() {
       bloom?.dispose();

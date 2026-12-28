@@ -1,6 +1,6 @@
 import { addTask, wake } from "./loop";
-import { levels, steps } from "./quality";
 import { clamp, damp } from "./ease";
+import { levels, steps } from "./quality";
 import { loadStory } from "./scenes/story";
 import { createStudio, type Studio } from "./studio";
 import type { Input, LoadScene, Point, StageScene } from "./types";
@@ -8,7 +8,7 @@ import type { Input, LoadScene, Point, StageScene } from "./types";
 const scenes: Record<string, LoadScene> = { story: loadStory };
 
 /** Below this many frames a second the picture gets lighter. Phones that save battery run at 30. */
-const ENOUGH = { high: 50, medium: 26 };
+const ENOUGH = { withGlow: 50, without: 26 };
 /** How long one measurement takes, in milliseconds. */
 const MEASURE = 1500;
 
@@ -34,18 +34,15 @@ export class Director {
   private scrolled = scrollY;
   /** Where in the list of steps this device is. */
   private step: number;
-  private suffix: string;
   private slow = { time: 0, frames: 0, rounds: 0 };
   private removeTask: () => void;
 
   /** Calls `giveUp` when this device cannot show live scenes after all. */
   constructor(
-    level: keyof typeof levels,
+    private level: keyof typeof levels,
     private giveUp: () => void,
   ) {
-    this.step = steps.findIndex((step) => step.level === level);
-    // A lighter picture on the way down keeps the models that are already there.
-    this.suffix = levels[level].suffix;
+    this.step = steps.findIndex(({ glow }) => glow === levels[level].bloom);
     const { signal } = this.events;
     addEventListener("scroll", () => this.wake(), { passive: true, signal });
     document.addEventListener("visibilitychange", () => this.wake(), { signal });
@@ -83,7 +80,7 @@ export class Director {
     if (slot !== this.slot) {
       this.close();
       this.slot = slot;
-      if (slot) this.open(slot, false);
+      if (slot) this.open(slot);
     }
     this.wake();
   }
@@ -95,16 +92,16 @@ export class Director {
     this.slot = null;
   }
 
-  private async open(slot: HTMLElement, rested: boolean) {
+  private async open(slot: HTMLElement) {
     const canvas = document.createElement("canvas");
     canvas.className = "scene-canvas";
     let studio: Studio | null = null;
     let stage: StageScene | null = null;
-    // Another page or another level may take over while the models load.
+    // Another page may take over while the models load.
     const stale = () => this.slot !== slot || this.canvas !== canvas;
     this.canvas = canvas;
     try {
-      studio = createStudio(canvas, { ...levels[steps[this.step].level], suffix: this.suffix });
+      studio = createStudio(canvas, levels[this.level]);
       this.beats = [...document.querySelectorAll<HTMLElement>("[data-beat]")];
       stage = await scenes[slot.dataset.scene!](studio, this.beats);
       if (!stale()) {
@@ -112,7 +109,7 @@ export class Director {
         this.stage = stage;
         this.place();
         // Whoever has scrolled past the start does not need to see it.
-        stage.enter(rested || scrollY > innerHeight / 3);
+        stage.enter(scrollY > innerHeight / 3);
         stage.update(this.input(0));
         await studio.renderer.compileAsync(stage.scene, stage.camera);
       }
@@ -122,7 +119,6 @@ export class Director {
         return;
       }
       studio.render(stage.scene, stage.camera);
-      this.clear(slot);
       slot.append(canvas);
       this.place();
       this.sizes.observe(slot);
@@ -141,14 +137,9 @@ export class Director {
     }
   }
 
-  private clear(slot: HTMLElement) {
-    for (const canvas of slot.querySelectorAll(".scene-canvas")) canvas.remove();
-  }
-
-  /** Stops the scene. With `freeze`, its last picture stays until the next scene is ready. */
-  private close(freeze = false) {
+  private close() {
     this.sizes.disconnect();
-    if (this.slot && !freeze) this.clear(this.slot);
+    this.canvas?.remove();
     this.stage?.leave();
     this.stage?.dispose();
     this.studio?.dispose();
@@ -166,7 +157,8 @@ export class Director {
     const area = slot.getBoundingClientRect();
     slot.style.position = "";
     const still = document.querySelector("[data-fit]")!.getBoundingClientRect();
-    studio.setSize(area.width, area.height, Math.min(devicePixelRatio, steps[this.step].ratio));
+    const { ratio, glow } = steps[this.step];
+    studio.setSize(area.width, area.height, Math.min(devicePixelRatio, ratio), glow);
     stage.fit(
       area,
       { left: still.left - area.left, top: still.top - area.top, width: still.width, height: still.height },
@@ -254,7 +246,7 @@ export class Director {
 
   /** Makes the picture lighter if two measurements in a row are too slow. */
   private measure(passed: number) {
-    const { slow, slot } = this;
+    const { slow } = this;
     // A long pause is another tab or a busy page, not a slow picture.
     if (!passed || passed > 250) return;
     slow.time += passed;
@@ -262,19 +254,21 @@ export class Director {
     slow.frames++;
     if (slow.time < MEASURE) return;
     const rate = (slow.frames * 1000) / slow.time;
-    this.slow = { time: 0, frames: 0, rounds: rate < ENOUGH[steps[this.step].level] ? slow.rounds + 1 : 0 };
+    this.slow = {
+      time: 0,
+      frames: 0,
+      rounds: rate < ENOUGH[steps[this.step].glow ? "withGlow" : "without"] ? slow.rounds + 1 : 0,
+    };
     if (this.slow.rounds < 2) return;
     this.slow = { time: -MEASURE / 3, frames: 0, rounds: 0 };
-    const { level, ratio } = steps[this.step];
+    const { glow, ratio } = steps[this.step];
     // Skip the steps that would change nothing on this screen.
     const next = steps.findIndex(
       (step, i) =>
-        i > this.step && (step.level !== level || Math.min(step.ratio, devicePixelRatio) < Math.min(ratio, devicePixelRatio)),
+        i > this.step && (step.glow !== glow || Math.min(step.ratio, devicePixelRatio) < Math.min(ratio, devicePixelRatio)),
     );
     if (next < 0) return this.giveUp();
     this.step = next;
-    if (steps[next].level === level) return this.place();
-    this.close(true);
-    if (slot) this.open(slot, true);
+    this.place();
   }
 }
