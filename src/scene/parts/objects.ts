@@ -262,10 +262,10 @@ async function loadLens(studio: Studio): Promise<ProjectObject> {
 /** The object of each project, by its slug, and how large it is next to its cartridge. */
 export const projectObjects: Record<
   string,
-  { load: (studio: Studio, lamp: PointLight) => Promise<ProjectObject>; size: number; lift: number }
+  { load: (studio: Studio, lamp: PointLight) => Promise<ProjectObject>; size: number; rise: number }
 > = {
-  immarsify: { load: loadPortal, size: 0.66, lift: 0.52 },
-  eventflow: { load: loadFlow, size: 0.66, lift: 0.3 },
-  "ai-pdf-chatbot": { load: loadPdf, size: 0.86, lift: 0.45 },
-  "ai-interview-analysis": { load: loadLens, size: 0.66, lift: 0.5 },
+  immarsify: { load: loadPortal, size: 0.66, rise: 0.52 },
+  eventflow: { load: loadFlow, size: 0.66, rise: 0.3 },
+  "ai-pdf-chatbot": { load: loadPdf, size: 0.86, rise: 0.45 },
+  "ai-interview-analysis": { load: loadLens, size: 0.66, rise: 0.5 },
 };

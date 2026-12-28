@@ -393,7 +393,7 @@ export async function loadStory(studio: Studio, beats: HTMLElement[]): Promise<S
       ready.group.visible = open > 0.01;
       if (!ready.group.visible) return;
       const grown = ease(open, 0.15, 1);
-      ready.group.position.set(-0.35, lerp(lerp(0.2, -1.3, open), plan.lift, grown), 2.3);
+      ready.group.position.set(-0.35, lerp(lerp(0.2, -1.3, open), plan.rise, grown), 2.3);
       ready.group.scale.setScalar(plan.size * lerp(0.05, 1, grown));
       ready.update(time, open, look);
     });
