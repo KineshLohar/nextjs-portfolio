@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useState } from "react"
 import dynamic from 'next/dynamic'
 
 // Dynamically import each modal using named exports + ssr: false
@@ -20,12 +19,6 @@ const ChangeResumeModal = dynamic(() => import('../modals/change-resume-modal').
 const DeleteContactModal = dynamic(() => import('../modals/delete-contact-modal').then(mod => mod.DeleteContactModal), { ssr: false });
 
 export const ModalProvider = () => {
-
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => { setIsMounted(true) }, [])
-
-    if (!isMounted) return null;
 
     return (
         <>

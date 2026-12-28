@@ -74,7 +74,6 @@ export const EditProjectModal = () => {
             setSkills(response.data);
         };
 
-        setServerError(null);
         loadSkills();
 
         return () => {
@@ -112,8 +111,6 @@ export const EditProjectModal = () => {
                     })
                 ) ?? [],
         });
-
-        setServerError(null);
     }, [isModalOpen, projectData, form]);
 
     const onSubmit = async (

@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 
@@ -13,12 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 export function ModeToggle() {
-  const [isMounted, setIsMounted] = React.useState(false)
   const { setTheme } = useTheme()
-
-  React.useEffect(() => { setIsMounted(true)},[])
-
-  if(!isMounted) return null
 
   return (
     <DropdownMenu>

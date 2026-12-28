@@ -72,7 +72,6 @@ export const AddProjectModal = () => {
             );
         };
 
-        setServerError(null);
         loadSkills();
 
         return () => {

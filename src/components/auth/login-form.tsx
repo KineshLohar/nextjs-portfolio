@@ -4,7 +4,6 @@ import * as z from "zod";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 
 import { login } from "@/lib/server-actions/auth.server";
 import { Button } from "../ui/button";
@@ -36,8 +35,6 @@ const initialState = {
 };
 
 export const LoginForm = () => {
-    const router = useRouter();
-
     const [state, formAction, isPending] =
         useActionState(login, initialState);
 

@@ -5,7 +5,7 @@ module.exports = {
   changefreq: 'weekly',
   priority: 0.7,
   sitemapSize: 5000,
-  additionalPaths: async (config) => {
+  additionalPaths: async () => {
     return [
       {
         loc: '/projects',

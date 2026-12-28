@@ -2,14 +2,16 @@ import mongoose from "mongoose";
 
 const MONGO_URI = process.env.MONGO_URI!;
 
-let cached = (global as any).mongoose;
+type MongooseCache = {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
+};
 
-if (!cached) {
-  cached = (global as any).mongoose = {
-    conn: null,
-    promise: null,
-  };
-}
+const globalCache = globalThis as typeof globalThis & {
+  mongoose?: MongooseCache;
+};
+
+const cached = (globalCache.mongoose ??= { conn: null, promise: null });
 
 export default async function connectDB() {
   if (cached.conn) {

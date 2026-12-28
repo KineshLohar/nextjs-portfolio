@@ -32,8 +32,6 @@ export const EditEducationOrCertificationModal = () => {
     const isModalOpen = isOpen && type === 'editEduOrCert';
 
     const thumbnailInputRef = useRef<HTMLInputElement>(null);
-    const [previousThumbnail, setPreviousThumbnail] = useState<{ public_id: string, url: string } | null>(null);
-
     const [serverError, setServerError] =
         useState<string | null>(null);
 
@@ -82,9 +80,6 @@ export const EditEducationOrCertificationModal = () => {
             thumbnail: thumbnail ?? undefined,
             link: eduAndCertData.link ?? "",
         });
-
-        setPreviousThumbnail(null);
-        setServerError(null);
     }, [
         eduAndCertData,
         isModalOpen,
@@ -114,7 +109,6 @@ export const EditEducationOrCertificationModal = () => {
         }
 
         form.reset();
-        setPreviousThumbnail(null);
         onClose();
     };
 
@@ -123,7 +117,6 @@ export const EditEducationOrCertificationModal = () => {
     ) => {
         if (!open) {
             form.reset();
-            setPreviousThumbnail(null);
             setServerError(null);
             onClose();
         }
@@ -592,9 +585,6 @@ export const EditEducationOrCertificationModal = () => {
                             disabled={isSubmitting}
                             onClick={() => {
                                 form.reset();
-                                setPreviousThumbnail(
-                                    null
-                                );
                                 setServerError(null);
                                 onClose();
                             }}

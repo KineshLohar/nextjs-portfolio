@@ -10,7 +10,6 @@ import { Button } from "../ui/button";
 import { createSkill } from "@/lib/server-actions/skill.server";
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { createSkillSchema } from "@/lib/validations/skill.validation";
-import { ScrollArea } from "../ui/scroll-area";
 
 
 
