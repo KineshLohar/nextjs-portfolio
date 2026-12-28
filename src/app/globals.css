@@ -120,9 +120,9 @@
   /* The live scene lies over the still, and a little beyond it, so that nothing is cut off when it moves. */
   .scene-canvas {
     position: absolute;
-    inset: -2rem -4vw;
+    inset: -2rem -4vw -5rem;
     width: calc(100% + 8vw);
-    height: calc(100% + 4rem);
+    height: calc(100% + 7rem);
   }
   @media (min-width: 64rem) {
     .scene-canvas {
