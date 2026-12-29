@@ -1,4 +1,4 @@
-// What the page has to know about the forms. How they are built is in shapes.ts, which only the worker loads.
+// What the page has to know about the forms. How they are built is in shapes.ts, which the worker loads (see forge.ts).
 
 /** These depend on what the page lists or a visitor types. There are two texts and two rings, so that one can become the next. */
 export const written = ["textA", "textB", "ringA", "ringB", "wall"] as const;

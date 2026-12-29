@@ -23,7 +23,7 @@
   span {
     display: block;
     max-width: 230px;
-    text-wrap: pretty;
+    text-wrap: balance;
     padding: 10px 16px 8px;
     border-radius: 16px 16px 16px 3px;
     background: var(--color-ink);
@@ -166,7 +166,7 @@
     li {
       position: relative;
       padding: 5px 0 5px 26px;
-      color: #77777a;
+      color: #8a8a8e;
       transition: color 0.3s;
 
       &::before {

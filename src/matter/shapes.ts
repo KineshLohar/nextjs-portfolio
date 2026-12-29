@@ -1,6 +1,6 @@
 // Every form the matter can take. Each form is a list of blocks: position, size, rotation, tone and group.
 // Tones: 0 graphite, 1 ceramic, 2 volt light, 3 titanium, 4 white light. Groups let the shader move or light parts on their own.
-// Only the worker loads this file.
+// The worker loads this file, or the page itself in an older Safari. See forge.ts.
 import { toHalfFloat } from "three/src/extras/DataUtils.js";
 
 import { dust, type Drawn } from "./names";

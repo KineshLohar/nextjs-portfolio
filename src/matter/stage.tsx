@@ -103,7 +103,8 @@ export function Tuner({ compiled, level, setLevel, setDpr, onSettled }: Tuned) {
     r.start ||= performance.now();
     r.n++;
     r.sum += dt;
-    if (r.n < (r.done ? 90 : 8)) return;
+    // Before the intro a few frames are enough, and fewer still where each one takes long.
+    if (r.done ? r.n < 90 : r.n < 8 && r.sum < 0.3) return;
     const slow = r.sum / r.n;
     r.n = r.sum = 0;
     if (!r.done) {

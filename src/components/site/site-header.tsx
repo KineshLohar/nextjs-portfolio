@@ -25,11 +25,11 @@ export function SiteHeader() {
           ))}
         </ul>
         {/* The browser opens and closes this menu, so it needs no JavaScript. */}
-        <button type="button" popoverTarget="menu" className={`${secondButton} px-4.5 min-[821px]:hidden`}>
+        <button type="button" popoverTarget="menu" className={`${secondButton} px-4.5 max-[380px]:px-3.5 min-[821px]:hidden`}>
           <span className="in-[header:has(:popover-open)]:hidden">Menu</span>
           <span className="hidden in-[header:has(:popover-open)]:inline">Close</span>
         </button>
-        <ButtonLink href="/#contact" className="px-5.5 pt-0.75">
+        <ButtonLink href="/#contact" className="px-5.5 pt-0.75 max-[380px]:px-3.5">
           Contact
         </ButtonLink>
         <div id="menu" popover="auto" className="site-menu gutter">
