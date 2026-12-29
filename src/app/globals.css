@@ -14,7 +14,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-anek);
+  --font-sans: var(--font-accents), var(--font-anek);
 
   /* Names used by the admin components. */
   --color-background: var(--color-paper);
@@ -144,7 +144,7 @@
   }
 
   /* The header lies over every page. Only the homepage starts below it. */
-  .site-main:not(:has(> .home:not([style*="none"]))) {
+  .site-main > [data-film]:not(.home) {
     padding-top: 5.25rem;
   }
 
