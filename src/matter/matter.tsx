@@ -12,6 +12,7 @@ import { collapse, gather, openLoader, rest, spinRing, stopRing, visit } from ".
 import { Director, Finish, Guide, Studio, Tuner } from "./stage";
 import { S, scenes } from "./store";
 import { Swarm } from "./swarm";
+import { Switches } from "./switches";
 
 /** The pointer pushes the blocks, a drag turns the form, and a click sends a wave through it. */
 function Pointer() {
@@ -45,7 +46,7 @@ function Pointer() {
         away = new THREE.Vector3(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position).normalize();
       const ahead = camera.getWorldDirection(new THREE.Vector3());
       const { x, y, z } = away.multiplyScalar(-camera.position.dot(ahead) / away.dot(ahead)).add(camera.position);
-      Object.assign(S.shock, { at: S.time, x, y, z });
+      Object.assign(S.shock, { at: S.clock, x, y, z });
     };
     const up = (e: PointerEvent) => {
       if (pointer.down && S.film === "projects") stopRing();
@@ -149,28 +150,31 @@ export default function Matter() {
 
   if (!able || lost) return null;
   return (
-    <div className="matter" aria-hidden="true" hidden={!active}>
-      <div className="stage">
-        <Canvas
-          shadows={quality.shadows}
-          dpr={dpr}
-          frameloop={active ? "always" : "never"}
-          gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
-          camera={{ fov: 34, near: 0.1, far: 90, position: [0, 0, 14] }}
-          eventSource={document.body}
-          eventPrefix="client"
-          onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", () => setLost(true), { once: true })}
-        >
-          <Studio level={level} />
-          <Tuner built={built} level={level} setLevel={setLevel} setDpr={setDpr} onSettled={onSettled} />
-          <Director />
-          <Pointer />
-          <Swarm level={level} onBuilt={onBuilt} onFail={onFail} />
-          <Guide onReady={onGuided} />
-          <Finish level={level} />
-        </Canvas>
+    <>
+      <div className="matter" aria-hidden="true" hidden={!active}>
+        <div className="stage">
+          <Canvas
+            shadows={quality.shadows}
+            dpr={dpr}
+            frameloop={active ? "always" : "never"}
+            gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
+            camera={{ fov: 34, near: 0.1, far: 90, position: [0, 0, 14] }}
+            eventSource={document.body}
+            eventPrefix="client"
+            onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", () => setLost(true), { once: true })}
+          >
+            <Studio level={level} />
+            <Tuner built={built} level={level} setLevel={setLevel} setDpr={setDpr} onSettled={onSettled} />
+            <Director />
+            <Pointer />
+            <Swarm level={level} onBuilt={onBuilt} onFail={onFail} />
+            <Guide onReady={onGuided} />
+            <Finish level={level} />
+          </Canvas>
+        </div>
+        <Bubble />
       </div>
-      <Bubble />
-    </div>
+      {ready && active && <Switches />}
+    </>
   );
 }

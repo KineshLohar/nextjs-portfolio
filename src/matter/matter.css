@@ -69,6 +69,12 @@
   .room:not(:first-child) > & {
     min-height: 115svh;
   }
+  /* The top of the screenshot is on the first screen, so that it can be seen growing into its place. */
+  @media (min-width: 821px) {
+    &:has(+ .paper) {
+      min-height: calc(84svh - 5.25rem);
+    }
+  }
   h3 {
     margin: 0 0 10px;
     font-weight: 600;
@@ -77,6 +83,44 @@
 .paper {
   max-width: 72rem;
   pointer-events: auto;
+}
+
+/* Two small buttons: one stops what moves on its own, one is for the sound. */
+.switches {
+  display: flex;
+  gap: 8px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 99px;
+    background: #303034d9;
+    cursor: pointer;
+
+    &:hover {
+      background: #45454b;
+    }
+    &[aria-pressed="true"] {
+      background: var(--color-ink);
+      color: var(--color-on-volt);
+    }
+  }
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+  .corner > & {
+    position: fixed;
+    right: clamp(20px, 4vw, 64px);
+    bottom: 27px;
+    z-index: 4;
+  }
+}
+/* On the homepage they stand beside the command bar. */
+body:has(.home:not([style*="none"])) .corner > .switches {
+  right: calc(clamp(20px, 4vw, 64px) + 324px);
 }
 
 /* What a visitor can do with a form. */
@@ -651,7 +695,14 @@
   }
   .stage,
   #bubble,
+  .switches,
   .ask {
     display: none;
+  }
+  /* Headlines that have not been on the screen yet. */
+  [data-film] :is(h1, h2) div {
+    font-variation-settings: "wdth" 125, "wght" 750 !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

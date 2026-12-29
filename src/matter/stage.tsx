@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
+import { leap, type Shown } from "./between";
 import { calm, quality } from "./device";
 import { loaded } from "./loading";
-import { poke } from "./play";
+import { fly, poke } from "./play";
 import { formIndex } from "./shapes";
 import { S, scenes, type Scene } from "./store";
 
@@ -124,20 +125,18 @@ export function Tuner({ built, level, setLevel, setDpr, onSettled }: Tuned) {
 /** Turns scroll into matter: which two forms, how far between them, and where the camera is. */
 export function Director() {
   const view = useRef({ look: new THREE.Vector3(), next: new THREE.Vector3(), shift: new THREE.Vector2() });
-  // Where the camera was when the last page closed.
-  const before = useRef({ hopping: false, at: new THREE.Vector3(), look: new THREE.Vector3(), shift: new THREE.Vector2() });
+  // Where the camera was when the flight began.
+  const before = useRef({ hop: S.hop, at: new THREE.Vector3(), look: new THREE.Vector3(), shift: new THREE.Vector2() });
+  const last = useRef<Shown>(undefined),
+    pace = useRef(1);
   useFrame(({ camera, size }, dt) => {
     if (!scenes.length) return;
     const { look, next, shift } = view.current,
       was = before.current;
-    if (S.hop.t < 1 && !was.hopping) {
-      was.at.copy(camera.position);
-      was.look.copy(look);
-      was.shift.copy(shift);
-    }
-    was.hopping = S.hop.t < 1;
     dt = Math.min(dt, 0.05);
-    if (!calm) S.time += dt;
+    S.clock += dt;
+    pace.current += (Number(!S.paused) - pace.current) * Math.min(1, dt * 5);
+    if (!calm) S.time += dt * pace.current;
     const y = window.scrollY + 1;
     let i = 0;
     while (i < S.tops.length - 1 && y >= S.tops[i + 1][0]) i++;
@@ -148,7 +147,8 @@ export function Director() {
     const a = scenes[Math.min(i, scenes.length - 1)],
       b = scenes[Math.min(i + 1, scenes.length - 1)],
       start = quality.small ? 0.42 : 0.46,
-      go = scenes.length > 1 ? Math.min(1, Math.max(0, (t - start) / (0.98 - start))) : 0;
+      far = scenes.length > 1 ? Math.min(1, Math.max(0, (t - start) / (0.98 - start))) : 0,
+      go = calm ? Math.round(far) : far;
     // In a case study, a chosen form is the form of the whole page.
     const pieces = a.from ?? formIndex.loose,
       whole = S.swaps[scenes.length - 1]?.to ?? a.form;
@@ -173,11 +173,14 @@ export function Director() {
       S.to = S.swaps[i + 1]?.to ?? b.form;
       S.mix = a === b ? 0 : go;
     }
-    if (S.hop.t < 1) {
-      S.to = S.mix > 0.5 ? S.to : S.from;
-      S.from = S.hop.from;
-      S.mix = S.hop.t;
-      S.building = false;
+    // Whatever makes the goal jump, such as an anchor, find in page or a scroll during a rebuild, the blocks fly there.
+    if (last.current && S.hop === was.hop && S.hop.t > 0.1 && leap(last.current, S) > 0.25) fly();
+    last.current = { from: S.from, to: S.to, mix: S.mix };
+    if (S.hop !== was.hop) {
+      was.hop = S.hop;
+      was.at.copy(camera.position);
+      was.look.copy(look);
+      was.shift.copy(shift);
     }
     const m = ease(go),
       portrait = size.width < 820,
@@ -185,17 +188,17 @@ export function Director() {
     S.drag += S.dragSpeed;
     S.dragSpeed *= 0.94;
     if (!S.pointer.down) S.drag *= 0.985;
-    if (S.film === "projects" && !calm && !S.pointer.down && !S.picks[formIndex.ringA]) S.turn += dt * 0.07;
-    const drift = (v: number) => (v - 0.2) * 0.28,
+    if (S.film === "projects" && !calm && !S.pointer.down && !S.picks[formIndex.ringA]) S.turn += dt * pace.current * 0.07;
+    const drift = (v: number) => (calm ? 0 : (v - 0.2) * 0.28),
       hold = mix(drift(t), drift(0), m); // ends exactly where the next section begins
     const turnOf = (s: Scene) => (portrait ? (s.azPhone ?? s.az) : s.az),
-      az = mix(turnOf(a), turnOf(b), m) + S.drag + wave + hold + S.pointer.x * 0.07 * (portrait ? 0 : 1),
-      el = Math.min(1.2, Math.max(-0.12, mix(a.el, b.el, m) + S.pointer.y * -0.045));
+      az = mix(turnOf(a), turnOf(b), m) + S.drag + wave + hold + S.pointer.x * 0.07 * (portrait || calm ? 0 : 1),
+      el = Math.min(1.2, Math.max(-0.12, mix(a.el, b.el, m) + S.pointer.y * (calm ? 0 : -0.045)));
     const wide = Math.max(1, 1.62 / (size.width / size.height)),
       reach = (s: Scene) => s.dist * (portrait ? s.far : Math.min(wide, 1.35));
     let dist = mix(reach(a), reach(b), m) * (1 - 0.16 * Math.sin(go * Math.PI));
     if (S.intro < 1) dist *= 1 + (1 - ease(S.intro)) * 0.22;
-    const travel = (s: Scene, v: number) => (s.id === "experience" ? 2.6 - ease(Math.min(v / 0.6, 1)) * 4.6 : 0);
+    const travel = (s: Scene, v: number) => (s.id === "experience" ? 2.6 - ease(calm ? 0.5 : Math.min(v / 0.6, 1)) * 4.6 : 0);
     look.set(...a.target).lerp(next.set(...b.target), m);
     look.y += mix(travel(a, t), a === b ? travel(a, t) : travel(b, 0), m);
     camera.position.set(
@@ -206,11 +209,13 @@ export function Director() {
     const sa = portrait ? a.phone : a.shift,
       sb = portrait ? b.phone : b.shift;
     shift.set(mix(sa[0], sb[0], m), mix(sa[1], sb[1], m));
-    if (was.hopping) {
-      const far = ease(S.hop.t);
-      camera.position.lerpVectors(was.at, camera.position, far);
-      look.lerpVectors(was.look, look, far);
-      shift.lerpVectors(was.shift, shift, far);
+    if (S.hop.t < 1) {
+      // Sideways it leaves early, so that it does not fly behind the new text.
+      const soon = 1 - (1 - S.hop.t) ** 3,
+        there = S.hop.unwind ? soon : ease(S.hop.t);
+      camera.position.lerpVectors(was.at, camera.position, there);
+      look.lerpVectors(was.look, look, there);
+      shift.lerpVectors(was.shift, shift, soon);
     }
     camera.lookAt(look);
     if (S.launch > 0) camera.position.z -= S.launch * S.launch * 9;
@@ -304,11 +309,16 @@ export function Guide({ onReady }: { onReady: () => void }) {
     goal.set(...pa).lerp(v.set(...pb), lead);
     goal.applyAxisAngle(THREE.Object3D.DEFAULT_UP, Math.atan2(camera.position.x, camera.position.z));
     if (S.intro < 0.45) goal.set(0, 9, 3);
+    // K27 darts to where the project will be, and moves aside when the matter has caught up.
+    const darting = S.hop.lead && S.hop.t < 0.55;
+    if (darting) goal.copy(camera.position).multiplyScalar(0.4);
     goal.y += Math.sin(S.time * 1.4) * 0.12;
     const climb = (s: Scene) => (s.id === "experience" ? 0.9 : 0);
     goal.y += camera.position.y * mix(climb(a), climb(b), lead);
-    speed.addScaledVector(v.copy(goal).sub(at), dt * 26).multiplyScalar(Math.exp(-dt * 6.2));
+    speed.addScaledVector(v.copy(goal).sub(at), dt * (darting ? 90 : 26)).multiplyScalar(Math.exp(-dt * (darting ? 12 : 6.2)));
     at.addScaledVector(speed, dt);
+    if (calm) at.copy(goal);
+    Object.assign(S.guide, { x: at.x, y: at.y, z: at.z });
     root.current.position.copy(at);
     root.current.scale.setScalar(portrait ? 0.72 : 0.56);
     root.current.quaternion.copy(camera.quaternion);

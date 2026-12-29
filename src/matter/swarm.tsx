@@ -133,8 +133,13 @@ void main() {
 /** Pass 2: travel between two forms, then the pointer and click forces. */
 const travel = /* glsl */ `
 uniform sampler2D a0, a1, a2, a3, b0, b1, b2, b3;
-uniform float uTime, uMix, uShockAge, uPush, uShake, uBuild;
-uniform vec3 uRayO, uRayD, uShock;
+uniform float uTime, uMix, uShockAge, uPush, uShake, uBuild, uFollow, uUnwind, uTwist;
+uniform vec3 uRayO, uRayD, uShock, uGuide;
+/** The helix without its twist is a ladder. t says how much of the twist is gone. */
+void untwist(inout vec3 p, inout vec4 q, float t) {
+  if (length(p.xz) > 3.) return;
+  vec4 r = around(vec3(0, 1, 0), (26.389 * (7. - p.y) / 14. - uTwist) * t); p = turn(r, p); q = both(r, q);
+}
 void main() {
   ivec2 at = ivec2(gl_FragCoord.xy);
   vec3 pa = texelFetch(a0, at, 0).xyz, pb = texelFetch(b0, at, 0).xyz, sa = texelFetch(a1, at, 0).xyz, sb = texelFetch(b1, at, 0).xyz;
@@ -142,12 +147,16 @@ void main() {
   float seed = ia.w, ta = ia.x, tb = ib.x, ga = ia.y, gb = ib.y, da = ia.z, db = ib.z, tone, glow, dim;
   // between two forms every block leaves when it likes, but something is built from the ground up
   float rise = clamp((pb.y + 3.) / 6.4, 0., 1.) * .86 + seed * .14;
-  float wait = mix(seed * .42, rise * .8, uBuild), m = clamp((uMix - wait) / mix(.58, .2, uBuild), 0., 1.); m = m * m * (3. - 2. * m);
-  float fly = sin(m * 3.14159) * (1. - uBuild * .45);
+  float wait = mix(seed * .42, rise * .8, uBuild), m = clamp((uMix - wait) / mix(.58, .2, uBuild), 0., 1.);
+  if (uUnwind > .5) { untwist(pa, qa, smoothstep(0., .55, uMix)); m = clamp((uMix - .32 - seed * .2) / .48, 0., 1.); }
+  else if (uUnwind < -.5) { untwist(pb, qb, 1. - smoothstep(.45, 1., uMix)); m = clamp((uMix - seed * .2) / .48, 0., 1.); }
+  m = m * m * (3. - 2. * m);
+  float fly = sin(m * 3.14159) * (1. - uBuild * .45) * (1. - abs(uUnwind) * .65);
   vec3 p = mix(pa, pb, m);
   float t = uTime * .5 + seed * 6.283;
   p += fly * vec3(sin(p.y * .8 + t), cos(p.x * .7 + t * 1.2) + .4, sin(p.x * .6 - t)) * (1.1 + seed * 1.6);
   vec4 swirl = around(vec3(0, 1, 0), fly * (.9 + seed * .7)); p = turn(swirl, p);
+  p = mix(p, uGuide + (vec3(hash(seed * 3.), hash(seed * 5.), hash(seed * 11.)) - .5) * vec3(3.4, 2.6, 3.), fly * uFollow);
   vec3 s = mix(mix(sa, sb, m), vec3(.075), fly * .72);
   vec4 q = normalize(mix(qa, dot(qa, qb) < 0. ? -qb : qb, m) + vec4(0, 0, 0, 1e-5));
   q = both(around(normalize(vec3(seed - .5, hash(seed * 7.) - .5, hash(seed * 13.) - .5) + 1e-4), fly * 7.), q);
@@ -241,9 +250,13 @@ function createKit(gl: THREE.WebGLRenderer) {
       magFilter: THREE.NearestFilter,
       depthBuffer: false,
     });
+  let out = slate(),
+    /** Where the blocks were when a flight began. */
+    left = slate();
   const A = slate(),
     B = slate(),
-    out = slate(),
+    /** Where the page wants them while they fly. */
+    goal = slate(),
     v = <T,>(value: T) => ({ value });
   const u = {
     uForms: v(tex),
@@ -266,6 +279,10 @@ function createKit(gl: THREE.WebGLRenderer) {
     uForm: v(0),
     uRayO: v(new THREE.Vector3()),
     uRayD: v(new THREE.Vector3(0, 0, -1)),
+    uFollow: v(0),
+    uUnwind: v(0),
+    uTwist: v(0),
+    uGuide: v(new THREE.Vector3()),
   };
   const pass = (fragmentShader: string, uniforms: Uniforms, defines = {}) =>
     new THREE.RawShaderMaterial({
@@ -279,20 +296,31 @@ function createKit(gl: THREE.WebGLRenderer) {
     });
   const movers = motions.map((_, i) => pass(motion, u, { MOTION: i })),
     moverOf = Object.keys(forms).map((name) => movers[movesLike(name)]);
-  const mover = pass(travel, {
-    ...u,
-    ...Object.fromEntries(
+  const between = (a: THREE.WebGLRenderTarget, b: THREE.WebGLRenderTarget) =>
+    Object.fromEntries(
       [0, 1, 2, 3].flatMap((i) => [
-        ["a" + i, v(A.textures[i])],
-        ["b" + i, v(B.textures[i])],
+        ["a" + i, v(a.textures[i])],
+        ["b" + i, v(b.textures[i])],
       ]),
-    ),
-  });
+    );
+  const mover = pass(travel, { ...u, ...between(A, B) }),
+    // The same program without the forces, because the goal has them already.
+    hop = { uMix: v(0), uFollow: v(0), uUnwind: v(0), uTwist: v(0) },
+    hopper = pass(travel, { ...u, ...hop, ...between(left, goal), uBuild: v(0), uPush: v(0), uShake: v(0), uShockAge: v(99) });
+  let flight = S.hop,
+    turns = 0;
   const full = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)),
     quad = new THREE.Mesh(full, mover),
     flat = new THREE.Camera();
   quad.frustumCulled = false;
-  const places = { uSide: u.uSide, ...Object.fromEntries([0, 1, 2, 3].map((i) => ["t" + i, v(out.textures[i])])) };
+  const places: Uniforms = { uSide: u.uSide, ...Object.fromEntries([0, 1, 2, 3].map((i) => ["t" + i, v(out.textures[i])])) };
+  const keep = () => {
+    [out, left] = [left, out];
+    for (const i of [0, 1, 2, 3]) {
+      places["t" + i].value = out.textures[i];
+      hopper.uniforms["a" + i].value = left.textures[i];
+    }
+  };
   const make = (flag: number) => {
     const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
     m.onBeforeCompile = patch({ ...places, uMirror: { value: flag } }, true);
@@ -340,25 +368,44 @@ function createKit(gl: THREE.WebGLRenderer) {
       u.uRayO.value.copy(ray.ray.origin);
       u.uRayD.value.copy(ray.ray.direction);
       u.uPush.value += ((S.pointer.active ? 0.75 + S.pointer.down * 1.1 : 0) - u.uPush.value) * 0.12;
-      u.uShockAge.value = S.time - S.shock.at;
+      u.uShockAge.value = S.clock - S.shock.at;
       u.uShock.value.set(S.shock.x, S.shock.y, S.shock.z);
       u.uLook.value.set(S.look.x, S.look.y);
 
       const was = gl.getRenderTarget(),
-        auto = gl.shadowMap.autoUpdate;
+        auto = gl.shadowMap.autoUpdate,
+        flies = S.hop.t < 1;
       gl.shadowMap.autoUpdate = false;
+      const draw = (m: THREE.RawShaderMaterial, target: THREE.WebGLRenderTarget) => {
+        quad.material = m;
+        gl.setRenderTarget(target);
+        gl.render(quad, flat);
+      };
+      if (S.hop !== flight) {
+        flight = S.hop;
+        if (flies) keep();
+        turns = Math.round((26.389 / 2 - S.time * 0.22) / Math.PI) * Math.PI;
+        hop.uTwist.value = S.time * 0.22 + turns;
+      }
+      if (flies) {
+        hop.uMix.value = S.hop.t;
+        hop.uFollow.value = S.hop.lead ? 0.62 : 0;
+        u.uGuide.value.copy(S.guide as THREE.Vector3);
+        if (S.hop.unwind < 0) hop.uTwist.value = S.time * 0.22 + turns;
+        // The page may only find its old scroll position after a few frames.
+        if (S.hop.t < 0.1) hop.uUnwind.value = S.hop.unwind < 0 && (S.mix > 0.5 ? S.to : S.from) !== formIndex.helix ? 0 : S.hop.unwind;
+      }
       for (const [m, target, form] of [
         [moverOf[S.from], A, S.from],
         [moverOf[S.to], B, S.to],
-        [mover, out],
+        [mover, flies ? goal : out],
       ] as const) {
-        quad.material = m;
         u.uSelect.value = S.picks[form ?? -1] ?? 0;
         u.uForm.value = form ?? 0;
         m.uniformsNeedUpdate = true;
-        gl.setRenderTarget(target);
-        gl.render(quad, flat);
+        draw(m, target);
       }
+      if (flies) draw(hopper, out);
       gl.setRenderTarget(was);
       gl.shadowMap.autoUpdate = auto;
     },
@@ -373,7 +420,7 @@ function createKit(gl: THREE.WebGLRenderer) {
       return write(`ring${slot}`, ringForm(projects));
     },
     wall: (plates: string[]) => write("wall", wallForm(plates)),
-    dispose: () => [tex, A, B, out, ...movers, mover, full, geometry, solid, glassy, depth].forEach((o) => o.dispose()),
+    dispose: () => [tex, A, B, out, left, goal, ...movers, mover, hopper, full, geometry, solid, glassy, depth].forEach((o) => o.dispose()),
   };
 }
 type Kit = ReturnType<typeof createKit>;

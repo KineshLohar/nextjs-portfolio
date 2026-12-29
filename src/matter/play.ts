@@ -2,19 +2,33 @@ import gsap from "gsap";
 
 import { calm } from "./device";
 import { formIndex as f } from "./shapes";
-import { listed, measure, S, scenes } from "./store";
+import { isCaseStudy, listed, measure, S, scenes } from "./store";
 
 const sceneOf = (id: string) => scenes.findIndex((scene) => scene.id === id);
 
+/** Flies every block from where it is now, even in the middle of another flight, to where the page wants it. */
+export function fly(duration = 0.9, kind: Partial<typeof S.hop> = {}) {
+  if (calm) return;
+  const late = S.hop.t < 1;
+  gsap.killTweensOf(S.hop);
+  S.hop = { lead: false, unwind: 0, ...kind, t: 0 };
+  gsap.to(S.hop, { t: 1, duration, delay: kind.lead ? 0.12 : 0, ease: late ? "power1.out" : "power1.inOut" });
+}
+
+/** Replaces the form of a scene. If the last one was not ready yet, the blocks leave from where they are. */
+function swap(scene: number, to: number, duration: number) {
+  const old = S.swaps[scene],
+    busy = !!old && old.t < 1;
+  if (old) gsap.killTweensOf(old);
+  S.swaps[scene] = { from: old?.to ?? scenes[scene].form, to, t: calm || busy ? 1 : 0 };
+  if (busy) fly(duration * 0.7);
+  else if (!calm) gsap.to(S.swaps[scene], { t: 1, duration, ease: "power1.inOut" });
+}
+
 /** Rebuilds the form of a section into another one, without scrolling. */
 function rebuild(id: string, to: number) {
-  const scene = sceneOf(id),
-    old = S.swaps[scene],
-    from = old?.to ?? scenes[scene].form;
-  if (from === to) return;
-  if (old) gsap.killTweensOf(old);
-  S.swaps[scene] = { from, to, t: 0 };
-  gsap.to(S.swaps[scene], { t: 1, duration: calm ? 0.01 : 1.9, ease: "power1.inOut" });
+  const scene = sceneOf(id);
+  if ((S.swaps[scene]?.to ?? scenes[scene].form) !== to) swap(scene, to, 1.9);
 }
 
 /** Lights one part of a form. 0 lights none. */
@@ -118,20 +132,20 @@ export function gather() {
 export function visit() {
   const { film } = S,
     before = S.items.join(),
-    form = S.mix > 0.5 ? S.to : S.from;
+    form = S.mix > 0.5 ? S.to : S.from,
+    lead = isCaseStudy();
   measure();
   if (!scenes.length) return false;
-  const arrived = S.film !== film,
-    flies = arrived && film && S.intro === 1;
-  if (flies) {
-    gsap.killTweensOf([S, S.hop]);
+  const arrived = S.film !== film;
+  // While the first matter still gathers, stage.tsx sees that its goal has changed.
+  if (arrived && film && S.intro === 1) {
+    gsap.killTweensOf(S);
     Object.assign(S, { burst: 0, kick: 0, launch: 0, spin: 0, shake: 0, gazing: 0, shrug: 0, dragSpeed: 0, drag: 0, whole: 1, on: 1 });
+    const unwind = form === f.helix && S.film === "resume" ? 1 : film === "resume" && S.film === "home" ? -1 : 0;
+    S.say?.("");
+    fly(unwind > 0 ? 1.5 : 1.2, { lead: lead || isCaseStudy(), unwind });
   }
   if (arrived || S.items.join() !== before) dress(arrived);
-  if (!flies || calm) return true;
-  S.hop = { from: form, t: 0 };
-  S.whole = 0;
-  gsap.timeline().to(S.hop, { t: 1, duration: 1.2, ease: "power1.inOut" }).to(S, { whole: 1, duration: 1.4, ease: "power1.inOut" });
   return true;
 }
 
@@ -139,11 +153,10 @@ export function visit() {
 export function dress(arrived = true) {
   if (S.film === "resume") S.wall?.(S.items);
   if (S.film !== "projects" || !S.ring) return;
-  const to = S.ring(S.items),
-    from = arrived ? to : (S.swaps[0]?.to ?? to);
-  S.swaps[0] = { from, to, t: from === to ? 1 : 0 };
-  if (from !== to) gsap.to(S.swaps[0], { t: 1, duration: calm ? 0.01 : 1.5, ease: "power1.inOut" });
-  show(from === to ? -1 : 0);
+  const to = S.ring(S.items);
+  if (arrived || !S.swaps[0]) S.swaps[0] = { from: to, to, t: 1 };
+  else swap(0, to, 1.5);
+  show(arrived ? -1 : 0);
 }
 
 /** The angle at which panel i of the ring faces the visitor, closest to where the ring is now. */

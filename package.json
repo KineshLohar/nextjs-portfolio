@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/find-place.test.mjs",
+    "test": "node scripts/find-place.test.mjs && node scripts/between.test.mjs",
     "snapshot": "node --env-file-if-exists=.env scripts/snapshot.mjs",
     "migrate:projects": "node --env-file-if-exists=.env scripts/migrate-projects.mjs",
     "postbuild": "next-sitemap"

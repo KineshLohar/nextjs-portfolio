@@ -176,7 +176,8 @@ function caseStudy(slug: string, form: number, says: string, camera: Partial<Sce
   const view = { ...beside, ...camera, form },
     az = view.az;
   return [
-    { ...view, id: "intro", built: 1, says },
+    // a little smaller and higher, because the top of the screenshot is on the screen as well
+    { ...view, id: "intro", built: 1, dist: view.dist * 1.13, far: view.far / 1.13, shift: [view.shift[0], view.shift[1] - 0.065], says },
     { ...view, id: "problem", built: 0, az: az - 0.35, el: view.el + 0.14, says: "This is where it started." },
     { ...view, id: "decisions", built: 0.5, az: az + 0.12, el: view.el + 0.06, says: "One decision at a time." },
     { ...view, id: slug, built: 1, az: az - 0.08, says: "There it is." },
@@ -208,6 +209,8 @@ const films: Record<string, Scene[]> = {
 /** The scenes of the open page. */
 export const scenes: Scene[] = [...home];
 
+export const isCaseStudy = () => scenes[0]?.id === "intro";
+
 /** What moves. GSAP and the scroll change it, and every frame reads it. It is not React state on purpose. */
 export const S = {
   index: 0,
@@ -224,7 +227,10 @@ export const S = {
   drag: 0,
   dragSpeed: 0,
   spin: 0,
+  /** The seconds of everything that moves on its own. They stop when the visitor pauses it, and the clock does not. */
   time: 0,
+  clock: 0,
+  paused: false,
   launch: 0,
   kick: 0,
   pointer: { x: 0, y: 0, active: 0, down: 0, lastX: null as number | null },
@@ -243,8 +249,10 @@ export const S = {
   /** Is something being built up from its pieces? And how much of what the scene asks for is there? */
   building: false,
   whole: 1,
-  /** The flight from the form of the last page. */
-  hop: { from: 0, t: 1 },
+  /** The flight of all blocks to a new place. K27 may lead it, and the helix unwinds (1) or winds up (-1) on the way. */
+  hop: { t: 1, lead: false, unwind: 0 },
+  /** Where K27 is. */
+  guide: { x: 0, y: 0, z: 4 },
   /** The name of the open page, and the things that it lists. */
   film: "",
   items: [] as string[],
