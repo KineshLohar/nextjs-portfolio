@@ -4,14 +4,17 @@ import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { quality } from "./device";
-import { dust, formIndex, forms, headline, motions, movesLike, ringForm, textForm, wallForm, writeForm, type Build, type FormName } from "./shapes";
+import { whenIdle } from "@/lib/when-idle";
+import { openForge } from "./forge";
 import { loaded } from "./loading";
+import { drawn, dust, formIndex, motions, movesLike, names, type FormName } from "./names";
 import { dress } from "./play";
-import { S } from "./store";
+import { bakeStudio } from "./stage";
+import { S, scenes } from "./store";
+import { rehearse, warm } from "./warm";
 
 type Uniforms = Record<string, THREE.IUniform>;
 
-const count = Object.keys(forms).length;
 const m = Object.fromEntries(motions.map((name, i) => [name, i])) as Record<(typeof motions)[number], number>;
 
 /** A cube with cut edges: 44 triangles, and every edge catches the light. */
@@ -231,15 +234,14 @@ const patch = (uniforms: Uniforms, lit: boolean) => (shader: THREE.WebGLProgramP
 /** Everything the simulation keeps on the graphics card. */
 function createKit(gl: THREE.WebGLRenderer) {
   const side = quality.side,
-    toHalf = THREE.DataUtils.toHalfFloat,
-    data = new Uint16Array(side * side * 4 * count * 3);
-  Object.values(forms).forEach((build, i) => writeForm(data, side, i, build, toHalf));
-  const tex = new THREE.DataArrayTexture(data, side, side, count * 3);
+    size = side * side * 4 * 3,
+    data = new Uint16Array(size * names.length);
+  const tex = new THREE.DataArrayTexture(data, side, side, names.length * 3);
   tex.type = THREE.HalfFloatType;
   tex.format = THREE.RGBAFormat;
   tex.minFilter = tex.magFilter = THREE.NearestFilter;
   tex.needsUpdate = true;
-  gl.initTexture(tex); // all of it now, because write() sends only the layers that it changes
+  gl.initTexture(tex); // all of it now, because put() sends only the layers that it changes
   const float = gl.extensions.has("EXT_color_buffer_float") ? THREE.FloatType : THREE.HalfFloatType;
   const slate = () =>
     new THREE.WebGLRenderTarget(side, side, {
@@ -295,7 +297,7 @@ function createKit(gl: THREE.WebGLRenderer) {
       depthWrite: false,
     });
   const movers = motions.map((_, i) => pass(motion, u, { MOTION: i })),
-    moverOf = Object.keys(forms).map((name) => movers[movesLike(name)]);
+    moverOf = names.map((name) => movers[movesLike(name)]);
   const between = (a: THREE.WebGLRenderTarget, b: THREE.WebGLRenderTarget) =>
     Object.fromEntries(
       [0, 1, 2, 3].flatMap((i) => [
@@ -327,27 +329,43 @@ function createKit(gl: THREE.WebGLRenderer) {
     m.customProgramCacheKey = () => "matter";
     return m;
   };
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = patch({ ...places, uMirror: { value: 0 } }, false);
   const geometry = blockGeometry(),
     solid = make(0),
     glassy = make(1);
   const ray = new THREE.Raycaster();
-  let slot: "A" | "B" = "A";
-  const write = (name: FormName, build: Build) => {
-    const i = formIndex[name];
-    writeForm(data, side, i, build, toHalf);
-    for (let l = 0; l < 3; l++) tex.addLayerUpdate(i * 3 + l);
-    tex.needsUpdate = true;
-    return i;
+
+  const draw = (m: THREE.RawShaderMaterial, target: THREE.WebGLRenderTarget) => {
+    quad.material = m;
+    gl.setRenderTarget(target);
+    gl.render(quad, flat);
+  };
+
+  /** Compiles a small program in the background, once. */
+  const compiled = new Map<THREE.Material, Promise<void>>();
+  const compile = (material: THREE.Material, shape = full, scene?: THREE.Scene) => {
+    if (!compiled.has(material)) compiled.set(material, warm(gl, new THREE.Scene().add(new THREE.Mesh(shape, material)), flat, scene));
+    return compiled.get(material);
   };
 
   return {
-    u,
-    movers,
-    mover,
-    full,
-    flat,
+    /** What every form needs to travel and to throw a shadow from the lights of the scene. */
+    async compileTravel(scene: THREE.Scene) {
+      const { fog } = scene;
+      scene.fog = null; // three.js draws shadows without it, and that is another program
+      const shadow = quality.shadows && compile(depth, geometry, scene);
+      scene.fog = fog;
+      await compile(mover);
+      // Drivers finish this program when it draws for the first time. Reading a pixel says when, and holds up nothing.
+      const was = gl.getRenderTarget();
+      draw(mover, out);
+      gl.setRenderTarget(was);
+      const pixel = float === THREE.FloatType ? new Float32Array(4) : new Uint16Array(4);
+      await gl.readRenderTargetPixelsAsync(out, 0, 0, 1, 1, pixel).catch(() => {}); // a device that cannot read it only starts a little later
+      await shadow;
+    },
+    compileMotion: (name: FormName) => compile(moverOf[formIndex[name]]),
     geometry,
     solid,
     glassy,
@@ -376,11 +394,6 @@ function createKit(gl: THREE.WebGLRenderer) {
         auto = gl.shadowMap.autoUpdate,
         flies = S.hop.t < 1;
       gl.shadowMap.autoUpdate = false;
-      const draw = (m: THREE.RawShaderMaterial, target: THREE.WebGLRenderTarget) => {
-        quad.material = m;
-        gl.setRenderTarget(target);
-        gl.render(quad, flat);
-      };
       if (S.hop !== flight) {
         flight = S.hop;
         if (flies) keep();
@@ -409,52 +422,100 @@ function createKit(gl: THREE.WebGLRenderer) {
       gl.setRenderTarget(was);
       gl.shadowMap.autoUpdate = auto;
     },
-    /** Turns a spare form into this text. There are two, so that one text can become the next. */
-    retext(text: string) {
-      slot = slot === "A" ? "B" : "A";
-      return write(`text${slot}`, textForm([text], { width: quality.small ? 6.4 : 8.6, max: 2.6 }));
+    /** Sends the blocks of one form to the graphics card. */
+    put(name: FormName, part: Uint16Array) {
+      const i = formIndex[name];
+      data.set(part, i * size);
+      for (let l = 0; l < 3; l++) tex.addLayerUpdate(i * 3 + l);
+      tex.needsUpdate = true;
+      S.made.add(i);
+      return i;
     },
-    /** The same for the ring, with these projects. */
-    ring(projects: string[]) {
-      slot = slot === "A" ? "B" : "A";
-      return write(`ring${slot}`, ringForm(projects));
-    },
-    wall: (plates: string[]) => write("wall", wallForm(plates)),
     dispose: () => [tex, A, B, out, left, goal, ...movers, mover, hopper, full, geometry, solid, glassy, depth].forEach((o) => o.dispose()),
   };
 }
 type Kit = ReturnType<typeof createKit>;
 
-export function Swarm({ level, onBuilt, onFail }: { level: number; onBuilt: () => void; onFail: () => void }) {
-  const camera = useThree((s) => s.camera),
+/** The form of the section that the visitor is at, and the sea that it rises from. */
+function firstForms() {
+  const { form, from, built } = scenes[Math.max(0, S.tops.findLastIndex(([top]) => scrollY + 1 >= top))] ?? { form: formIndex.sea };
+  const needed = [formIndex.sea, form, from ?? (built === undefined ? form : formIndex.loose)];
+  return drawn.filter((name) => needed.includes(formIndex[name]));
+}
+
+/** Has the forms built and sent to the graphics card: what the first screen shows at once, and the rest while the browser is idle. */
+function supply(kit: Kit) {
+  const forge = openForge(quality.side),
+    turns = { text: 0, ring: 0, wall: 0 };
+  let off = false,
+    slot: "A" | "B" = "A";
+  const write = async (form: keyof typeof turns, items: string[]) => {
+    const mine = ++turns[form],
+      [part] = await Promise.all([forge.order({ form, items }), kit.compileMotion(form === "wall" ? form : `${form}A`)]);
+    if (off || mine !== turns[form]) return;
+    if (form === "wall") return kit.put(form, part);
+    slot = slot === "A" ? "B" : "A";
+    return kit.put(`${form}${slot}`, part);
+  };
+  S.retext = (text) => write("text", [text]);
+  S.ring = (projects) => write("ring", projects);
+  S.wall = (plates) => write("wall", plates);
+  const make = async (form: (typeof drawn)[number]) => {
+    if (S.made.has(formIndex[form])) return;
+    const [part] = await Promise.all([forge.order({ form }), kit.compileMotion(form)]);
+    if (!off) kit.put(form, part);
+  };
+  const first = async () => {
+    await forge.fonts();
+    if (off) return;
+    loaded("font");
+    await Promise.all([...firstForms().map(make), dress()]);
+    if (!off) loaded("forms");
+  };
+  const rest = async () => {
+    for (const form of drawn) {
+      await new Promise<void>((idle) => whenIdle(idle, 200));
+      if (off) return;
+      await make(form);
+    }
+  };
+  return {
+    first: first(),
+    rest,
+    close() {
+      off = true;
+      S.retext = S.ring = S.wall = undefined;
+      S.made.clear();
+      forge.close();
+    },
+  };
+}
+
+type SwarmProps = { level: number; settled: boolean; onLit: () => void; onBuilt: () => void; onFail: () => void };
+
+export function Swarm({ level, settled, onLit, onBuilt, onFail }: SwarmProps) {
+  const advance = useThree((s) => s.advance),
     gl = useThree((s) => s.gl),
     scene = useThree((s) => s.scene);
-  const [kit, setKit] = useState<Kit>(),
+  const [{ kit, supplies } = {}, setKit] = useState<{ kit: Kit; supplies: ReturnType<typeof supply> }>(),
     [built, setBuilt] = useState(false);
   const body = useRef<THREE.Mesh>(null);
 
   useEffect(() => {
-    // the forms need the font for the name
-    let off = false,
-      own: Kit | undefined;
-    const build = async () => {
-      await document.fonts.load(headline()).catch(() => {});
-      loaded("font");
-      await new Promise((done) => setTimeout(done)); // lets the loader draw this step
-      if (off) return;
-      own = createKit(gl);
-      loaded("forms");
-      S.retext = own.retext;
-      S.ring = own.ring;
-      S.wall = own.wall;
-      dress();
-      setKit(own);
-    };
-    build().catch(onFail);
+    let own: { kit: Kit; supplies: ReturnType<typeof supply> } | undefined;
+    const t = setTimeout(() => {
+      try {
+        const kit = createKit(gl);
+        own = { kit, supplies: supply(kit) };
+        setKit(own);
+      } catch {
+        onFail();
+      }
+    });
     return () => {
-      off = true;
-      S.retext = S.ring = S.wall = undefined;
-      own?.dispose();
+      clearTimeout(t);
+      own?.supplies.close();
+      own?.kit.dispose();
     };
   }, [gl, onFail]);
 
@@ -463,33 +524,33 @@ export function Swarm({ level, onBuilt, onFail }: { level: number; onBuilt: () =
   }, [kit]);
 
   useEffect(() => {
-    // compile in the background, in the same state the effects chain will draw with
-    if (!kit) return;
-    let off = false;
-    const t = setTimeout(async () => {
-      const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }),
-        was = gl.getRenderTarget(),
-        tone = gl.toneMapping;
-      const bench = new THREE.Scene();
-      [...kit.movers, kit.mover].forEach((m) => bench.add(new THREE.Mesh(kit.full, m)));
-      gl.toneMapping = THREE.NoToneMapping;
-      gl.setRenderTarget(target);
-      const wait = [gl.compileAsync(body.current!, camera, scene), gl.compileAsync(bench, kit.flat)];
-      gl.setRenderTarget(was);
-      gl.toneMapping = tone;
-      await Promise.all(wait);
-      target.dispose();
-      if (!off) {
-        loaded("shaders");
-        setBuilt(true);
-        onBuilt();
-      }
-    }, 60);
+    if (!kit || !supplies) return;
+    let off = false,
+      darken = () => {};
+    const start = async () => {
+      // The small programs compile while the light is baked. The material of the blocks needs that light.
+      const travel = kit.compileTravel(scene),
+        dark = await bakeStudio(gl, scene, travel);
+      if (off) return dark();
+      darken = dark;
+      onLit();
+      await Promise.all([rehearse(gl, () => advance(performance.now() / 1000)), supplies.first]);
+      if (off) return;
+      loaded("shaders");
+      setBuilt(true);
+      onBuilt();
+    };
+    start().catch(onFail);
     return () => {
       off = true;
-      clearTimeout(t);
+      darken();
     };
-  }, [gl, scene, camera, kit, onBuilt]);
+  }, [gl, scene, advance, kit, supplies, onLit, onBuilt, onFail]);
+
+  // Not earlier, or the tuner would measure this work instead of the drawing.
+  useEffect(() => {
+    if (settled) supplies?.rest().catch(onFail);
+  }, [settled, supplies, onFail]);
 
   useFrame(({ camera }) => {
     if (built) kit?.frame(camera);

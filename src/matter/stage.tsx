@@ -3,14 +3,16 @@ import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postp
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import { leap, type Shown } from "./between";
 import { calm, quality } from "./device";
 import { loaded } from "./loading";
 import { fly, poke } from "./play";
-import { formIndex } from "./shapes";
+import { formIndex } from "./names";
 import { S, scenes, type Scene } from "./store";
+import { rehearse, warm } from "./warm";
 
 const mix = THREE.MathUtils.lerp;
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -28,38 +30,40 @@ const panels: [position: [number, number, number], width: number, height: number
 ];
 
 /** Large soft panels on black, baked once. This is what gives the metal its edges. */
+export async function bakeStudio(gl: THREE.WebGLRenderer, scene: THREE.Scene, after: Promise<void>) {
+  const room = new THREE.Scene();
+  room.background = new THREE.Color("#060607");
+  const lights = panels.map(([p, w, h, i, c]) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }),
+    );
+    m.position.set(...p);
+    m.lookAt(0, 0, 0);
+    room.add(m);
+    return m;
+  });
+  const bake = new THREE.PMREMGenerator(gl),
+    fill = () => bake.fromScene(room, 0.02, 0.1, 60);
+  await Promise.all([rehearse(gl, () => fill().dispose()), after]);
+  const target = fill();
+  scene.environment = target.texture;
+  bake.dispose();
+  lights.forEach((m) => {
+    m.geometry.dispose();
+    m.material.dispose();
+  });
+  return () => {
+    scene.environment = null;
+    target.dispose();
+  };
+}
+
 export function Studio({ level }: { level: number }) {
   const get = useThree((s) => s.get);
   useEffect(() => {
     get().gl.shadowMap.autoUpdate = level < 1;
   }, [get, level]); // same program, so nothing recompiles
-  useEffect(() => {
-    const { gl, scene } = get(),
-      room = new THREE.Scene();
-    room.background = new THREE.Color("#060607");
-    const lights = panels.map(([p, w, h, i, c]) => {
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, h),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }),
-      );
-      m.position.set(...p);
-      m.lookAt(0, 0, 0);
-      room.add(m);
-      return m;
-    });
-    const bake = new THREE.PMREMGenerator(gl),
-      target = bake.fromScene(room, 0.02, 0.1, 60);
-    scene.environment = target.texture;
-    bake.dispose();
-    lights.forEach((m) => {
-      m.geometry.dispose();
-      m.material.dispose();
-    });
-    return () => {
-      scene.environment = null;
-      target.dispose();
-    };
-  }, [get]);
   return (
     <>
       <color attach="background" args={[...ground]} />
@@ -82,39 +86,39 @@ export function Studio({ level }: { level: number }) {
   );
 }
 
-type Tuned = { built: boolean; level: number; setLevel: (level: number) => void; setDpr: (dpr: number) => void; onSettled: () => void };
+type Tuned = { compiled: boolean; level: number; setLevel: (level: number) => void; setDpr: (dpr: number) => void; onSettled: () => void };
 /**
  * Finds a quality level this device can hold, before the intro starts, so nothing resizes mid-scroll.
  * Afterwards it may still drop shadows or the reflection, which never resizes the canvas.
  */
-export function Tuner({ built, level, setLevel, setDpr, onSettled }: Tuned) {
-  const run = useRef({ n: 0, sum: 0, skip: 5, start: 0, done: false });
+export function Tuner({ compiled, level, setLevel, setDpr, onSettled }: Tuned) {
+  const run = useRef({ n: 0, sum: 0, skip: 3, start: 0, done: false });
   useFrame((_, dt) => {
     const r = run.current;
-    if (!built || document.hidden || r.skip-- > 0) return;
-    if (r.done && dt > 1) {
+    if (!compiled || document.hidden || r.skip-- > 0) return;
+    if (r.done && dt > 0.25) {
       r.n = r.sum = 0;
       return;
-    } // the tab or the page was away, which says nothing about speed
+    } // nothing was drawn for a while, which says nothing about speed
     r.start ||= performance.now();
     r.n++;
     r.sum += dt;
-    if (r.n < (r.done ? 90 : 9)) return;
+    if (r.n < (r.done ? 90 : 8)) return;
     const slow = r.sum / r.n;
     r.n = r.sum = 0;
     if (!r.done) {
-      if (slow > 1 / 45 && level < 4 && performance.now() - r.start < 2600) {
-        const next = Math.min(4, level + (slow > 1 / 20 ? 2 : 1));
+      if (slow > 1 / 52 && level < 4 && performance.now() - r.start < 1200) {
+        const next = Math.min(4, level + (slow > 1 / 40 ? 2 : 1));
         setLevel(next);
         setDpr(Math.min(window.devicePixelRatio, [1.75, 1.25, 1, 0.85, 0.75][next]));
-        r.skip = 4;
+        r.skip = 2;
       } else {
         r.done = true;
         r.skip = 60;
         loaded("tuned");
         onSettled();
       }
-    } else if (slow > 1 / 28 && level < 2) {
+    } else if (slow > 1 / 46 && level < 2) {
       setLevel(level + 1);
       r.skip = 60;
     }
@@ -173,6 +177,9 @@ export function Director() {
       S.to = S.swaps[i + 1]?.to ?? b.form;
       S.mix = a === b ? 0 : go;
     }
+    // A form that is still being built is the sea until it is ready.
+    if (!S.made.has(S.from)) S.from = formIndex.sea;
+    if (!S.made.has(S.to)) S.to = formIndex.sea;
     // Whatever makes the goal jump, such as an anchor, find in page or a scroll during a rebuild, the blocks fly there.
     if (last.current && S.hop === was.hop && S.hop.t > 0.1 && leap(last.current, S) > 0.25) fly();
     last.current = { from: S.from, to: S.to, mix: S.mix };
@@ -264,8 +271,10 @@ function release(model: THREE.Object3D) {
 }
 
 /** K27, the guide. It hovers beside each form, watches the pointer and leads the way. */
-export function Guide({ onReady }: { onReady: () => void }) {
-  const [robot, setRobot] = useState<THREE.Group>(),
+export function Guide({ lit, onReady }: { lit: boolean; onReady: () => void }) {
+  const get = useThree((s) => s.get);
+  const [model, setModel] = useState<THREE.Group>(),
+    [robot, setRobot] = useState<THREE.Group>(),
     root = useRef<THREE.Group>(null),
     inner = useRef<THREE.Group>(null),
     last = useRef("");
@@ -276,24 +285,34 @@ export function Guide({ onReady }: { onReady: () => void }) {
     let off = false,
       own: THREE.Group | undefined;
     new GLTFLoader()
-      .loadAsync("/k27/k27.gltf")
+      .setMeshoptDecoder(MeshoptDecoder)
+      .loadAsync("/k27.glb")
       .then(({ scene }) => {
         if (off) return release(scene);
         own = scene;
         parts.current = prepare(scene);
-        setRobot(scene);
+        setModel(scene);
       })
-      .catch(() => {})
-      .finally(() => {
-        if (off) return;
-        loaded("guide");
-        onReady();
-      }); // the matter also works without its guide
+      .catch(() => !off && onReady()); // the matter also works without its guide
     return () => {
       off = true;
       if (own) release(own);
     };
   }, [onReady]);
+
+  // Its material needs the light, or it would compile twice.
+  useEffect(() => {
+    if (!model || !lit) return;
+    let off = false;
+    const { gl, camera, scene } = get();
+    warm(gl, model, camera, scene)
+      .then(() => !off && setRobot(model))
+      .catch(() => {})
+      .finally(() => !off && onReady());
+    return () => {
+      off = true;
+    };
+  }, [model, lit, get, onReady]);
 
   useFrame(({ camera, size }, dt) => {
     if (!parts.current || !root.current || !inner.current || !scenes.length) return;
@@ -346,7 +365,7 @@ export function Guide({ onReady }: { onReady: () => void }) {
     }
     const bubble = document.getElementById("bubble");
     if (bubble) {
-      const w = bubble.offsetWidth;
+      const w = S.bubble;
       bubble.style.transform = `translate(${Math.min(size.width - w - 14, Math.max(14, x - (portrait ? w + 30 : x > size.width * 0.72 ? w + 60 : -62)))}px, ${Math.max(78, y - 20)}px)`;
     }
   });

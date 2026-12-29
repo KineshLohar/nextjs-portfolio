@@ -1,9 +1,9 @@
 /** Calls back once the page has loaded and painted, and the browser has nothing better to do. */
-export function whenIdle(run: () => void) {
+export function whenIdle(run: () => void, timeout = 5000) {
   let cancel = () => {};
   const wait = () => {
     if ("requestIdleCallback" in window) {
-      const id = requestIdleCallback(run, { timeout: 5000 });
+      const id = requestIdleCallback(run, { timeout });
       cancel = () => cancelIdleCallback(id);
     } else {
       const id = setTimeout(run, 300);

@@ -1,5 +1,5 @@
 import { calm } from "./device";
-import { formIndex as f } from "./shapes";
+import { formIndex as f } from "./names";
 
 type Point = [number, number, number];
 export type Scene = {
@@ -209,6 +209,8 @@ const films: Record<string, Scene[]> = {
 /** The scenes of the open page. */
 export const scenes: Scene[] = [...home];
 
+type Writer<T> = (what: T) => Promise<number | undefined>;
+
 export const isCaseStudy = () => scenes[0]?.id === "intro";
 
 /** What moves. GSAP and the scroll change it, and every frame reads it. It is not React state on purpose. */
@@ -260,10 +262,15 @@ export const S = {
   tops: [] as [number, number][],
   /** Is the page with these sections open? */
   active: false,
+  /** The width of what K27 says. */
+  bubble: 0,
   say: undefined as ((text: string) => void) | undefined,
-  retext: undefined as ((text: string) => number) | undefined,
-  ring: undefined as ((projects: string[]) => number) | undefined,
-  wall: undefined as ((plates: string[]) => number) | undefined,
+  /** The forms that are ready. */
+  made: new Set<number>(),
+  /** These write a form for a text, some projects or some plates, and say which one. Undefined when a later call has replaced this one. */
+  retext: undefined as Writer<string> | undefined,
+  ring: undefined as Writer<string[]> | undefined,
+  wall: undefined as Writer<string[]> | undefined,
 };
 
 /** Next.js keeps other pages in the document while they are hidden. */

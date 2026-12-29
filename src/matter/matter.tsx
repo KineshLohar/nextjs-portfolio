@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-import { able, quality } from "./device";
-import { skipLoader } from "./loading";
+import { able, calm, quality } from "./device";
+import { loaded, skipLoader } from "./loading";
 import { collapse, gather, openLoader, rest, spinRing, stopRing, visit } from "./play";
 import { Director, Finish, Guide, Studio, Tuner } from "./stage";
-import { S, scenes } from "./store";
+import { openPage, S, scenes } from "./store";
 import { Swarm } from "./swarm";
 import { Switches } from "./switches";
 
@@ -64,6 +64,40 @@ function Pointer() {
   return null;
 }
 
+/** On phones the menu and long texts lie over the whole canvas. */
+function covered() {
+  if (innerWidth > 820) return false;
+  if (document.getElementById("menu")?.matches(":popover-open")) return true;
+  return [...(openPage()?.querySelectorAll(".sheet") ?? [])].some((sheet) => {
+    const { top, bottom } = sheet.getBoundingClientRect();
+    return top <= 0 && bottom >= innerHeight;
+  });
+}
+
+/** Draws a frame only while something moves and somebody can see it. */
+function Pulse() {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    const events = new AbortController();
+    let until = 0;
+    // What a visitor does still moves the camera and K27 for a moment.
+    for (const type of ["pointermove", "pointerdown", "scroll", "resize", "keydown", "click"])
+      addEventListener(type, () => (until = performance.now() + 2500), { passive: true, signal: events.signal });
+    const tick = () => {
+      if (!S.active) return;
+      const starting = !document.documentElement.classList.contains("live"),
+        moving = starting || !(calm || S.paused) || performance.now() < until || gsap.isTweening(S) || S.hop.t < 1 || S.swaps[S.index]?.t < 1;
+      if (moving && (starting || !covered())) advance(performance.now() / 1000);
+    };
+    gsap.ticker.add(tick);
+    return () => {
+      events.abort();
+      gsap.ticker.remove(tick);
+    };
+  }, [advance]);
+  return null;
+}
+
 /** What K27 says. */
 function Bubble() {
   const [line, setLine] = useState({ text: "" });
@@ -76,6 +110,7 @@ function Bubble() {
   }, []);
   useEffect(() => {
     if (!line.text) return;
+    S.bubble = span.current!.offsetWidth;
     const show = gsap
       .timeline()
       .fromTo(span.current, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" })
@@ -97,15 +132,21 @@ export default function Matter() {
     [active, setActive] = useState(false);
   const [level, setLevel] = useState(0),
     [dpr, setDpr] = useState<number | [number, number]>(quality.dpr);
-  const [built, setBuilt] = useState(false),
+  const [lit, setLit] = useState(false),
+    [built, setBuilt] = useState(false),
     [guided, setGuided] = useState(false),
     [settled, setSettled] = useState(false),
     [lost, setLost] = useState(false);
-  const onBuilt = useCallback(() => setBuilt(true), []),
-    onGuided = useCallback(() => setGuided(true), []),
+  const onLit = useCallback(() => setLit(true), []),
+    onBuilt = useCallback(() => setBuilt(true), []),
+    onGuided = useCallback(() => {
+      loaded("guide");
+      setGuided(true);
+    }, []),
     onSettled = useCallback(() => setSettled(true), []),
     onFail = useCallback(() => setLost(true), []);
-  const ready = guided && settled;
+  // The first frame waits for every program that still compiles, so nothing is drawn before all of them are there.
+  const compiled = built && guided;
 
   useLayoutEffect(() => {
     const look = () => {
@@ -133,7 +174,7 @@ export default function Matter() {
   }, [lost]);
 
   useEffect(() => {
-    if (!ready || lost || !active) return;
+    if (!settled || lost || !active) return;
     let left = false;
     openLoader(() => {
       if (left) return;
@@ -146,7 +187,7 @@ export default function Matter() {
       document.documentElement.classList.remove("live");
       rest();
     };
-  }, [ready, lost, active]);
+  }, [settled, lost, active]);
 
   if (!able || lost) return null;
   return (
@@ -154,9 +195,10 @@ export default function Matter() {
       <div className="matter" aria-hidden="true" hidden={!active}>
         <div className="stage">
           <Canvas
-            shadows={quality.shadows}
+            // three.js replaces the default of React Three Fiber with this, and then compiles every program again
+            shadows={quality.shadows && "percentage"}
             dpr={dpr}
-            frameloop={active ? "always" : "never"}
+            frameloop="never" // Pulse draws the frames
             gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
             camera={{ fov: 34, near: 0.1, far: 90, position: [0, 0, 14] }}
             eventSource={document.body}
@@ -164,17 +206,18 @@ export default function Matter() {
             onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", () => setLost(true), { once: true })}
           >
             <Studio level={level} />
-            <Tuner built={built} level={level} setLevel={setLevel} setDpr={setDpr} onSettled={onSettled} />
+            <Tuner compiled={compiled} level={level} setLevel={setLevel} setDpr={setDpr} onSettled={onSettled} />
+            {compiled && <Pulse />}
             <Director />
             <Pointer />
-            <Swarm level={level} onBuilt={onBuilt} onFail={onFail} />
-            <Guide onReady={onGuided} />
+            <Swarm level={level} settled={settled} onLit={onLit} onBuilt={onBuilt} onFail={onFail} />
+            <Guide lit={lit} onReady={onGuided} />
             <Finish level={level} />
           </Canvas>
         </div>
         <Bubble />
       </div>
-      {ready && active && <Switches />}
+      {settled && active && <Switches besideAsk={pathname === "/"} />}
     </>
   );
 }

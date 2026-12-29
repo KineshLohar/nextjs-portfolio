@@ -1,7 +1,7 @@
 import gsap from "gsap";
 
-import { calm } from "./device";
-import { formIndex as f } from "./shapes";
+import { calm, quality } from "./device";
+import { formIndex as f } from "./names";
 import { isCaseStudy, listed, measure, S, scenes } from "./store";
 
 const sceneOf = (id: string) => scenes.findIndex((scene) => scene.id === id);
@@ -28,6 +28,7 @@ function swap(scene: number, to: number, duration: number) {
 /** Rebuilds the form of a section into another one, without scrolling. */
 function rebuild(id: string, to: number) {
   const scene = sceneOf(id);
+  if (scene < 0) return; // the visitor has left while the form was being built
   if ((S.swaps[scene]?.to ?? scenes[scene].form) !== to) swap(scene, to, 1.9);
 }
 
@@ -53,9 +54,15 @@ export const speak = () =>
   gsap.timeline().to(S, { kick: 1, duration: 0.18, repeat: 9, yoyo: true, ease: "sine.inOut" }).to(S, { kick: 0, duration: 0.4 });
 
 /** The gate turns into the name that is being typed. */
-export const spell = (name: string) => rebuild("contact", (name && S.retext?.(name)) || f.portal);
+export async function spell(name: string) {
+  const mine = ++typed,
+    to = name && (await S.retext?.(name));
+  if (mine === typed) rebuild("contact", to || f.portal);
+}
+let typed = 0;
 
 export function launch() {
+  typed++;
   rebuild("contact", f.portal);
   if (calm) return;
   gsap
@@ -91,6 +98,19 @@ export function refuse(field: Element) {
   if (!calm) gsap.fromTo(S, { shake: 1 }, { shake: 0, duration: 0.7, ease: "none" });
 }
 
+/** The tiles fall from the middle outwards. The browser moves them itself, because measuring all of them would hold up the page. */
+function fall(tiles: NodeListOf<Element>) {
+  const [columns, rows] = quality.small ? [6, 12] : [14, 8],
+    { random } = gsap.utils;
+  tiles.forEach((tile, i) => {
+    const far = Math.hypot((i % columns) - (columns - 1) / 2, Math.floor(i / columns) - (rows - 1) / 2) / Math.hypot(columns / 2, rows / 2);
+    tile.animate(
+      { transform: ["none", `translateY(${random(20, 160)}px) rotate(${random(-90, 90)}deg) scale(0)`] },
+      { duration: 750, delay: far * 550, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "both" },
+    );
+  });
+}
+
 /** K27's eye closes, and the screen breaks into tiles that fall away. Without a loader on the screen, the matter starts at once. */
 export function openLoader(then: () => void) {
   const load = document.getElementById("load");
@@ -98,24 +118,14 @@ export function openLoader(then: () => void) {
   const part = (name: string) => load.querySelectorAll(name);
   load.style.animation = "none";
   gsap
-    .timeline({ delay: 0.35, onComplete: () => { load.hidden = true; } })
+    .timeline({ delay: 0.1, onComplete: () => { load.hidden = true; } })
     .set(part(".eye"), { animation: "none" })
     .to(part(".eye"), { scale: 1.25, duration: 0.18, ease: "power2.out" })
     .to(part(".eye"), { scale: 0, duration: 0.42, ease: "back.in(2)" })
     .to(part(".bar, p"), { opacity: 0, duration: 0.2 }, "<")
     .add(then, "-=0.1")
-    .to(
-      part(".tiles i"),
-      {
-        scale: 0,
-        rotate: () => gsap.utils.random(-90, 90),
-        y: () => gsap.utils.random(20, 160),
-        duration: 0.75,
-        ease: "power3.in",
-        stagger: { amount: 0.55, from: "center", grid: "auto" },
-      },
-      "<",
-    );
+    .add(() => fall(part(".tiles i")), "<")
+    .to({}, { duration: 1.3 }, "<");
 }
 
 /** The first matter gathers into the form of the section that the visitor is at. */
@@ -150,10 +160,11 @@ export function visit() {
 }
 
 /** Writes the forms that depend on what the page lists. A filtered ring is rebuilt from the old one. */
-export function dress(arrived = true) {
-  if (S.film === "resume") S.wall?.(S.items);
-  if (S.film !== "projects" || !S.ring) return;
-  const to = S.ring(S.items);
+export async function dress(arrived = true) {
+  if (S.film === "resume") await S.wall?.(S.items);
+  if (S.film !== "projects") return;
+  const to = await S.ring?.(S.items);
+  if (!to || S.film !== "projects") return;
   if (arrived || !S.swaps[0]) S.swaps[0] = { from: to, to, t: 1 };
   else swap(0, to, 1.5);
   show(arrived ? -1 : 0);

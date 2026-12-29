@@ -7,7 +7,7 @@ import { sound } from "./sound";
 import { S } from "./store";
 
 /** Pauses what moves on its own, and turns the sound on. Phones have both in their menu, where they cover nothing. */
-export function Switches() {
+export function Switches({ besideAsk }: { besideAsk: boolean }) {
   const [paused, setPaused] = useState(false),
     [loud, setLoud] = useState(false);
   const menu = document.getElementById("menu");
@@ -43,7 +43,7 @@ export function Switches() {
   );
   return (
     <>
-      <div className={`corner ${menu ? "max-[820px]:hidden" : ""}`}>
+      <div className={`corner ${besideAsk ? "beside-ask" : ""} ${menu ? "max-[820px]:hidden" : ""}`}>
         <div className="switches">{buttons}</div>
       </div>
       {menu && createPortal(<div className="switches py-6 min-[821px]:hidden">{buttons}</div>, menu)}

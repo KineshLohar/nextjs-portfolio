@@ -1,17 +1,18 @@
 // Every form the matter can take. Each form is a list of blocks: position, size, rotation, tone and group.
 // Tones: 0 graphite, 1 ceramic, 2 volt light, 3 titanium, 4 white light. Groups let the shader move or light parts on their own.
-import { small } from "./device";
+// Only the worker loads this file.
+import { toHalfFloat } from "three/src/extras/DataUtils.js";
+
+import { dust, type Drawn } from "./names";
 
 type Vec = [number, number, number];
 type Quat = [number, number, number, number];
 type Block = { p: Vec; s: Vec; tone: number; group: number; q: Quat; key: number };
 /** Adds the blocks of a form. `k` is the share of the full 16,384 blocks that this device draws, and `N` their number. */
-export type Build = (out: Block[], k: number, N: number) => void;
+type Build = (out: Block[], k: number, N: number) => void;
 type Tone = number | ((i: number, j: number, l: number) => number);
 
 const TAU = Math.PI * 2;
-/** The group of the blocks that a form does not need. They float far around it. */
-export const dust = 99;
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const between = (a: number, b: number) => a + (b - a) * rnd();
@@ -52,16 +53,19 @@ const sea: Build = (out, k, N) => {
       add(out, [(i - n / 2) * w, -2.6, (j - n / 2) * w - 6], [w * 0.88, w * 1.6, w * 0.88], rnd() < 0.012 ? 2 : rnd() < 0.12 ? 3 : 0);
 };
 
-/** The wide headline letters, as a canvas needs them. next/font gives the font its own family name. */
-export const headline = () => `750 200px ${getComputedStyle(document.documentElement).getPropertyValue("--font-anek")}, sans-serif`;
+/** Phones draw fewer blocks. */
+const isSmall = (k: number) => k < 0.7;
+
+/** The wide headline letters. */
+export const headline = "750 200px Anek, sans-serif";
 
 /** Any text, as thousands of standing bars. */
-export function textForm(lines: string[], { width = 11, max = 4.6 } = {}): Build {
+function textForm(lines: string[], { width = 11, max = 4.6 } = {}): Build {
   return (out, k, N) => {
-    const c = document.createElement("canvas"),
+    const c = new OffscreenCanvas(1, 1),
       g = c.getContext("2d", { willReadFrequently: true })!;
     const put = () => {
-      g.font = headline();
+      g.font = headline;
       g.fontStretch = "expanded";
       g.textBaseline = "alphabetic";
     };
@@ -103,7 +107,7 @@ export function textForm(lines: string[], { width = 11, max = 4.6 } = {}): Build
 
 /** A city: towers of floors, with traffic (group 1) that never stops. */
 const city: Build = (out, k) => {
-  const cells = k < 0.7 ? 11 : 15,
+  const cells = isSmall(k) ? 11 : 15,
     w = 1.32;
   for (let i = 0; i < cells; i++)
     for (let j = 0; j < cells; j++) {
@@ -255,7 +259,7 @@ const answerOf: Record<number, number> = { 4: 1, 5: 1, 11: 2, 12: 2, 18: 3, 19: 
 
 /** Pages of text. Groups 1 to 3 are the lines that answer a question. */
 const library: Build = (out, k) => {
-  const pages = k < 0.7 ? 5 : 8;
+  const pages = isSmall(k) ? 5 : 8;
   for (let p = 0; p < pages; p++) {
     const z = -p * 0.85,
       tilt = p * 0.05,
@@ -766,7 +770,7 @@ const glass: Build = (out, k) => {
     });
 };
 
-type Pen = CanvasRenderingContext2D;
+type Pen = OffscreenCanvasRenderingContext2D;
 const [light, spark, metal] = ["#f00", "#0f0", "#00f"];
 const fill = (g: Pen, colour: string, x: number, y: number, w: number, h: number, r = 0) => {
   g.fillStyle = colour;
@@ -878,7 +882,7 @@ const drawings: Record<string, (g: Pen) => void> = {
 };
 
 /** A ring of panels, one for each project. The panel of project i is group i + 1. */
-export const ringForm = (projects: string[]): Build => (out, k) => {
+const ringForm = (projects: string[]): Build => (out, k) => {
   const n = projects.length,
     w = 2.75,
     h = 1.9,
@@ -888,8 +892,7 @@ export const ringForm = (projects: string[]): Build => (out, k) => {
     cell = w / cols;
   projects.forEach((slug, i) => {
     const a = (i / n) * TAU,
-      canvas = Object.assign(document.createElement("canvas"), { width: 180, height: 124 }),
-      g = canvas.getContext("2d", { willReadFrequently: true })!;
+      g = new OffscreenCanvas(180, 124).getContext("2d", { willReadFrequently: true })!;
     (drawings[slug] ?? drawings.other)(g);
     const art = g.getImageData(0, 0, 180, 124).data;
     for (let x = 0; x < cols; x++)
@@ -919,7 +922,7 @@ export const ringForm = (projects: string[]): Build => (out, k) => {
 };
 
 /** A wall of plates, one for each degree and certificate. Plate i is group i + 1. */
-export const wallForm = (plates: string[]): Build => (out, k) => {
+const wallForm = (plates: string[]): Build => (out, k) => {
   const across = plates.length > 8 ? 3 : 2,
     down = Math.ceil(plates.length / across),
     w = 5.9 / across,
@@ -968,9 +971,9 @@ const rubble: Build = (out, k) => {
   }
 };
 
-export const forms = {
+export const forms: Record<Drawn, Build> = {
   sea,
-  name: textForm(["Kinesh", "Lohar"], small ? { width: 7 } : {}),
+  name: (out, k, N) => textForm(["Kinesh", "Lohar"], isSmall(k) ? { width: 7 } : {})(out, k, N),
   city,
   living,
   study,
@@ -981,33 +984,26 @@ export const forms = {
   reactor,
   helix,
   portal,
-  textA: textForm(["Hello"]),
-  textB: textForm(["Hello"]),
   loose,
   board,
   face,
   shoe,
   bubbles,
   glass,
-  digits: textForm(["404"], { width: small ? 7 : 8.4, max: 4.2 }),
+  digits: (out, k, N) => textForm(["404"], { width: isSmall(k) ? 7 : 8.4, max: 4.2 })(out, k, N),
   rubble,
-  // These depend on what is on the page, so they are written when it opens.
-  ringA: ringForm([]),
-  ringB: ringForm([]),
-  wall: wallForm([]),
 };
-export type FormName = keyof typeof forms;
-export const formIndex = Object.fromEntries(Object.keys(forms).map((name, i) => [name, i])) as Record<FormName, number>;
+/** The forms that depend on what the page lists or a visitor types. */
+export const listForms: Record<"text" | "ring" | "wall", (items: string[]) => Build> = {
+  text: (lines) => (out, k, N) => textForm(lines, { width: isSmall(k) ? 6.4 : 8.6, max: 2.6 })(out, k, N),
+  ring: ringForm,
+  wall: wallForm,
+};
 
-/** How the blocks of a form move, if they do. Forms that move alike share one small program. */
-export const motions = ["still", "sea", "text", "city", "flow", "library", "eye", "reactor", "helix", "portal", "loose", "ring", "wall", "board", "face", "bubbles", "glass"] as const;
-const motionOf: Partial<Record<FormName, Motion>> = { name: "text", textA: "text", textB: "text", digits: "text", ringA: "ring", ringB: "ring" };
-type Motion = (typeof motions)[number];
-export const movesLike = (name: string) => motions.indexOf(motionOf[name as FormName] ?? (motions.includes(name as Motion) ? (name as Motion) : "still"));
-
-/** Writes one form into its three layers of the shared texture. */
-export function writeForm(data: Uint16Array, side: number, index: number, build: Build, toHalf: (value: number) => number) {
+/** Writes one form as the three layers that it has in the shared texture. */
+export function writeForm(side: number, index: number, build: Build) {
   const N = side * side,
+    data = new Uint16Array(N * 4 * 3),
     k = N / 16384,
     out: Block[] = [];
   seed = 11 + index * 97;
@@ -1026,12 +1022,12 @@ export function writeForm(data: Uint16Array, side: number, index: number, build:
   // Neighbours stay neighbours, so matter travels in flocks instead of static.
   out.forEach((b) => (b.key = b.p[0] + b.p[1] * 0.35 + rnd() * 2.2));
   out.sort((a, b) => a.key - b.key);
-  const layer = N * 4,
-    at = index * 3 * layer;
+  const layer = N * 4;
   out.forEach((b, i) => {
-    const o = at + i * 4;
-    [...b.p, b.group].forEach((v, c) => (data[o + c] = toHalf(v)));
-    [...b.s, b.tone].forEach((v, c) => (data[o + layer + c] = toHalf(v)));
-    b.q.forEach((v, c) => (data[o + layer * 2 + c] = toHalf(v)));
+    const o = i * 4;
+    [...b.p, b.group].forEach((v, c) => (data[o + c] = toHalfFloat(v)));
+    [...b.s, b.tone].forEach((v, c) => (data[o + layer + c] = toHalfFloat(v)));
+    b.q.forEach((v, c) => (data[o + layer * 2 + c] = toHalfFloat(v)));
   });
+  return data;
 }

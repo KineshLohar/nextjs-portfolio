@@ -42,6 +42,9 @@ export function go(id: string) {
   else scrollTo({ top, behavior: calm ? "auto" : "smooth" });
 }
 
+/** Every shape of a letter costs time. In 40 steps they look just as smooth, and all letters share them. */
+const slowing = gsap.parseEase("expo.out"),
+  inSteps = (t: number) => Math.round(slowing(t) * 40) / 40;
 const stretched = new WeakSet<Element>();
 let leave = () => {};
 /** The letters of each headline on the open page stretch from narrow to wide, once, when they come on the screen. */
@@ -57,18 +60,32 @@ export function stretch(arriving: boolean) {
         if (!isIntersecting || !split) continue;
         seen.unobserve(target);
         stretched.add(target);
-        gsap.to(split.chars, {
-          fontVariationSettings: '"wdth" 125, "wght" 750',
-          opacity: 1,
-          yPercent: 0,
-          duration: 0.9,
-          ease: "expo.out",
-          stagger: 0.022,
-          onComplete: () => split.revert(),
-        });
+        const timing = { duration: 0.9, stagger: 0.022 };
+        gsap.to(split.chars, { ...timing, fontVariationSettings: '"wdth" 125, "wght" 750', ease: inSteps });
+        gsap.to(split.chars, { ...timing, opacity: 1, yPercent: 0, ease: slowing, onComplete: () => split.revert() });
       }
     },
     { rootMargin: "0px 0px -80px" },
+  );
+  const prepare = (title: Element) => {
+    // Whole lines, so that narrow letters do not move words to another line.
+    const split = SplitText.create(title, { type: "lines,words,chars", aria: "auto" });
+    splits.set(title, split);
+    // The title of a page can be read from the first moment.
+    gsap.set(split.chars, { fontVariationSettings: '"wdth" 75, "wght" 200', opacity: Number(title.matches("h1")), yPercent: 30 });
+    seen.observe(title);
+  };
+  // Splitting takes time, so a title further down waits until it is near. One that a jump brings here at once stays as it is.
+  const near = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting, boundingClientRect: box } of entries) {
+        if (!isIntersecting) continue;
+        near.unobserve(target);
+        if (box.top < innerHeight && box.bottom > 0) stretched.add(target);
+        else prepare(target);
+      }
+    },
+    { rootMargin: "60% 0px" },
   );
   const start = () => {
     if (left) return;
@@ -76,14 +93,10 @@ export function stretch(arriving: boolean) {
     for (const { title, box } of titles) {
       // What somebody reads already stays as it is.
       if (!arriving && box.top < innerHeight && box.bottom > 0) stretched.add(title);
-      // The blocks write the name on the homepage, so its heading is 1 px wide.
-      if (box.width < 2 || stretched.has(title)) continue;
-      // Whole lines, so that narrow letters do not move words to another line.
-      const split = SplitText.create(title, { type: "lines,words,chars", aria: "auto" });
-      splits.set(title, split);
-      // The title of a page can be read from the first moment.
-      gsap.set(split.chars, { fontVariationSettings: '"wdth" 75, "wght" 200', opacity: Number(title.matches("h1")), yPercent: 30 });
-      seen.observe(title);
+      // The blocks write the name on the homepage, so nobody sees its heading.
+      if (stretched.has(title) || title.matches(".live .home h1")) continue;
+      if (box.top < innerHeight * 1.6) prepare(title);
+      else near.observe(title);
     }
   };
   if (document.fonts.status === "loaded") start();
@@ -91,6 +104,7 @@ export function stretch(arriving: boolean) {
   leave = () => {
     left = true;
     seen.disconnect();
+    near.disconnect();
     for (const split of splits.values()) {
       gsap.killTweensOf(split.chars);
       split.revert();
