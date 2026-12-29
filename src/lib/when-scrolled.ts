@@ -5,6 +5,7 @@
 export function whenScrolled(task: () => void) {
   let frame = 0;
   let left = 3;
+  const before = scrollY;
   const cancel = () => {
     cancelAnimationFrame(frame);
     removeEventListener("scroll", run);
@@ -14,7 +15,8 @@ export function whenScrolled(task: () => void) {
     task();
   };
   const wait = () => {
-    if (left-- === 0) run();
+    // The event may come a frame later than the scroll.
+    if (left-- === 0 || scrollY !== before) run();
     else frame = requestAnimationFrame(wait);
   };
   addEventListener("scroll", run);
