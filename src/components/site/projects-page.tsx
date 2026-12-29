@@ -2,43 +2,36 @@ import Link from "next/link";
 
 import { filterTechs, skillSlug } from "@/content/skills";
 import { getProjects } from "@/lib/data/project";
-import { cn } from "@/lib/utils";
 import type { ProjectType } from "@/types/project.types";
+import { Follow } from "./follow";
 import { kindNames } from "./project-links";
+import { ProjectList } from "./project-list";
 import { ProjectPicture } from "./project-picture";
 
 function MainProject({ project, eager }: { project: ProjectType; eager: boolean }) {
   return (
-    <article
-      className={cn(
-        "grid items-center gap-x-12 gap-y-5 border-t py-10 lg:py-14",
-        // The diagram needs more room than a screenshot to stay readable.
-        project.slug === "eventflow" ? "xl:grid-cols-[1.3fr_1fr]" : "lg:grid-cols-[1.3fr_1fr]"
-      )}
-    >
-      <ProjectPicture project={project} sizes="(min-width: 1024px) 52vw, 92vw" eager={eager} link />
-      <div>
-        <h3 className="display text-item">
-          <Link href={`/projects/${project.slug}`} className="draw-line">
-            {project.title}
-          </Link>
-        </h3>
-        <p className="mt-4 max-w-[60ch]">{project.summary ?? project.description}</p>
-        <p className="mt-3 text-base text-ink-soft">
-          {[project.kind && kindNames[project.kind], project.year].filter(Boolean).join(", ")}
-        </p>
-        <Link href={`/projects/${project.slug}`} className="prose-link mt-2 inline-flex min-h-11 items-center font-semibold">
-          Read the case study<span className="sr-only"> for {project.title}</span>
+    <article data-item={project.slug} data-name={project.title} className="border-t py-10">
+      <h3 className="display text-item">
+        <Link href={`/projects/${project.slug}`} className="draw-line">
+          {project.title}
         </Link>
-      </div>
+      </h3>
+      <p className="mt-3 max-w-[60ch]">{project.summary ?? project.description}</p>
+      <p className="mt-2 text-base text-ink-soft">
+        {[project.kind && kindNames[project.kind], project.year].filter(Boolean).join(", ")}
+      </p>
+      <Link href={`/projects/${project.slug}`} className="prose-link mt-1 mb-4 inline-flex min-h-11 items-center font-semibold">
+        Read the case study<span className="sr-only"> for {project.title}</span>
+      </Link>
+      <ProjectPicture project={project} sizes="(min-width: 821px) 40rem, 92vw" eager={eager} link />
     </article>
   );
 }
 
 function PracticeBuild({ project }: { project: ProjectType }) {
   return (
-    <li className="grid items-start gap-x-6 gap-y-3 border-t py-6 sm:grid-cols-[12rem_1fr]">
-      <ProjectPicture project={project} sizes="(min-width: 640px) 12rem, 92vw" link />
+    <article data-item={project.slug} data-name={project.title} className="grid items-start gap-x-6 gap-y-3 border-t py-6 sm:grid-cols-[11rem_1fr]">
+      <ProjectPicture project={project} sizes="(min-width: 640px) 11rem, 92vw" link />
       <div>
         <h3 className="text-xl font-bold">
           <Link href={`/projects/${project.slug}`} className="prose-link inline-flex min-h-11 items-center">
@@ -47,81 +40,32 @@ function PracticeBuild({ project }: { project: ProjectType }) {
         </h3>
         <p className="max-w-[60ch] text-base text-ink-soft">{project.summary ?? project.description}</p>
       </div>
-    </li>
+    </article>
   );
 }
 
-/** Every project, or only those that use one technology. */
+/** Every project, or only those that use one technology. The ring beside the list has a panel for each one that is shown. */
 export async function ProjectsPage({ tech }: { tech?: string }) {
   const response = await getProjects();
   if (!response.success) return null;
 
-  const techs = filterTechs(response.data);
-  const current = techs.find((item) => item.slug === tech);
-
-  const shown = current
-    ? response.data.filter((project) => project.techs.some((item) => skillSlug(item.skill) === tech))
-    : response.data;
-  const main = shown.filter((project) => project.kind !== "practice");
-  const practice = shown.filter((project) => project.kind === "practice");
-  const filters = [{ name: "All", slug: undefined }, ...techs];
+  const entries = (practice: boolean) =>
+    response.data
+      .filter((project) => (project.kind === "practice") === practice)
+      .map((project, i) => ({
+        slug: project.slug,
+        techs: project.techs.map((item) => skillSlug(item.skill)),
+        card: practice ? <PracticeBuild project={project} /> : <MainProject project={project} eager={i === 0} />,
+      }));
 
   return (
-    <div className="gutter pt-8 pb-20 lg:pt-16">
-      <h1 className="display text-page">{current ? `Projects with ${current.name}` : "Projects"}</h1>
-      <p className="mt-5 max-w-[60ch]">
-        Client work and products of my own come first. The builds I made to learn a tool are listed after them.
-      </p>
-
-      <nav aria-label="Filter projects by technology" className="mt-8">
-        <ul className="flex flex-wrap gap-2">
-          {filters.map((item) => {
-            const active = item.slug === current?.slug;
-            return (
-              <li key={item.name}>
-                {/* A plain link: the client router would keep the old list, because only the query changes. */}
-                <a
-                  href={item.slug ? `/projects?tech=${item.slug}` : "/projects"}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-11 items-center rounded-full border px-4 py-1 text-base transition-colors",
-                    active ? "border-volt bg-volt font-semibold text-on-volt" : "border-input hover:border-ink"
-                  )}
-                >
-                  {item.name}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {main.length > 0 && (
-        <section aria-labelledby="main-projects" className="mt-14">
-          <h2 id="main-projects" className="display text-section mb-10">
-            Client and original work
-          </h2>
-          {main.map((project, i) => (
-            <MainProject key={project._id} project={project} eager={i === 0} />
-          ))}
-        </section>
-      )}
-
-      {practice.length > 0 && (
-        <section aria-labelledby="practice-builds" className="mt-14 max-w-4xl">
-          <h2 id="practice-builds" className="display text-section">
-            Practice builds
-          </h2>
-          <p className="mt-4 mb-8 max-w-[60ch]">
-            Copies of products you may know, made to learn how they work. They have no link to the brands.
-          </p>
-          <ul>
-            {practice.map((project) => (
-              <PracticeBuild key={project._id} project={project} />
-            ))}
-          </ul>
-        </section>
-      )}
+    <div className="gutter" data-film="projects">
+      <section data-scene="list" className="room">
+        <div className="sheet pb-20 min-[821px]:pt-10">
+          <ProjectList tech={tech} techs={filterTechs(response.data)} main={entries(false)} practice={entries(true)} />
+        </div>
+      </section>
+      <Follow />
     </div>
   );
 }
