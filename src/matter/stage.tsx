@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import { calm, quality } from "./device";
+import { loaded } from "./loading";
 import { poke } from "./play";
 import { S, scenes, type Scene } from "./store";
 
@@ -108,6 +109,7 @@ export function Tuner({ built, level, setLevel, setDpr, onSettled }: Tuned) {
       } else {
         r.done = true;
         r.skip = 60;
+        loaded("tuned");
         onSettled();
       }
     } else if (slow > 1 / 28 && level < 2) {
@@ -242,7 +244,9 @@ export function Guide({ onReady }: { onReady: () => void }) {
       })
       .catch(() => {})
       .finally(() => {
-        if (!off) onReady();
+        if (off) return;
+        loaded("guide");
+        onReady();
       }); // the matter also works without its guide
     return () => {
       off = true;
@@ -272,9 +276,13 @@ export function Guide({ onReady }: { onReady: () => void }) {
     root.current.position.copy(at);
     root.current.scale.setScalar(portrait ? 0.72 : 0.56);
     root.current.quaternion.copy(camera.quaternion);
+    v.copy(at).project(camera);
+    const x = (v.x * 0.5 + 0.5) * size.width,
+      y = (-v.y * 0.5 + 0.5) * size.height;
+    const turn = (from: number, to: number, own: number) => mix(own, THREE.MathUtils.clamp((to - from) * 1.6, -1.3, 1.3), S.gazing);
     inner.current.rotation.set(
-      -S.look.y * 0.45 + speed.y * -0.03,
-      S.look.x * 0.75 + speed.x * 0.05 + S.spin,
+      -turn(v.y, S.gaze.y, S.look.y) * 0.45 + speed.y * -0.03,
+      turn(v.x, S.gaze.x, S.look.x) * 0.75 + speed.x * 0.05 + S.spin,
       speed.x * -0.05 + Math.sin(S.time * 0.9) * 0.04,
     );
     const { k27_eye: eye, k27_vane_l: left, k27_vane_r: right } = parts.current,
@@ -288,9 +296,6 @@ export function Guide({ onReady }: { onReady: () => void }) {
       last.current = now;
       S.say?.(scenes[now].says);
     }
-    v.copy(at).project(camera);
-    const x = (v.x * 0.5 + 0.5) * size.width,
-      y = (-v.y * 0.5 + 0.5) * size.height;
     const bubble = document.getElementById("bubble");
     if (bubble) {
       const w = bubble.offsetWidth;

@@ -97,7 +97,7 @@ export const scenes: Scene[] = [
     says: "Ask it something. It answers from the page.",
   },
   {
-    id: "interview-analysis",
+    id: "ai-interview-analysis",
     form: f.eye,
     az: -0.12,
     el: 0.02,
@@ -176,6 +176,10 @@ export const S = {
   pointer: { x: 0, y: 0, active: 0, down: 0, lastX: null as number | null },
   look: { x: 0, y: 0 },
   shock: { at: -99, x: 0, y: 0, z: 0 },
+  /** A place on the screen that K27 looks at instead of the pointer, and how much of its attention it has. */
+  gaze: { x: 0, y: 0 },
+  gazing: 0,
+  shake: 0,
   /** Top and height of every section, in pixels. */
   tops: [] as [number, number][],
   /** Is the page with these sections open? */
@@ -189,6 +193,8 @@ export const section = (id: string) => document.querySelector<HTMLElement>(`.hom
 
 export function measure() {
   if (!S.active) return;
+  // A project that was removed or renamed in admin has no section, and then no place in the film.
+  scenes.splice(0, scenes.length, ...scenes.filter(({ id }) => section(id)));
   S.tops = scenes.flatMap(({ id }) => {
     const box = section(id)?.getBoundingClientRect();
     return box ? [[box.top + scrollY, box.height] as [number, number]] : [];

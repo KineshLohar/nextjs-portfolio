@@ -41,10 +41,11 @@ export const speak = () =>
 /** The gate turns into the name that is being typed. */
 export const spell = (name: string) => rebuild("contact", (name && S.retext?.(name)) || f.portal);
 
-export function launch(onDone: () => void) {
+export function launch() {
   rebuild("contact", f.portal);
+  if (calm) return;
   gsap
-    .timeline({ delay: calm ? 0 : 1.4, onComplete: onDone })
+    .timeline({ delay: 1.4 })
     .to(S, { launch: 1, duration: 1.1, ease: "power2.in" })
     .to(S, { launch: 0, duration: 1.4, ease: "power3.out" });
 }
@@ -68,6 +69,41 @@ export function poke() {
   );
 }
 
+/** The matter shakes its head once, and K27 looks at what needs the visitor. */
+export function refuse(field: Element) {
+  const box = field.getBoundingClientRect();
+  S.gaze = { x: ((box.left + box.width / 2) / innerWidth) * 2 - 1, y: 1 - ((box.top + box.height / 2) / innerHeight) * 2 };
+  gsap.timeline().to(S, { gazing: 1, duration: 0.35, ease: "power2.out" }).to(S, { gazing: 0, duration: 0.6, ease: "power2.inOut" }, 3);
+  if (!calm) gsap.fromTo(S, { shake: 1 }, { shake: 0, duration: 0.7, ease: "none" });
+}
+
+/** K27's eye closes, and the screen breaks into tiles that fall away. Without a loader on the screen, the matter starts at once. */
+export function openLoader(then: () => void) {
+  const load = document.getElementById("load");
+  if (!load || load.hidden || getComputedStyle(load).visibility === "hidden") return then();
+  const part = (name: string) => load.querySelectorAll(name);
+  load.style.animation = "none";
+  gsap
+    .timeline({ delay: 0.35, onComplete: () => { load.hidden = true; } })
+    .set(part(".eye"), { animation: "none" })
+    .to(part(".eye"), { scale: 1.25, duration: 0.18, ease: "power2.out" })
+    .to(part(".eye"), { scale: 0, duration: 0.42, ease: "back.in(2)" })
+    .to(part(".bar, p"), { opacity: 0, duration: 0.2 }, "<")
+    .add(then, "-=0.1")
+    .to(
+      part(".tiles i"),
+      {
+        scale: 0,
+        rotate: () => gsap.utils.random(-90, 90),
+        y: () => gsap.utils.random(20, 160),
+        duration: 0.75,
+        ease: "power3.in",
+        stagger: { amount: 0.55, from: "center", grid: "auto" },
+      },
+      "<",
+    );
+}
+
 /** The first matter gathers into the form of the section that the visitor is at. */
 export function gather() {
   if (!calm && S.intro < 1) gsap.to(S, { intro: 1, duration: 4.2, delay: 0.25, ease: "power1.inOut" });
@@ -77,7 +113,7 @@ export function gather() {
 export function rest() {
   sale?.kill();
   gsap.killTweensOf(S);
-  Object.assign(S, { intro: 1, burst: 0, kick: 0, launch: 0, spin: 0 });
+  Object.assign(S, { intro: 1, burst: 0, kick: 0, launch: 0, spin: 0, gazing: 0, shake: 0 });
   for (const swap of Object.values(S.swaps)) {
     gsap.killTweensOf(swap);
     swap.t = 1;

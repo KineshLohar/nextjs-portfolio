@@ -6,7 +6,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import * as THREE from "three";
 
 import { able, quality } from "./device";
-import { gather, rest } from "./play";
+import { skipLoader } from "./loading";
+import { gather, openLoader, rest } from "./play";
 import { Director, Finish, Guide, Studio, Tuner } from "./stage";
 import { measure, S, scenes } from "./store";
 import { Swarm } from "./swarm";
@@ -90,7 +91,8 @@ export default function Matter({ active }: { active: boolean }) {
     [lost, setLost] = useState(false);
   const onBuilt = useCallback(() => setBuilt(true), []),
     onGuided = useCallback(() => setGuided(true), []),
-    onSettled = useCallback(() => setSettled(true), []);
+    onSettled = useCallback(() => setSettled(true), []),
+    onFail = useCallback(() => setLost(true), []);
   const ready = guided && settled;
 
   useLayoutEffect(() => {
@@ -108,11 +110,20 @@ export default function Matter({ active }: { active: boolean }) {
   }, [active]);
 
   useEffect(() => {
-    // from here on, the matter shows the name instead of the heading
+    if (!able || lost) skipLoader();
+  }, [lost]);
+
+  useEffect(() => {
     if (!ready || lost || !active) return;
-    document.documentElement.classList.add("live");
-    gather();
+    let left = false;
+    openLoader(() => {
+      if (left) return;
+      // from here on, the matter shows the name instead of the heading
+      document.documentElement.classList.add("live");
+      gather();
+    });
     return () => {
+      left = true;
       document.documentElement.classList.remove("live");
       rest();
     };
@@ -136,7 +147,7 @@ export default function Matter({ active }: { active: boolean }) {
           <Tuner built={built} level={level} setLevel={setLevel} setDpr={setDpr} onSettled={onSettled} />
           <Director />
           <Pointer />
-          <Swarm level={level} onBuilt={onBuilt} />
+          <Swarm level={level} onBuilt={onBuilt} onFail={onFail} />
           <Guide onReady={onGuided} />
           <Finish level={level} />
         </Canvas>

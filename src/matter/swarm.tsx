@@ -5,6 +5,7 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { quality } from "./device";
 import { formIndex, forms, headline, textForm, writeForm } from "./shapes";
+import { loaded } from "./loading";
 import { S } from "./store";
 
 type Uniforms = Record<string, THREE.IUniform>;
@@ -121,7 +122,7 @@ void main() {
 /** Pass 2: travel between two forms, then the pointer and click forces. */
 const travel = /* glsl */ `
 uniform sampler2D a0, a1, a2, a3, b0, b1, b2, b3;
-uniform float uTime, uMix, uShockAge, uPush;
+uniform float uTime, uMix, uShockAge, uPush, uShake;
 uniform vec3 uRayO, uRayD, uShock;
 void main() {
   ivec2 at = ivec2(gl_FragCoord.xy);
@@ -146,6 +147,7 @@ void main() {
   glow += hit * 1.4; if (hit > .34 && seed > .88) tone = 2.;
   // a click sends a wave through it
   vec3 so = p - uShock; float sd = length(so) + 1e-3, wave = exp(-pow((sd - uShockAge * 11.) * .85, 2.)) * exp(-uShockAge * 1.5);
+  p.x += uShake;
   p += so / sd * wave * (1.2 + seed * 1.4); q = both(around(normalize(so + vec3(.01, seed, .02)), wave * 4.), q); glow += wave * 2.; if (wave > .3 && seed > .8) tone = 2.;
   o0 = vec4(p, 1.); o1 = vec4(s, 1.); o2 = q; o3 = vec4(tone, glow, dim, seed);
 }
@@ -242,6 +244,7 @@ function createKit(gl: THREE.WebGLRenderer) {
     uShockAge: v(99),
     uShock: v(new THREE.Vector3()),
     uPush: v(0),
+    uShake: v(0),
     uRayO: v(new THREE.Vector3()),
     uRayD: v(new THREE.Vector3(0, 0, -1)),
   };
@@ -301,6 +304,7 @@ function createKit(gl: THREE.WebGLRenderer) {
       u.uBurst.value = S.burst;
       u.uLaunch.value = S.launch;
       u.uVoice.value = S.kick;
+      u.uShake.value = Math.sin((1 - S.shake) * 30) * S.shake * 0.35;
       ray.setFromCamera(new THREE.Vector2(S.pointer.x, S.pointer.y), camera);
       u.uRayO.value.copy(ray.ray.origin);
       u.uRayD.value.copy(ray.ray.direction);
@@ -340,7 +344,7 @@ function createKit(gl: THREE.WebGLRenderer) {
 }
 type Kit = ReturnType<typeof createKit>;
 
-export function Swarm({ level, onBuilt }: { level: number; onBuilt: () => void }) {
+export function Swarm({ level, onBuilt, onFail }: { level: number; onBuilt: () => void; onFail: () => void }) {
   const camera = useThree((s) => s.camera),
     gl = useThree((s) => s.gl),
     scene = useThree((s) => s.scene);
@@ -352,21 +356,23 @@ export function Swarm({ level, onBuilt }: { level: number; onBuilt: () => void }
     // the forms need the font for the name
     let off = false,
       own: Kit | undefined;
-    document.fonts
-      .load(headline())
-      .catch(() => {})
-      .then(() => {
-        if (off) return;
-        own = createKit(gl);
-        S.retext = own.retext;
-        setKit(own);
-      });
+    const build = async () => {
+      await document.fonts.load(headline()).catch(() => {});
+      loaded("font");
+      await new Promise((done) => setTimeout(done)); // lets the loader draw this step
+      if (off) return;
+      own = createKit(gl);
+      loaded("forms");
+      S.retext = own.retext;
+      setKit(own);
+    };
+    build().catch(onFail);
     return () => {
       off = true;
       S.retext = undefined;
       own?.dispose();
     };
-  }, [gl]);
+  }, [gl, onFail]);
 
   useLayoutEffect(() => {
     if (body.current && kit) body.current.customDepthMaterial = kit.depth;
@@ -390,6 +396,7 @@ export function Swarm({ level, onBuilt }: { level: number; onBuilt: () => void }
       await Promise.all(wait);
       target.dispose();
       if (!off) {
+        loaded("shaders");
         setBuilt(true);
         onBuilt();
       }
