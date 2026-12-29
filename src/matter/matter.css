@@ -1,3 +1,13 @@
+/* Pages without the matter: no scripts, no WebGL, or an error in the 3D. */
+@custom-variant flat {
+  &:where(.plain *) {
+    @slot;
+  }
+  @media (scripting: none) {
+    @slot;
+  }
+}
+
 /* The homepage: nine tall sections whose texts stay on the screen, over the one canvas. */
 .stage {
   position: fixed;
@@ -630,32 +640,21 @@
   }
 }
 
-/* Without scripts there is no matter, so the texts follow each other and nothing is folded away. */
+/* Without scripts nothing is folded away. */
 @media (scripting: none) {
-  .home {
-    > :is(section, .hero) {
-      height: auto;
-      scroll-margin-top: 0;
-    }
-    .panel {
-      position: static;
-      height: auto;
-      padding-bottom: 40px;
-    }
-    .tools {
-      grid-template-rows: 1fr;
+  .home .tools {
+    grid-template-rows: 1fr;
 
-      p {
-        padding-bottom: 14px;
-      }
+    p {
+      padding-bottom: 14px;
     }
-    .answer,
-    .answer > [data-open="false"] {
-      display: block;
-    }
-    .ask {
-      display: none;
-    }
+  }
+  .answer,
+  .answer > [data-open="false"] {
+    display: block;
+  }
+  button:has(+ .steps) {
+    display: none;
   }
 }
 
@@ -695,25 +694,42 @@
   }
 }
 
-/* Without the matter, nothing keeps room for it. */
-.plain .room {
-  padding-top: 2rem;
-}
-.plain .room > .stage-text {
-  min-height: 0;
-  padding-block: 40px;
-}
-@media (scripting: none) {
-  .room {
-    padding-top: 2rem;
-  }
-  .room > .stage-text.stage-text {
-    min-height: 0;
-    padding-block: 40px;
-
-    .answer > [data-open="false"] {
-      display: block;
+/* Without the matter, nothing keeps room for it: the texts follow each other, and what only moves the blocks is gone. */
+.home {
+  @variant flat {
+    > :is(section, .hero) {
+      height: auto;
+      scroll-margin-top: 0;
+      content-visibility: visible;
     }
+    .panel {
+      position: static;
+      height: auto;
+      padding-bottom: 40px;
+    }
+    .hero .panel {
+      padding-top: 130px;
+    }
+    ::placeholder {
+      color: transparent;
+    }
+  }
+}
+.room {
+  @variant flat {
+    padding-top: 2rem;
+
+    > .stage-text.stage-text {
+      min-height: 0;
+      padding-block: 40px;
+    }
+  }
+}
+.ask,
+.needs-matter,
+.room section:has(> div > .needs-matter) {
+  @variant flat {
+    display: none;
   }
 }
 

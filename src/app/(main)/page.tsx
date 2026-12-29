@@ -64,7 +64,7 @@ export default async function Home() {
                 Contact me
               </ButtonLink>
             </p>
-            <p className="soft">Move to push the blocks. Click to break them. Scroll to rebuild them.</p>
+            <p className="needs-matter soft">Move to push the blocks. Click to break them. Scroll to rebuild them.</p>
           </div>
         </div>
       </section>

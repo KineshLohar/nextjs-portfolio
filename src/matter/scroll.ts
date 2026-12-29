@@ -36,7 +36,7 @@ export function go(id: string) {
   const target = section(id);
   if (!target) return;
   const box = target.getBoundingClientRect(),
-    top = box.top + scrollY + (id === "home" ? 0 : box.height * 0.12);
+    top = box.top + scrollY + (id === "home" || document.documentElement.classList.contains("plain") ? 0 : box.height * 0.12);
   target.focus({ preventScroll: true });
   if (lenis) lenis.scrollTo(top, { duration: 1.6 });
   else scrollTo({ top, behavior: calm ? "auto" : "smooth" });

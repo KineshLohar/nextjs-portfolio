@@ -30,10 +30,10 @@ export function Rooms() {
     play().then((p) => p.furnish(i));
   };
   return (
-    <>
+    <div className="needs-matter">
       <h3>Furnish the room</h3>
       <Pills label="Furnish the room" items={["Living room", "Study", "Bedroom"]} value={room} onPick={furnish} />
-    </>
+    </div>
   );
 }
 
@@ -95,7 +95,7 @@ export function Questions({ answers }: { answers: Answer[] }) {
 
 export function Speak() {
   return (
-    <button type="button" className={mainButton} onClick={() => play().then((p) => p.speak())}>
+    <button type="button" className={`needs-matter ${mainButton}`} onClick={() => play().then((p) => p.speak())}>
       Say something
     </button>
   );
