@@ -1,0 +1,99 @@
+/* Whatever happens, the page opens after 8 seconds. */
+#load {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: give-up 0s 8s forwards;
+
+  .tiles {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(8, 1fr) / repeat(14, 1fr);
+
+    i {
+      margin: -0.6px;
+      background: var(--color-paper);
+    }
+  }
+  .core {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 26px;
+  }
+  .eye {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border: 12px solid var(--color-volt);
+    border-radius: 50%;
+    animation: wake 2.6s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+
+    &::after {
+      content: "";
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--color-volt);
+    }
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(12, 12px);
+    gap: 4px;
+
+    i {
+      height: 12px;
+      border-radius: 3px;
+      background: var(--color-glass);
+      transition:
+        background 0.25s,
+        transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+    }
+    .on {
+      background: var(--color-ink);
+      transform: rotate(90deg);
+    }
+    .on:nth-child(7n + 3) {
+      background: var(--color-volt);
+    }
+  }
+  p {
+    min-height: 1.6em;
+  }
+}
+@keyframes give-up {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes wake {
+  0%,
+  86%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.06);
+  }
+}
+
+@media (max-width: 820px) {
+  #load .tiles {
+    grid-template: repeat(12, 1fr) / repeat(6, 1fr);
+
+    i:nth-child(n + 73) {
+      display: none;
+    }
+  }
+}
+@media print {
+  #load {
+    display: none;
+  }
+}
