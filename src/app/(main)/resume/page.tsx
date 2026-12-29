@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { secondButton } from "@/components/site/button-link";
 import { Certificates } from "@/components/site/certificates";
+import { Follow } from "@/components/site/follow";
 import { domain, socialLinks } from "@/constants/constants";
 import { groupSkills } from "@/content/skills";
 import { getEducationCertifications } from "@/lib/data/education-certification";
@@ -26,9 +27,9 @@ function downloadLink(link: string) {
 
 function Part({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6 border-t py-8 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10 print:block print:py-3">
-      <h2 className="text-2xl font-bold print:text-lg">{title}</h2>
-      <div className="mt-4 max-w-[70ch] space-y-7 lg:mt-0 print:space-y-3">{children}</div>
+    <section id={id} className="scroll-mt-24 border-t py-8 print:py-3">
+      <h2 className="display text-item print:text-lg">{title}</h2>
+      <div className="mt-5 max-w-[65ch] space-y-7 print:space-y-3">{children}</div>
     </section>
   );
 }
@@ -44,8 +45,9 @@ export default async function Resume() {
   const pdf = resume.success ? resume.data?.link : undefined;
 
   return (
-    <>
-      <article className="gutter max-w-6xl pt-8 pb-20 lg:pt-16 print:p-0">
+    <div className="gutter print:p-0" data-film="resume">
+      <article data-scene="list" className="room">
+        <div className="sheet pb-20 min-[821px]:pt-10 print:p-0">
         <h1 className="display text-page print:hidden">Resume & education</h1>
         <p className="display hidden text-3xl print:block">Kinesh Lohar</p>
         <p className="mt-4 text-xl print:mt-1 print:text-base">
@@ -125,7 +127,7 @@ export default async function Resume() {
             <Part title="Skills">
               <dl className="space-y-3 print:space-y-0.5">
                 {groupSkills(skills.data, projects.data).map((layer) => (
-                  <div key={layer.id} className="sm:grid sm:grid-cols-[13rem_1fr] print:grid print:grid-cols-[13rem_1fr]">
+                  <div key={layer.id} className="lg:grid lg:grid-cols-[11rem_1fr] print:grid print:grid-cols-[13rem_1fr]">
                     <dt className="font-semibold">{layer.name}</dt>
                     <dd>{layer.tools.map((tool) => tool.name).join(", ")}</dd>
                   </div>
@@ -138,7 +140,7 @@ export default async function Resume() {
             <>
               <Part id="education" title="Education">
                 {education.data.education.map((item) => (
-                  <section key={item._id} className="break-inside-avoid">
+                  <section key={item._id} data-item="degree" className="break-inside-avoid">
                     <h3 className="text-xl leading-snug font-bold print:text-base">{item.title}</h3>
                     <p className="text-base text-ink-soft">{yearSpan(item.startDate, item.endDate)}</p>
                     {descriptionLines(item.description).map((line) => (
@@ -153,7 +155,9 @@ export default async function Resume() {
             </>
           )}
         </div>
+        </div>
       </article>
-    </>
+      <Follow />
+    </div>
   );
 }

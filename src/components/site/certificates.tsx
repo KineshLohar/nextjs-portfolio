@@ -13,7 +13,7 @@ export function Certificates({ data }: { data: EducationCertificationsData }) {
   return (
     <ul className="max-w-[70ch] space-y-3 text-base">
       {items.map((item) => (
-        <li key={item._id} className="break-inside-avoid">
+        <li key={item._id} data-item={item.type === "Achievements" ? "test" : "certificate"} className="break-inside-avoid">
           {item.link ? (
             <a href={item.link} className="prose-link">
               {item.title}
