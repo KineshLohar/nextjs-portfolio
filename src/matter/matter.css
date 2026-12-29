@@ -162,6 +162,10 @@
   .answer {
     min-height: 150px;
     margin-top: 20px;
+
+    > [data-open="false"] {
+      display: none;
+    }
   }
 
   .steps {
@@ -413,7 +417,7 @@
 /* Without scripts there is no matter, so the texts follow each other and nothing is folded away. */
 @media (scripting: none) {
   .home {
-    > section {
+    > :is(section, .hero) {
       height: auto;
       scroll-margin-top: 0;
     }
@@ -425,10 +429,9 @@
     .tools {
       grid-template-rows: 1fr;
     }
-    .answer > [hidden] {
-      display: block !important;
+    .answer > [data-open="false"] {
+      display: block;
     }
-    .pills,
     .ask,
     form {
       display: none;

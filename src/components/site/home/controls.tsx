@@ -92,7 +92,7 @@ export function Questions() {
       <Pills label="Ask a question" items={answers.map((a) => a.question)} value={asked} onPick={ask} />
       <div className="answer" aria-live="polite">
         {answers.map(({ question, answer, page }, i) => (
-          <div key={question} hidden={asked !== i}>
+          <div key={question} data-open={asked === i}>
             <p>{answer}</p>
             <p className="soft">From the page: {page}. Prepared answers in this preview.</p>
           </div>
