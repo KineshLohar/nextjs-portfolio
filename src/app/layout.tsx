@@ -7,8 +7,8 @@ import "./globals.css";
 const anek = localFont({
   src: "../fonts/anek-latin.woff2",
   variable: "--font-anek",
-  weight: "400 800",
-  declarations: [{ prop: "font-stretch", value: "100% 125%" }],
+  weight: "100 800",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
 });
 
 const title = "Kinesh Lohar | Full-stack developer in Mumbai";

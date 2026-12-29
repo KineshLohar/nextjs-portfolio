@@ -1,13 +1,17 @@
 import Link from "next/link";
 
-import { siteLinks } from "./site-header";
+const pages = [
+  { name: "Home", href: "/" },
+  { name: "All projects", href: "/projects" },
+  { name: "Full resume & education", href: "/resume" },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="gutter flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t py-6 text-base text-ink-soft print:hidden">
+    <footer className="gutter relative z-1 flex flex-wrap items-center gap-x-8 gap-y-2 border-t bg-paper py-6 text-base text-ink-soft max-[820px]:pb-24 print:hidden">
       <p>Kinesh Lohar, Mumbai</p>
       <ul className="flex flex-wrap gap-x-6">
-        {siteLinks.map((link) => (
+        {pages.map((link) => (
           <li key={link.href}>
             <Link href={link.href} className="flex min-h-11 items-center draw-line">
               {link.name}

@@ -1,16 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@source not "../../design";
 
 @custom-variant dark (&:is(.dark *));
-/* Where the scenes run live. Without scripts, with reduced motion, on very low screens and on weak devices, the page shows stills. */
-@custom-variant live {
-  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
-    :root:not([data-still]) & {
-      @slot;
-    }
-  }
-}
-
 @theme static {
   --color-paper: #141416;
   --color-well: #0c0c0d;
@@ -68,8 +60,13 @@
 
   body {
     @apply font-sans text-ink;
+    overflow-x: clip;
     font-size: 1.125rem;
-    line-height: 1.6;
+    line-height: 1.55;
+
+    @media (max-width: 820px), (max-height: 800px) {
+      font-size: 1.0625rem;
+    }
   }
 
   h1,
@@ -106,7 +103,7 @@
 
 /* Same side margins on every public page. */
 @utility gutter {
-  padding-inline: clamp(1rem, 4vw, 5rem);
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
 }
 
 /* A line that draws itself under a link. */
@@ -125,182 +122,10 @@
 }
 
 @layer components {
-  /* The homepage. On phones the hero text, its picture and the other texts lie below each other. The live scene covers the picture, and then stays at the top. */
-  .story {
-    --scene: min(100vw, 50svh);
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .story-hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: calc(100svh - 4.5rem - var(--scene));
-    padding-block: 1.5rem 2rem;
-  }
-  .story-still {
-    grid-area: 2 / 1;
-    height: var(--scene);
-    padding-inline: 4vw;
-  }
-  .story-scene {
-    display: none;
-    @variant live {
-      display: block;
-    }
-    grid-area: 2 / 1 / 4;
-    align-self: start;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    height: var(--scene);
-  }
-  .story-texts {
-    grid-area: 3 / 1;
-    min-width: 0;
-  }
-  .scene-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  /* The scene ends softly, and the texts go softly out of sight below it. */
-  .story-scene:has(.scene-canvas)::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -1.5rem;
-    height: 4rem;
-    background: linear-gradient(transparent, var(--color-paper) 60%, transparent);
-  }
-
-  /* One text and its picture, side by side on large screens. */
-  .chapter {
-    @apply gutter;
-    display: grid;
-    align-items: center;
-    gap: 2.5rem 6vw;
-    padding-block: 4rem;
-    @variant live {
-      padding-block: 0;
-    }
-  }
-  .beat {
-    min-width: 0;
-    & + & {
-      margin-top: 4rem;
-    }
-    @variant live {
-      margin-block: 22svh;
-    }
-  }
-
-  /* A link to a section ends at its heading, below the scene and not at the empty room before it. */
-  .story-texts > section {
-    @variant live {
-      scroll-margin-top: calc(var(--scene) - 22svh + 2rem);
-    }
-  }
-  /* The same for a field or link that the keyboard moves to. */
-  .story-texts :is(a, button, input, textarea, summary) {
-    @variant live {
-      scroll-margin-top: calc(var(--scene) + 3rem);
-    }
-  }
-
-  /* Room for the flight through the eye of K27, after the first text has gone. */
-  .beat[data-beat="about"] {
-    @variant live {
-      margin-top: 80svh;
-    }
-  }
-
-  @media (max-width: 63.99rem) {
-    /* The keyboard needs the room. */
-    .story:has(input:focus, textarea:focus) .story-scene {
-      visibility: hidden;
-    }
-  }
-  @media (min-width: 64rem) {
-    .story {
-      --scene: 100svh;
-    }
-    .story-hero {
-      grid-area: 1 / 1;
-      position: relative;
-      z-index: 1;
-      min-height: calc(100svh - 6rem);
-      padding-block: 0 4rem;
-    }
-    .story-still {
-      grid-area: 1 / 1;
-      justify-self: end;
-      width: 62.5vw;
-      height: calc(100svh - 6rem);
-      margin-right: 5vw;
-      padding: 0;
-    }
-    .story-scene {
-      grid-area: 1 / 1 / 4;
-      z-index: 0;
-    }
-    .story-scene:has(.scene-canvas)::after {
-      content: none;
-    }
-    .story-texts {
-      position: relative;
-      z-index: 1;
-    }
-    .chapter {
-      grid-template-columns: 1fr 1fr;
-      padding-block: 7rem;
-    }
-    .chapter-right > .beat {
-      grid-column: 2;
-    }
-    .beat {
-      @variant live {
-        margin-block: 40svh;
-      }
-    }
-    .beat[data-beat="about"] {
-      @variant live {
-        margin-top: 140svh;
-      }
-    }
-    .story-texts > section {
-      @variant live {
-        scroll-margin-top: -25svh;
-      }
-    }
-    .story-texts > :is(#skills, #contact) {
-      @variant live {
-        scroll-margin-top: -48svh;
-      }
-    }
-    .story-texts > #about {
-      @variant live {
-        scroll-margin-top: -122svh;
-      }
-    }
-    .story-texts :is(a, button, input, textarea, summary) {
-      @variant live {
-        scroll-margin-top: 3rem;
-      }
-    }
-    .beat:is([data-beat="skills"], [data-beat="contact"]) {
-      @variant live {
-        margin-top: 60svh;
-      }
-    }
-  }
-
   /* The phone menu fills the screen below the header, which stays in reach to close it. */
   .site-menu {
     position: fixed;
-    inset: 4.5rem 0 0;
+    inset: 5.25rem 0 0;
     width: 100%;
     height: auto;
     overflow-y: auto;
@@ -310,20 +135,17 @@
   }
   :root:has(.site-menu:popover-open) {
     overflow: hidden;
-
-    .site-header {
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: 50;
-    }
-    body {
-      padding-top: 4.5rem;
-    }
   }
-  @media (min-width: 48rem) {
+
+  @media (min-width: 821px) {
     .site-menu {
       display: none;
     }
+  }
+
+  /* The header lies over every page. Only the homepage starts below it. */
+  .site-main:not(:has(> .home:not([style*="none"]))) {
+    padding-top: 5.25rem;
   }
 
   summary::-webkit-details-marker {

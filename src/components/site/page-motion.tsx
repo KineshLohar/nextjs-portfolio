@@ -1,57 +1,32 @@
 "use client";
 
-import type Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { whenIdle } from "@/lib/when-idle";
 import { whenScrolled } from "@/lib/when-scrolled";
-import { addTask, wake } from "@/scene/loop";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Smooth wheel scrolling with a mouse or trackpad. Touch, keyboard, links and find in page stay native. */
+/** Smooth wheel scrolling with a mouse or trackpad. */
 function useSmoothWheel(pathname: string) {
-  const lenis = useRef<Lenis>(null);
+  const scroll = useRef<typeof import("@/matter/scroll")>(null);
 
   useEffect(() => {
-    if (reducedMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-    const events = new AbortController();
-    let removeTask = () => {};
+    let left = false;
+    let stop = () => {};
     const cancel = whenIdle(async () => {
-      const { default: Lenis } = await import("lenis");
-      if (events.signal.aborted) return;
-
-      const scroll = new Lenis({ lerp: 0.12, allowNestedScroll: true });
-      lenis.current = scroll;
-      let last = 0;
-      let clock = 0;
-      removeTask = addTask((now) => {
-        // Lenis measures the time between frames. After a rest, that must not count as one long frame.
-        clock += last ? Math.min(now - last, 100) : 16;
-        scroll.raf(clock);
-        const moving = scroll.isScrolling === "smooth";
-        last = moving ? now : 0;
-        return moving;
-      }, true);
-      scroll.on("virtual-scroll", wake);
-
-      // Anything else that moves the page takes over from the wheel at once.
-      const stop = () => scroll.reset();
-      for (const type of ["click", "keydown", "popstate"]) addEventListener(type, stop, { capture: true, signal: events.signal });
+      scroll.current = await import("@/matter/scroll");
+      if (!left) stop = scroll.current.smoothWheel();
     });
-
     return () => {
+      left = true;
       cancel();
-      events.abort();
-      removeTask();
-      lenis.current?.destroy();
-      lenis.current = null;
+      stop();
     };
   }, []);
 
-  useLayoutEffect(() => lenis.current?.reset(), [pathname]);
+  useLayoutEffect(() => scroll.current?.stopWheel(), [pathname]);
 }
 
 /** The visitor never waits for something that is still moving. */
