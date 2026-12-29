@@ -5,15 +5,19 @@ import { ButtonLink } from "./button-link";
 
 export function PageNotFound() {
   return (
-    <div className="gutter flex min-h-[75svh] flex-col justify-center py-12">
-      <h1 className="display max-w-[10ch] text-page">This page is unplugged</h1>
-      <p className="mt-5 max-w-[45ch] text-ink-soft">There is no page at this address. The rest of the site is still running.</p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <ButtonLink href="/">Go home</ButtonLink>
-        <ButtonLink href="/projects" second>
-          See projects
-        </ButtonLink>
-      </div>
+    <div className="gutter" data-film="lost">
+      <section data-scene="lost" className="room">
+        <div className="sheet stage-text">
+          <h1 className="display max-w-[10ch] text-page">This page fell apart</h1>
+          <p className="mt-5 max-w-[45ch] text-ink-soft">There is no page at this address. The rest of the site is still standing.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href="/">Go home</ButtonLink>
+            <ButtonLink href="/projects" second>
+              See projects
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
