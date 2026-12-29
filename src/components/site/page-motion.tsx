@@ -61,12 +61,14 @@ function useNoWaiting() {
 
 const caseStudy = (pathname: string) => pathname.match(/^\/projects\/([^/]+)$/)?.[1];
 
-function visiblePicture(slug: string) {
-  return [...document.querySelectorAll<HTMLElement>(`[data-picture="${slug}"]`)].find((picture) => {
-    const { top, bottom, height } = picture.getBoundingClientRect();
-    return height > 0 && bottom > 0 && top < innerHeight;
+const pictures = (slug: string) =>
+  [...document.querySelectorAll<HTMLElement>(`[data-picture="${slug}"]`)].filter((picture) => picture.getClientRects().length > 0);
+
+const visiblePicture = (slug: string) =>
+  pictures(slug).find((picture) => {
+    const { top, bottom } = picture.getBoundingClientRect();
+    return bottom > 0 && top < innerHeight;
   });
-}
 
 /**
  * After a link, React makes the project picture grow.
@@ -101,18 +103,23 @@ function usePageChange(pathname: string) {
     const from = before.current;
     before.current = null;
     if (!from) return;
-    return whenScrolled(() => {
-      const picture = visiblePicture(from.slug);
+    const grow = (picture?: HTMLElement) => {
       if (!picture) return;
       const to = picture.getBoundingClientRect();
       const moved = `translate(${from.box.left - to.left}px, ${from.box.top - to.top}px) scale(${from.box.width / to.width}, ${from.box.height / to.height})`;
-      picture.animate(
+      return picture.animate(
         [
           { transformOrigin: "0 0", transform: moved, zIndex: 20 },
           { transformOrigin: "0 0", transform: "none", zIndex: 20 },
         ],
         { duration: 600, easing: "cubic-bezier(0.3, 0, 0.1, 1)" }
       );
+    };
+    // The browser puts the scroll position back a moment later. Until then the picture stays where it was.
+    const early = grow(pictures(from.slug)[0]);
+    return whenScrolled(() => {
+      early?.cancel();
+      grow(visiblePicture(from.slug));
     });
   }, [pathname]);
 }
