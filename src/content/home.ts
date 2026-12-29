@@ -6,6 +6,12 @@ import { filterTechs, skillName } from "./skills";
 /** The projects with a form and a section of their own on the homepage. */
 export const homeProjects = ["immarsify", "eventflow", "ai-pdf-chatbot", "ai-interview-analysis"];
 
+export const lead = "Full-stack developer in Mumbai. This is how I imagine 2027: software that builds itself around you.";
+export const about = [
+  "From the screen people touch to the data behind it. At I-Pangram I built a SaaS platform for virtual tours, where visitors can buy what they see, and a dashboard and CRM where each role sees only what it should.",
+  "I am at my best when a request is complicated and the result has to feel simple.",
+];
+
 export type Answer = { question: string; answer: string; page: string; href: string };
 
 /** The first part of a sentence, as a quote. The whole sentence is on the page that the answer names. */

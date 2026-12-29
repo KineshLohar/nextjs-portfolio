@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { PageMotion } from "@/components/site/page-motion";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -14,8 +16,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
-      <PageMotion />
-      <MatterHost />
+      {/* Both read the address, which nobody knows when the page for missing addresses is built. */}
+      <Suspense>
+        <PageMotion />
+        <MatterHost />
+      </Suspense>
     </>
   );
 }
