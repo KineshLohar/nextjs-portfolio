@@ -618,7 +618,7 @@
 
 /* Without the matter, nothing keeps room for it. */
 .plain .room {
-  padding-top: 0;
+  padding-top: 2rem;
 }
 .plain .room > .stage-text {
   min-height: 0;
@@ -626,7 +626,7 @@
 }
 @media (scripting: none) {
   .room {
-    padding-top: 0;
+    padding-top: 2rem;
   }
   .room > .stage-text.stage-text {
     min-height: 0;
