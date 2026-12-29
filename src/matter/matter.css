@@ -23,6 +23,7 @@
   span {
     display: block;
     max-width: 230px;
+    text-wrap: pretty;
     padding: 10px 16px 8px;
     border-radius: 16px 16px 16px 3px;
     background: var(--color-ink);
@@ -229,9 +230,11 @@
     &::before {
       content: "";
       position: absolute;
-      inset: -18% -22% -18% -40%;
+      inset: 0 -10px 0 -20px;
       z-index: -1;
-      background: radial-gradient(closest-side, #141416e0 35%, #14141600);
+      border-radius: 60px;
+      background: #141416e0;
+      box-shadow: 0 0 70px 50px #141416e0;
     }
     a,
     button,
@@ -243,8 +246,12 @@
   .hero .copy {
     width: min(560px, 46vw);
 
+    /* Lighter, because the name floats above it. */
     &::before {
       inset: -10% -10% -40% -30%;
+      border-radius: 0;
+      background: radial-gradient(closest-side, #141416e0 35%, #14141600);
+      box-shadow: none;
     }
   }
 
@@ -519,6 +526,8 @@
       &::before {
         /* It fades out where the section ends, or a hard line would travel over the blocks. */
         inset: -70px -20px -88px;
+        border-radius: 0;
+        box-shadow: none;
         background: linear-gradient(#14141600, #141416f0 90px, #141416 calc(100% - 88px), #14141600);
       }
     }
@@ -536,12 +545,24 @@
         font-size: 19px;
       }
     }
+    /* The answer makes its own room, so that the form has it until then. */
     .answer {
-      min-height: 128px;
+      display: grid;
+      grid-template-rows: 0fr;
+      min-height: 0;
       margin-top: 14px;
+      transition: grid-template-rows 0.4s;
+
+      &:has([data-open="true"]) {
+        grid-template-rows: 1fr;
+      }
+      > div {
+        min-height: 0;
+        overflow: hidden;
+      }
     }
     .pills button {
-      padding-inline: 15px;
+      padding-inline: 12px;
       font-size: 15px;
     }
     .layers {
@@ -628,6 +649,7 @@
         padding-bottom: 14px;
       }
     }
+    .answer,
     .answer > [data-open="false"] {
       display: block;
     }
