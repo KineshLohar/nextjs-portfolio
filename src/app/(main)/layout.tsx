@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { MatterHost } from "@/matter/host";
 import { Loader } from "@/matter/loader";
+import "@/matter/matter.css";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -4,13 +4,15 @@ import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { quality } from "./device";
-import { formIndex, forms, headline, textForm, writeForm } from "./shapes";
+import { dust, formIndex, forms, headline, motions, movesLike, ringForm, textForm, wallForm, writeForm, type Build, type FormName } from "./shapes";
 import { loaded } from "./loading";
+import { dress } from "./play";
 import { S } from "./store";
 
 type Uniforms = Record<string, THREE.IUniform>;
 
 const count = Object.keys(forms).length;
+const m = Object.fromEntries(motions.map((name, i) => [name, i])) as Record<(typeof motions)[number], number>;
 
 /** A cube with cut edges: 44 triangles, and every edge catches the light. */
 function blockGeometry() {
@@ -85,31 +87,40 @@ layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; layout(locat
 /** Pass 1: how the blocks of one form move. Each form is its own small program, so drivers compile it quickly. */
 const motion = /* glsl */ `
 uniform sampler2DArray uForms;
-uniform float uSide, uTime, uSelect, uBurst, uLaunch, uVoice;
+uniform float uSide, uTime, uSelect, uBurst, uLaunch, uVoice, uTurn, uWas, uOn;
 uniform vec2 uLook;
-const int f = FORM;
+uniform int uForm;
+const int f = MOTION;
 void form(ivec2 at, float seed, out vec3 p, out vec3 s, out vec4 q, out float tone, out float glow, out float dim) {
-  vec4 a = texelFetch(uForms, ivec3(at, f * 3), 0), b = texelFetch(uForms, ivec3(at, f * 3 + 1), 0);
-  q = texelFetch(uForms, ivec3(at, f * 3 + 2), 0);
+  vec4 a = texelFetch(uForms, ivec3(at, uForm * 3), 0), b = texelFetch(uForms, ivec3(at, uForm * 3 + 1), 0);
+  q = texelFetch(uForms, ivec3(at, uForm * 3 + 2), 0);
   p = a.xyz; s = b.xyz; tone = b.w; glow = 1.0; dim = 1.0;
   float g = floor(a.w + .5);
-  if (g > 8.5) { p.y += sin(uTime * .2 + seed * 40.) * .5; return; }
-  if (f == ${formIndex.sea}) { float w = sin(p.x * .42 + uTime * .7) * .42 + sin(p.z * .55 - uTime * .5 + p.x * .2) * .42 + sin((p.x + p.z) * 1.3 + uTime) * .1; p.y += w; tone = tone > 1.5 && tone < 2.5 ? 2. : tone; dim = .75 + w * .5; }
-  else if (f == ${formIndex.name} || f == ${formIndex.textA} || f == ${formIndex.textB}) { float w = sin(p.x * .9 - uTime * 1.3 + p.y * .7); p.z += w * .09; s.z *= 1. + .35 * w; }
-  else if (f == ${formIndex.city}) { if (g > .5) { float sp = (1.2 + seed * 2.6) * (g > 1.5 ? -1. : 1.); float x = mod(p.x + uTime * sp + 11., 22.) - 11.; vec3 m = vec3(x, p.y, p.z); if (seed > .5) { m = vec3(p.z, p.y, x); q = around(vec3(0, 1, 0), 1.5708); } p = m; glow = 1.6 * smoothstep(11., 7., abs(x)); s *= smoothstep(11., 9., abs(x)); } else { float scan = fract(uTime * .11) * 11. - 3.5; glow = 1. + 3. * exp(-pow((p.y - scan) * 4., 2.)); if (abs(p.y - scan) < .09) tone = 2.; } }
-  else if (f == ${formIndex.flow} && g > .5) { float z = (g - 2.) * 3.4, x = mod(p.x + uTime * (1.4 + seed * 1.6) + uBurst * 7. * (.6 + seed) + 5.7, 11.4) - 5.7; float open = x < 0. ? smoothstep(-5.2, -1.3, x) : 1. - smoothstep(1.3, 5.2, x); p = vec3(x, p.y + sin(open * 3.1416) * .55, p.z + z * open); float near = smoothstep(1.4, .7, abs(x)); glow = 1.2 + uBurst * 3. * step(.5, seed); if (uBurst > .02 && seed > .72) { tone = 2.; s.yz *= 1. + 2.2 * uBurst; } s *= 1. - near * .7; }
-  else if (f == ${formIndex.library}) { if (g > .5) { float on = 1. - smoothstep(.0, .5, abs(g - uSelect)); p.z += on * (1.1 + sin(p.x * 1.4 + uTime * 2.) * .08); s.y *= 1. + on * .6; if (on > .5) { tone = 2.; glow = .9; } } dim = uSelect > .5 && g < .5 ? .5 : 1.; }
-  else if (f == ${formIndex.eye}) {
+  float on1 = abs(g - uSelect) < .5 ? uOn : abs(g - uWas) < .5 ? 1. - uOn : 0., some = mix(step(.5, uWas), step(.5, uSelect), uOn);
+  if (g > ${dust}. - .5) { p.y += sin(uTime * .2 + seed * 40.) * .5; return; }
+  if (f == ${m.sea}) { float w = sin(p.x * .42 + uTime * .7) * .42 + sin(p.z * .55 - uTime * .5 + p.x * .2) * .42 + sin((p.x + p.z) * 1.3 + uTime) * .1; p.y += w; tone = tone > 1.5 && tone < 2.5 ? 2. : tone; dim = .75 + w * .5; }
+  else if (f == ${m.text}) { float w = sin(p.x * .9 - uTime * 1.3 + p.y * .7); p.z += w * .09; s.z *= 1. + .35 * w; }
+  else if (f == ${m.city}) { if (g > .5) { float sp = (1.2 + seed * 2.6) * (g > 1.5 ? -1. : 1.); float x = mod(p.x + uTime * sp + 11., 22.) - 11.; vec3 m = vec3(x, p.y, p.z); if (seed > .5) { m = vec3(p.z, p.y, x); q = around(vec3(0, 1, 0), 1.5708); } p = m; glow = 1.6 * smoothstep(11., 7., abs(x)); s *= smoothstep(11., 9., abs(x)); } else { float scan = fract(uTime * .11) * 11. - 3.5; glow = 1. + 3. * exp(-pow((p.y - scan) * 4., 2.)); if (abs(p.y - scan) < .09) tone = 2.; } }
+  else if (f == ${m.flow} && g > .5) { float z = (g - 2.) * 3.4, x = mod(p.x + uTime * (1.4 + seed * 1.6) + uBurst * 7. * (.6 + seed) + 5.7, 11.4) - 5.7; float open = x < 0. ? smoothstep(-5.2, -1.3, x) : 1. - smoothstep(1.3, 5.2, x); p = vec3(x, p.y + sin(open * 3.1416) * .55, p.z + z * open); float near = smoothstep(1.4, .7, abs(x)); glow = 1.2 + uBurst * 3. * step(.5, seed); if (uBurst > .02 && seed > .72) { tone = 2.; s.yz *= 1. + 2.2 * uBurst; } s *= 1. - near * .7; }
+  else if (f == ${m.library}) { if (g > .5) { float on = 1. - smoothstep(.0, .5, abs(g - uSelect)); p.z += on * (1.1 + sin(p.x * 1.4 + uTime * 2.) * .08); s.y *= 1. + on * .6; if (on > .5) { tone = 2.; glow = .9; } } dim = uSelect > .5 && g < .5 ? .5 : 1.; }
+  else if (f == ${m.eye}) {
     if (g < 1.5) { float r = length(p.xy); if (r < 2.5 && p.z > -.4) { float open = 1. + uVoice * .24 + sin(uTime * .8) * .03; float nr = mix(r * open, 2.42, smoothstep(.85, 2.42, r)); nr = mix(r, .85 * open + (r - .85) * (2.42 - .85 * open) / 1.57, 1.); p.xy *= nr / r; }
       vec3 c = vec3(0, 0, -2.6); vec4 look = both(around(vec3(0, 1, 0), uLook.x * .5), around(vec3(1, 0, 0), -uLook.y * .42)); p = turn(look, p - c) + c; q = both(look, q); }
     else { float a2 = atan(p.y, p.x), v = abs(sin(a2 * 9. + uTime * 2.2) * sin(a2 * 4. - uTime * 1.3) * sin(a2 * 23. + uTime * 5.)); v = .06 + v * (.7 + uVoice * 2.2); s.x = .12 + v; p.xy *= 1. + v * .5 / 4.35; glow = .7 + v; }
   }
-  else if (f == ${formIndex.reactor}) {
+  else if (f == ${m.reactor}) {
     if (g > 5.5) { vec4 r = around(vec3(0, 1, 0), uTime * .5); p = turn(r, p) * (1. + sin(uTime * 2.) * .03); q = both(r, q); glow = 1.4; }
     else { float on = 1. - smoothstep(0., .5, abs(g - uSelect)); vec4 r = both(around(normalize(vec3(sin(g * 2.1), 0., cos(g * 2.1))), sin(uTime * .23 + g * 1.7) * .55 * (1. - on)), around(vec3(0, 1, 0), uTime * (.9 - g * .13) * (mod(g, 2.) < .5 ? -1. : 1.))); p *= 1. + on * .05; p = turn(r, p); p.y += on * .0; q = both(r, q); s.y *= 1. + on * 1.5; if (on > .5 && hash(seed * 91.) > .72) tone = 2.; glow = 1. + on; dim = uSelect > .5 ? mix(.38, 1.25, on) : 1.; }
   }
-  else if (f == ${formIndex.helix}) { vec4 r = around(vec3(0, 1, 0), uTime * .22); p = turn(r, p); q = both(r, q); }
-  else if (f == ${formIndex.portal}) { if (g < 1.5) { float z = mod(p.z + uTime * (3. + seed * 5.) * (1. + uLaunch * 5.) + 24., 29.) - 24.; vec4 r = around(vec3(0, 0, 1), z * .22); p = turn(r, vec3(p.xy * (1. + smoothstep(0., 5., z) * .5), z)); s.z *= 1. + uLaunch * 5.; s *= smoothstep(5., 3., z); glow = 1.3; } else { vec4 r = around(vec3(0, 0, 1), uTime * (g > 2.5 ? -.35 : .28)); p = turn(r, p); q = both(r, q); } }
+  else if (f == ${m.helix}) { vec4 r = around(vec3(0, 1, 0), uTime * .22); p = turn(r, p); q = both(r, q); }
+  else if (f == ${m.portal}) { if (g < 1.5) { float z = mod(p.z + uTime * (3. + seed * 5.) * (1. + uLaunch * 5.) + 24., 29.) - 24.; vec4 r = around(vec3(0, 0, 1), z * .22); p = turn(r, vec3(p.xy * (1. + smoothstep(0., 5., z) * .5), z)); s.z *= 1. + uLaunch * 5.; s *= smoothstep(5., 3., z); glow = 1.3; } else { vec4 r = around(vec3(0, 0, 1), uTime * (g > 2.5 ? -.35 : .28)); p = turn(r, p); q = both(r, q); } }
+  else if (f == ${m.loose}) { if (g > .5) { p.y += sin(uTime * .5 + seed * 6.28) * .3; vec4 r = around(normalize(vec3(seed - .5, .6, hash(seed * 9.) - .5)), uTime * (seed - .5) * .8); q = both(r, q); p = turn(around(vec3(0, 1, 0), uTime * .04), p); } }
+  else if (f == ${m.ring}) { vec4 r = around(vec3(0, 1, 0), uTurn); p = turn(r, p); q = both(r, q); if (g > .5) { p += turn(q, vec3(0, 0, 1)) * on1 * .9; p.y *= 1. + on1 * .12; if (tone > 2.5 && tone < 3.5 && on1 > .5) tone = 2.; dim = mix(1., mix(.42, 1.1, on1), some); } }
+  else if (f == ${m.wall}) { if (g > .5) { p.z += on1 * 1.5 + sin(uTime * .5 + g * 1.9) * .05; if (tone > 2.5 && tone < 3.5 && on1 > .5) tone = 2.; dim = mix(1., mix(.4, 1.15, on1), some); } }
+  else if (f == ${m.board}) { if (g > .5) { float c = fract(uTime * .09 + g * .333), go = smoothstep(.35, .55, c); p.x += go * 1.95; p.z += sin(go * 3.1416) * 1.1; p.y += sin(go * 3.1416) * .25; float there = smoothstep(0., .08, c) * smoothstep(1., .92, c); s *= there; glow = 1.2; } }
+  else if (f == ${m.face}) { p.y += sin(uTime * .9) * .1; if (g > .5 && g < 1.5) { float shut = smoothstep(.985, .997, sin(uTime * .9)); p.y = mix(p.y, .1, shut * .92); s.y *= 1. - shut * .85; p.xy += uLook * vec2(.42, .3); } else if (g > 1.5) glow = 1.2 + sin(uTime * 3. + p.x * 3.) * .5; }
+  else if (f == ${m.bubbles}) { if (g > 1.5) { float d = floor((p.x - .6) / .88); float up = max(0., sin(uTime * 3.2 - d * .9)); p.y += up * .16; glow = .8 + up; } else if (g > .5) { float t = p.x * 1.5, v = abs(sin(t * 1.3 + uTime * 2.4) * sin(t * .55 - uTime * 1.2) + .35 * sin(t * 3.7 + uTime * 4.)) * (1. - pow(abs(p.x) / 4.9, 2.)); s.y = .07 + v * (1.35 + uVoice) * (1. - abs(p.z - .1) * 1.3); glow = .7 + v; } else p.y += sin(uTime * .8 + p.z * 1.7) * .07; }
+  else if (f == ${m.glass}) { if (g > .5) { float y = mod(p.y + 2.35 + uTime * (.18 + seed * .5), 4.5); p.y = y - 2.35; p.x += sin(uTime * 1.3 + seed * 30.) * .06; p.xz *= .92 + y * .05; s *= smoothstep(0., .4, y) * smoothstep(4.5, 4., y); glow = .8 + seed; } }
 }
 void main() {
   ivec2 at = ivec2(gl_FragCoord.xy); float seed = hash(float(at.y * int(uSide) + at.x) * .137 + 1.);
@@ -122,15 +133,17 @@ void main() {
 /** Pass 2: travel between two forms, then the pointer and click forces. */
 const travel = /* glsl */ `
 uniform sampler2D a0, a1, a2, a3, b0, b1, b2, b3;
-uniform float uTime, uMix, uShockAge, uPush, uShake;
+uniform float uTime, uMix, uShockAge, uPush, uShake, uBuild;
 uniform vec3 uRayO, uRayD, uShock;
 void main() {
   ivec2 at = ivec2(gl_FragCoord.xy);
   vec3 pa = texelFetch(a0, at, 0).xyz, pb = texelFetch(b0, at, 0).xyz, sa = texelFetch(a1, at, 0).xyz, sb = texelFetch(b1, at, 0).xyz;
   vec4 qa = texelFetch(a2, at, 0), qb = texelFetch(b2, at, 0), ia = texelFetch(a3, at, 0), ib = texelFetch(b3, at, 0);
   float seed = ia.w, ta = ia.x, tb = ib.x, ga = ia.y, gb = ib.y, da = ia.z, db = ib.z, tone, glow, dim;
-  float wait = seed * .42, m = clamp((uMix - wait) / .58, 0., 1.); m = m * m * (3. - 2. * m);
-  float fly = sin(m * 3.14159);
+  // between two forms every block leaves when it likes, but something is built from the ground up
+  float rise = clamp((pb.y + 3.) / 6.4, 0., 1.) * .86 + seed * .14;
+  float wait = mix(seed * .42, rise * .8, uBuild), m = clamp((uMix - wait) / mix(.58, .2, uBuild), 0., 1.); m = m * m * (3. - 2. * m);
+  float fly = sin(m * 3.14159) * (1. - uBuild * .45);
   vec3 p = mix(pa, pb, m);
   float t = uTime * .5 + seed * 6.283;
   p += fly * vec3(sin(p.y * .8 + t), cos(p.x * .7 + t * 1.2) + .4, sin(p.x * .6 - t)) * (1.1 + seed * 1.6);
@@ -217,6 +230,7 @@ function createKit(gl: THREE.WebGLRenderer) {
   tex.format = THREE.RGBAFormat;
   tex.minFilter = tex.magFilter = THREE.NearestFilter;
   tex.needsUpdate = true;
+  gl.initTexture(tex); // all of it now, because write() sends only the layers that it changes
   const float = gl.extensions.has("EXT_color_buffer_float") ? THREE.FloatType : THREE.HalfFloatType;
   const slate = () =>
     new THREE.WebGLRenderTarget(side, side, {
@@ -245,6 +259,11 @@ function createKit(gl: THREE.WebGLRenderer) {
     uShock: v(new THREE.Vector3()),
     uPush: v(0),
     uShake: v(0),
+    uTurn: v(0),
+    uWas: v(0),
+    uOn: v(1),
+    uBuild: v(0),
+    uForm: v(0),
     uRayO: v(new THREE.Vector3()),
     uRayD: v(new THREE.Vector3(0, 0, -1)),
   };
@@ -258,7 +277,8 @@ function createKit(gl: THREE.WebGLRenderer) {
       depthTest: false,
       depthWrite: false,
     });
-  const movers = Object.keys(forms).map((_, i) => pass(motion, u, { FORM: i }));
+  const movers = motions.map((_, i) => pass(motion, u, { MOTION: i })),
+    moverOf = Object.keys(forms).map((name) => movers[movesLike(name)]);
   const mover = pass(travel, {
     ...u,
     ...Object.fromEntries(
@@ -286,6 +306,13 @@ function createKit(gl: THREE.WebGLRenderer) {
     glassy = make(1);
   const ray = new THREE.Raycaster();
   let slot: "A" | "B" = "A";
+  const write = (name: FormName, build: Build) => {
+    const i = formIndex[name];
+    writeForm(data, side, i, build, toHalf);
+    for (let l = 0; l < 3; l++) tex.addLayerUpdate(i * 3 + l);
+    tex.needsUpdate = true;
+    return i;
+  };
 
   return {
     u,
@@ -304,6 +331,10 @@ function createKit(gl: THREE.WebGLRenderer) {
       u.uBurst.value = S.burst;
       u.uLaunch.value = S.launch;
       u.uVoice.value = S.kick;
+      u.uTurn.value = S.turn;
+      u.uWas.value = S.was;
+      u.uOn.value = S.on;
+      u.uBuild.value = S.building ? 1 : 0;
       u.uShake.value = Math.sin((1 - S.shake) * 30) * S.shake * 0.35;
       ray.setFromCamera(new THREE.Vector2(S.pointer.x, S.pointer.y), camera);
       u.uRayO.value.copy(ray.ray.origin);
@@ -317,12 +348,13 @@ function createKit(gl: THREE.WebGLRenderer) {
         auto = gl.shadowMap.autoUpdate;
       gl.shadowMap.autoUpdate = false;
       for (const [m, target, form] of [
-        [movers[S.from], A, S.from],
-        [movers[S.to], B, S.to],
+        [moverOf[S.from], A, S.from],
+        [moverOf[S.to], B, S.to],
         [mover, out],
       ] as const) {
         quad.material = m;
         u.uSelect.value = S.picks[form ?? -1] ?? 0;
+        u.uForm.value = form ?? 0;
         m.uniformsNeedUpdate = true;
         gl.setRenderTarget(target);
         gl.render(quad, flat);
@@ -333,12 +365,14 @@ function createKit(gl: THREE.WebGLRenderer) {
     /** Turns a spare form into this text. There are two, so that one text can become the next. */
     retext(text: string) {
       slot = slot === "A" ? "B" : "A";
-      const i = formIndex[`text${slot}`];
-      writeForm(data, side, i, textForm([text], { width: quality.small ? 6.4 : 8.6, max: 2.6 }), toHalf);
-      for (let l = 0; l < 3; l++) tex.addLayerUpdate(i * 3 + l);
-      tex.needsUpdate = true;
-      return i;
+      return write(`text${slot}`, textForm([text], { width: quality.small ? 6.4 : 8.6, max: 2.6 }));
     },
+    /** The same for the ring, with these projects. */
+    ring(projects: string[]) {
+      slot = slot === "A" ? "B" : "A";
+      return write(`ring${slot}`, ringForm(projects));
+    },
+    wall: (plates: string[]) => write("wall", wallForm(plates)),
     dispose: () => [tex, A, B, out, ...movers, mover, full, geometry, solid, glassy, depth].forEach((o) => o.dispose()),
   };
 }
@@ -364,12 +398,15 @@ export function Swarm({ level, onBuilt, onFail }: { level: number; onBuilt: () =
       own = createKit(gl);
       loaded("forms");
       S.retext = own.retext;
+      S.ring = own.ring;
+      S.wall = own.wall;
+      dress();
       setKit(own);
     };
     build().catch(onFail);
     return () => {
       off = true;
-      S.retext = undefined;
+      S.retext = S.ring = S.wall = undefined;
       own?.dispose();
     };
   }, [gl, onFail]);

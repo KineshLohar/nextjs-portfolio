@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Component, useEffect, useState, type ReactNode } from "react";
 
+import { whenIdle } from "@/lib/when-idle";
 import { skipLoader } from "./loading";
 
 const Matter = dynamic(() => import("./matter"), { ssr: false });
@@ -18,18 +19,20 @@ class Optional extends Component<{ children: ReactNode }> {
   }
 }
 
-/** Loads the 3D code with the first page that needs it, and keeps it from then on. */
+/** Loads the 3D code at once on the homepage, where the loader waits for it. On other pages it waits for the text. */
 export function MatterHost() {
-  const active = usePathname() === "/";
-  const [needed, setNeeded] = useState(active);
-  if (active && !needed) setNeeded(true);
-  // Whoever leaves before the matter is ready must not take the loader along.
+  const home = usePathname() === "/";
+  const [needed, setNeeded] = useState(home);
+  if (home && !needed) setNeeded(true);
   useEffect(() => {
-    if (!active) skipLoader();
-  }, [active]);
+    // Whoever leaves before the matter is ready must not take the loader along.
+    if (!home) skipLoader();
+  }, [home]);
+  useEffect(() => (needed ? undefined : whenIdle(() => setNeeded(true))), [needed]);
+
   return needed ? (
     <Optional>
-      <Matter active={active} />
+      <Matter />
     </Optional>
   ) : null;
 }

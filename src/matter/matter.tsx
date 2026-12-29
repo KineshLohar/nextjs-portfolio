@@ -2,14 +2,15 @@
 
 import { Canvas, useThree } from "@react-three/fiber";
 import gsap from "gsap";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 import { able, quality } from "./device";
 import { skipLoader } from "./loading";
-import { gather, openLoader, rest } from "./play";
+import { collapse, gather, openLoader, rest, spinRing, stopRing, visit } from "./play";
 import { Director, Finish, Guide, Studio, Tuner } from "./stage";
-import { measure, S, scenes } from "./store";
+import { S, scenes } from "./store";
 import { Swarm } from "./swarm";
 
 /** The pointer pushes the blocks, a drag turns the form, and a click sends a wave through it. */
@@ -22,7 +23,11 @@ function Pointer() {
       { signal } = events,
       { pointer } = S;
     const point = (e: PointerEvent) => {
-      if (pointer.down && pointer.lastX !== null) S.dragSpeed = (pointer.lastX - e.clientX) * 0.0016;
+      if (S.film === "login") return;
+      if (pointer.down && pointer.lastX !== null) {
+        if (S.film === "projects") spinRing((e.clientX - pointer.lastX) * 0.006);
+        else S.dragSpeed = (pointer.lastX - e.clientX) * 0.0016;
+      }
       pointer.lastX = e.clientX;
       pointer.x = (e.clientX / innerWidth) * 2 - 1;
       pointer.y = 1 - (e.clientY / innerHeight) * 2;
@@ -30,8 +35,9 @@ function Pointer() {
     };
     const down = (e: PointerEvent) => {
       point(e);
-      if (!S.active || (e.target instanceof Element && e.target.closest("a, button, input, textarea, label"))) return;
+      if (!S.active || S.film === "login" || (e.target instanceof Element && e.target.closest("a, button, input, textarea, label, .sheet"))) return;
       pointer.down = 1;
+      if (S.film === "lost") collapse();
       // The wave starts where the click meets the plane through the middle of the form.
       const { camera } = get(),
         away = new THREE.Vector3(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position).normalize();
@@ -40,6 +46,7 @@ function Pointer() {
       Object.assign(S.shock, { at: S.time, x, y, z });
     };
     const up = (e: PointerEvent) => {
+      if (pointer.down && S.film === "projects") stopRing();
       pointer.down = 0;
       pointer.lastX = null;
       if (e.pointerType === "touch") pointer.active = 0;
@@ -81,8 +88,10 @@ function Bubble() {
   );
 }
 
-/** The one canvas of the site. It stays while pages change, and rests on pages without sections for it. */
-export default function Matter({ active }: { active: boolean }) {
+/** The one canvas of the site. It stays while pages change, and brings the matter to each of them. */
+export default function Matter() {
+  const pathname = usePathname(),
+    [active, setActive] = useState(false);
   const [level, setLevel] = useState(0),
     [dpr, setDpr] = useState<number | [number, number]>(quality.dpr);
   const [built, setBuilt] = useState(false),
@@ -96,21 +105,28 @@ export default function Matter({ active }: { active: boolean }) {
   const ready = guided && settled;
 
   useLayoutEffect(() => {
-    if (!active) return;
-    S.active = true;
-    measure();
-    addEventListener("resize", measure);
-    const watch = new ResizeObserver(measure);
+    const look = () => {
+      const open = visit();
+      S.active = open;
+      setActive(open);
+    };
+    look();
+    addEventListener("resize", look);
+    // Also hears of a page that arrives late, and of a list that is filtered.
+    const watch = new ResizeObserver(look);
     watch.observe(document.body);
     return () => {
       S.active = false;
-      removeEventListener("resize", measure);
+      removeEventListener("resize", look);
       watch.disconnect();
     };
-  }, [active]);
+  }, [pathname]);
 
   useEffect(() => {
-    if (!able || lost) skipLoader();
+    if (able && !lost) return;
+    skipLoader();
+    // the pages close the room that they keep for the matter
+    document.documentElement.classList.add("plain");
   }, [lost]);
 
   useEffect(() => {

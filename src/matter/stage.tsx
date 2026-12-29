@@ -8,6 +8,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { calm, quality } from "./device";
 import { loaded } from "./loading";
 import { poke } from "./play";
+import { formIndex } from "./shapes";
 import { S, scenes, type Scene } from "./store";
 
 const mix = THREE.MathUtils.lerp;
@@ -122,9 +123,19 @@ export function Tuner({ built, level, setLevel, setDpr, onSettled }: Tuned) {
 
 /** Turns scroll into matter: which two forms, how far between them, and where the camera is. */
 export function Director() {
-  const view = useRef({ look: new THREE.Vector3(), next: new THREE.Vector3() });
+  const view = useRef({ look: new THREE.Vector3(), next: new THREE.Vector3(), shift: new THREE.Vector2() });
+  // Where the camera was when the last page closed.
+  const before = useRef({ hopping: false, at: new THREE.Vector3(), look: new THREE.Vector3(), shift: new THREE.Vector2() });
   useFrame(({ camera, size }, dt) => {
-    const { look, next } = view.current;
+    if (!scenes.length) return;
+    const { look, next, shift } = view.current,
+      was = before.current;
+    if (S.hop.t < 1 && !was.hopping) {
+      was.at.copy(camera.position);
+      was.look.copy(look);
+      was.shift.copy(shift);
+    }
+    was.hopping = S.hop.t < 1;
     dt = Math.min(dt, 0.05);
     if (!calm) S.time += dt;
     const y = window.scrollY + 1;
@@ -134,14 +145,25 @@ export function Director() {
       t = Math.min(1, Math.max(0, (y - top) / height));
     S.index = i;
     S.local = t;
-    const a = scenes[i],
+    const a = scenes[Math.min(i, scenes.length - 1)],
       b = scenes[Math.min(i + 1, scenes.length - 1)],
       start = quality.small ? 0.42 : 0.46,
-      go = Math.min(1, Math.max(0, (t - start) / (0.98 - start)));
+      go = scenes.length > 1 ? Math.min(1, Math.max(0, (t - start) / (0.98 - start))) : 0;
+    // In a case study, a chosen form is the form of the whole page.
+    const pieces = a.from ?? formIndex.loose,
+      whole = S.swaps[scenes.length - 1]?.to ?? a.form;
+    S.building = false;
     if (S.intro < 1 && go === 0) {
       S.from = 0;
-      S.to = a.form;
+      S.to = a.built === undefined ? (S.swaps[i]?.to ?? a.form) : a.built < 1 ? pieces : whole;
       S.mix = S.intro;
+    } else if (a.built !== undefined && !(S.swaps[i]?.t < 1 && go === 0)) {
+      const ready = mix(a.built, b.built ?? a.built, ease(go));
+      S.from = pieces;
+      S.to = whole;
+      S.mix = ready === 1 ? 1 : ready * S.whole;
+      if (S.film === "lost") S.mix += Math.sin(S.time * 0.9) * 0.07 * S.whole;
+      S.building = true;
     } else if (S.swaps[i] && go === 0) {
       S.from = S.swaps[i].from;
       S.to = S.swaps[i].to;
@@ -151,12 +173,19 @@ export function Director() {
       S.to = S.swaps[i + 1]?.to ?? b.form;
       S.mix = a === b ? 0 : go;
     }
+    if (S.hop.t < 1) {
+      S.to = S.mix > 0.5 ? S.to : S.from;
+      S.from = S.hop.from;
+      S.mix = S.hop.t;
+      S.building = false;
+    }
     const m = ease(go),
       portrait = size.width < 820,
       wave = Math.sin(S.time * 0.13) * 0.09;
     S.drag += S.dragSpeed;
     S.dragSpeed *= 0.94;
     if (!S.pointer.down) S.drag *= 0.985;
+    if (S.film === "projects" && !calm && !S.pointer.down && !S.picks[formIndex.ringA]) S.turn += dt * 0.07;
     const drift = (v: number) => (v - 0.2) * 0.28,
       hold = mix(drift(t), drift(0), m); // ends exactly where the next section begins
     const turnOf = (s: Scene) => (portrait ? (s.azPhone ?? s.az) : s.az),
@@ -174,15 +203,22 @@ export function Director() {
       look.y + Math.sin(el) * dist,
       look.z + Math.cos(az) * Math.cos(el) * dist,
     );
-    camera.lookAt(look);
-    if (S.launch > 0) camera.position.z -= S.launch * S.launch * 9;
     const sa = portrait ? a.phone : a.shift,
       sb = portrait ? b.phone : b.shift;
+    shift.set(mix(sa[0], sb[0], m), mix(sa[1], sb[1], m));
+    if (was.hopping) {
+      const far = ease(S.hop.t);
+      camera.position.lerpVectors(was.at, camera.position, far);
+      look.lerpVectors(was.look, look, far);
+      shift.lerpVectors(was.shift, shift, far);
+    }
+    camera.lookAt(look);
+    if (S.launch > 0) camera.position.z -= S.launch * S.launch * 9;
     (camera as THREE.PerspectiveCamera).setViewOffset(
       size.width,
       size.height,
-      -mix(sa[0], sb[0], m) * size.width,
-      -mix(sa[1], sb[1], m) * size.height,
+      -shift.x * size.width,
+      -shift.y * size.height,
       size.width,
       size.height,
     );
@@ -227,7 +263,7 @@ export function Guide({ onReady }: { onReady: () => void }) {
   const [robot, setRobot] = useState<THREE.Group>(),
     root = useRef<THREE.Group>(null),
     inner = useRef<THREE.Group>(null),
-    last = useRef(-1);
+    last = useRef("");
   const parts = useRef<ReturnType<typeof prepare>>(null);
   const move = useRef({ at: new THREE.Vector3(-14, 6, 4), goal: new THREE.Vector3(), speed: new THREE.Vector3(), v: new THREE.Vector3() });
 
@@ -255,11 +291,11 @@ export function Guide({ onReady }: { onReady: () => void }) {
   }, [onReady]);
 
   useFrame(({ camera, size }, dt) => {
-    if (!parts.current || !root.current || !inner.current) return;
+    if (!parts.current || !root.current || !inner.current || !scenes.length) return;
     const { at, goal, speed, v } = move.current;
     dt = Math.min(dt, 0.05);
     const portrait = size.width < 820,
-      a = scenes[S.index],
+      a = scenes[Math.min(S.index, scenes.length - 1)],
       b = scenes[Math.min(S.index + 1, scenes.length - 1)],
       lead = ease(Math.min(1, Math.max(0, (S.local - 0.42) / 0.36)));
     const pa = portrait ? a.botPhone : a.bot,
@@ -283,7 +319,7 @@ export function Guide({ onReady }: { onReady: () => void }) {
     inner.current.rotation.set(
       -turn(v.y, S.gaze.y, S.look.y) * 0.45 + speed.y * -0.03,
       turn(v.x, S.gaze.x, S.look.x) * 0.75 + speed.x * 0.05 + S.spin,
-      speed.x * -0.05 + Math.sin(S.time * 0.9) * 0.04,
+      speed.x * -0.05 + Math.sin(S.time * 0.9) * 0.04 + S.shrug * 0.22,
     );
     const { k27_eye: eye, k27_vane_l: left, k27_vane_r: right } = parts.current,
       flap = speed.y * 0.06 + Math.sin(S.time * 2) * 0.05;
@@ -291,10 +327,12 @@ export function Guide({ onReady }: { onReady: () => void }) {
     left.position.x = -0.05 - Math.abs(speed.x) * 0.02;
     left.rotation.x = flap;
     right.rotation.x = -flap;
+    left.position.y = right.position.y = S.shrug * 0.32;
     const now = lead > 0.6 ? Math.min(S.index + 1, scenes.length - 1) : S.index;
-    if (S.intro > 0.9 && now !== last.current) {
-      last.current = now;
-      S.say?.(scenes[now].says);
+    const place = `${S.film} ${now}`;
+    if (S.intro > 0.9 && S.hop.t > 0.6 && place !== last.current) {
+      last.current = place;
+      S.say?.(scenes[Math.min(now, scenes.length - 1)].says);
     }
     const bubble = document.getElementById("bubble");
     if (bubble) {

@@ -3,16 +3,16 @@ import Link from "next/link";
 
 import { ButtonLink } from "@/components/site/button-link";
 import { ContactForm } from "@/components/site/contact-form";
-import { Ask, HomeMotion, Layers, Questions, Rooms, Speak, Tickets } from "@/components/site/home/controls";
+import { Ask, HomeMotion, Layers } from "@/components/site/home/controls";
+import { ProjectControls } from "@/components/site/home/project-controls";
 import { socialLinks } from "@/constants/constants";
-import { homeProjects, placesToGo, preparedAnswers } from "@/content/home";
+import { homeProjects, placesToGo } from "@/content/home";
 import { groupSkills } from "@/content/skills";
 import { getEducationCertifications } from "@/lib/data/education-certification";
 import { getProjects } from "@/lib/data/project";
 import { getSkills } from "@/lib/data/skills";
 import { getWorkExperiences } from "@/lib/data/work-experience";
 import { descriptionLines, monthSpan, yearSpan } from "@/lib/format";
-import "@/matter/matter.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -22,7 +22,7 @@ const crowded = ["eventflow", "ai-pdf-chatbot"];
 /** Each section is taller than the screen. Its text stays, while the scroll rebuilds the matter behind it. */
 function Section({ id, title, right, children }: { id: string; title: string; right?: boolean; children: React.ReactNode }) {
   return (
-    <section id={id} tabIndex={-1} aria-label={title} className={right ? "right" : undefined}>
+    <section id={id} data-scene={id} tabIndex={-1} aria-label={title} className={right ? "right" : undefined}>
       <div className="panel">
         <div className="copy">
           <h2>{title}</h2>
@@ -57,22 +57,9 @@ export default async function Home() {
     ...(education?.achievements.map((item) => item.title) ?? []),
   ].filter(Boolean);
 
-  // What a visitor can do with the form of each project.
-  const controls: Record<string, React.ReactNode> = {
-    immarsify: <Rooms />,
-    eventflow: <Tickets />,
-    "ai-pdf-chatbot": (
-      <>
-        <h3>Try it on Kinesh</h3>
-        <Questions answers={preparedAnswers(all, work ?? [])} />
-      </>
-    ),
-    "ai-interview-analysis": <Speak />,
-  };
-
   return (
-    <div className="home">
-      <section id="home" tabIndex={-1} aria-label="Kinesh Lohar" className="hero">
+    <div className="home" data-film="home">
+      <section id="home" data-scene="home" tabIndex={-1} aria-label="Kinesh Lohar" className="hero">
         <div className="panel">
           <div className="copy">
             <h1>Kinesh Lohar</h1>
@@ -106,7 +93,7 @@ export default async function Home() {
             </Link>
             {i === shown.length - 1 && <Link href="/projects">See all {all.length} projects</Link>}
           </p>
-          {controls[project.slug]}
+          <ProjectControls slug={project.slug} projects={all} work={work ?? []} />
         </Section>
       ))}
 
