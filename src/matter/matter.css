@@ -7,11 +7,8 @@
   /* Not 0: browsers do not draw what nobody can see, and then the tuner in stage.tsx takes every device for a fast one. */
   opacity: 0.01;
   transition: opacity 0.6s;
-
-  > div,
-  canvas {
-    touch-action: pan-y !important;
-  }
+  /* A sideways drag turns the form. It is the stage that is touched, because the canvas inside lets the pointer through. */
+  touch-action: pan-y;
 }
 .live .stage {
   opacity: 1;
