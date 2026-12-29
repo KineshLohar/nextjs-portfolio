@@ -522,6 +522,9 @@
       width: 100%;
     }
   }
+  #bubble {
+    z-index: 1; /* the text covers it when it passes */
+  }
   #bubble span {
     max-width: 170px;
     font-size: 15px;

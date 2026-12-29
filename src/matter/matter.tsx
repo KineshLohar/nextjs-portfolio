@@ -37,7 +37,9 @@ function Pointer() {
       point(e);
       if (!S.active || S.film === "login" || (e.target instanceof Element && e.target.closest("a, button, input, textarea, label, .sheet"))) return;
       pointer.down = 1;
-      if (S.film === "lost") collapse();
+      // The ring and the 404 answer in their own way. A wave as well would paint them green.
+      if (S.film === "projects") return;
+      if (S.film === "lost") return collapse();
       // The wave starts where the click meets the plane through the middle of the form.
       const { camera } = get(),
         away = new THREE.Vector3(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position).normalize();
