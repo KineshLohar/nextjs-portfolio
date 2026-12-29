@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { secondButton } from "@/components/site/button-link";
@@ -12,12 +11,14 @@ import { getResume } from "@/lib/data/resume";
 import { getSkills } from "@/lib/data/skills";
 import { getWorkExperiences } from "@/lib/data/work-experience";
 import { descriptionLines, monthSpan, yearSpan } from "@/lib/format";
+import { JsonLd, pageMetadata, resumeGraph } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/resume",
   title: "Resume & education",
   description: "Work, projects, skills, education and certificates of Kinesh Lohar, full-stack developer in Mumbai.",
-  alternates: { canonical: "/resume" },
-};
+  picture: "resume",
+});
 
 /** Google Drive opens its viewer by default. This form of the link downloads the file. */
 function downloadLink(link: string) {
@@ -158,6 +159,7 @@ export default async function Resume() {
         </div>
       </article>
       <Follow />
+      <JsonLd graph={resumeGraph({ education: education.data })} />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { ProjectPicture } from "@/components/site/project-picture";
 import { skillName } from "@/content/skills";
 import { getProjects } from "@/lib/data/project";
 import { getWorkExperiences } from "@/lib/data/work-experience";
+import { JsonLd, pageMetadata, projectGraph } from "@/lib/seo";
 
 // Built ahead of time, so an unknown address answers 404 instead of an empty page.
 export const ensureStatic = "navigation";
@@ -32,11 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return { title: "Page not found" };
 
   const { project } = found;
-  return {
+  return pageMetadata({
+    path: `/projects/${project.slug}`,
     title: project.title,
     description: project.summary ?? project.description.slice(0, 160),
-    alternates: { canonical: `/projects/${project.slug}` },
-  };
+    picture: project.slug,
+  });
 }
 
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
@@ -136,6 +138,7 @@ export default async function CaseStudy({ params }: Props) {
           </nav>
         </div>
       </section>
+      <JsonLd graph={projectGraph(project)} />
     </article>
   );
 }

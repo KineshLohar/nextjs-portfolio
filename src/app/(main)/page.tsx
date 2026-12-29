@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ButtonLink } from "@/components/site/button-link";
@@ -6,15 +5,17 @@ import { ContactForm } from "@/components/site/contact-form";
 import { Ask, HomeMotion, Layers } from "@/components/site/home/controls";
 import { ProjectControls } from "@/components/site/home/project-controls";
 import { socialLinks } from "@/constants/constants";
-import { homeProjects, placesToGo } from "@/content/home";
+import { about, homeProjects, lead, placesToGo } from "@/content/home";
+import { certificatesOf } from "@/content/site";
 import { groupSkills } from "@/content/skills";
 import { getEducationCertifications } from "@/lib/data/education-certification";
 import { getProjects } from "@/lib/data/project";
 import { getSkills } from "@/lib/data/skills";
 import { getWorkExperiences } from "@/lib/data/work-experience";
 import { descriptionLines, monthSpan, yearSpan } from "@/lib/format";
+import { homeGraph, JsonLd, pageMetadata, siteDescription, siteTitle } from "@/lib/seo";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = pageMetadata({ path: "/", title: siteTitle, description: siteDescription, picture: "home" });
 
 /** These need the room for what a visitor can do with them. Their role is in the case study. */
 const crowded = ["eventflow", "ai-pdf-chatbot"];
@@ -44,14 +45,7 @@ export default async function Home() {
   const all = projects ?? [];
   const shown = homeProjects.flatMap((slug) => all.find((project) => project.slug === slug) ?? []);
   const degree = education?.education[0];
-  const [newest, ...others] = education
-    ? [
-        ...education.onlineCertificates,
-        ...education.professionalCertificates,
-        ...education.institutionalCertificates,
-        ...education.otherCertificates,
-      ].sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? ""))
-    : [];
+  const [newest, ...others] = certificatesOf(education).sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? ""));
   const more = [
     others.length > 0 && `${others.length} more ${others.length > 1 ? "certificates" : "certificate"}`,
     ...(education?.achievements.map((item) => item.title) ?? []),
@@ -63,7 +57,7 @@ export default async function Home() {
         <div className="panel">
           <div className="copy">
             <h1>Kinesh Lohar</h1>
-            <p className="lead">Full-stack developer in Mumbai. This is how I imagine 2027: software that builds itself around you.</p>
+            <p className="lead">{lead}</p>
             <p className="flex flex-wrap gap-3 max-md:gap-2">
               <ButtonLink href={shown[0] ? `/#${shown[0].slug}` : "/projects"}>See projects</ButtonLink>
               <ButtonLink href="/#contact" second>
@@ -76,11 +70,9 @@ export default async function Home() {
       </section>
 
       <Section id="about" title="I work on the whole stack">
-        <p>
-          From the screen people touch to the data behind it. At I-Pangram I built a SaaS platform for virtual tours, where visitors can buy what they
-          see, and a dashboard and CRM where each role sees only what it should.
-        </p>
-        <p>I am at my best when a request is complicated and the result has to feel simple.</p>
+        {about.map((text) => (
+          <p key={text}>{text}</p>
+        ))}
       </Section>
 
       {shown.map((project, i) => (
@@ -158,6 +150,7 @@ export default async function Home() {
 
       <Ask places={placesToGo(all)} />
       <HomeMotion />
+      <JsonLd graph={homeGraph({ skills: skills ?? [], projects: all })} />
     </div>
   );
 }
