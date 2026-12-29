@@ -57,16 +57,18 @@ const sea: Build = (out, k, N) => {
 const isSmall = (k: number) => k < 0.7;
 
 /** The wide headline letters. */
-export const headline = "750 200px Anek, sans-serif";
+export const headline = "750 expanded 200px Anek, sans-serif";
+/** A place to draw on, in the worker or, in an older Safari, in the page. */
+const canvas = (width: number, height: number) =>
+  "OffscreenCanvas" in self ? new OffscreenCanvas(width, height) : (Object.assign(document.createElement("canvas"), { width, height }) as unknown as OffscreenCanvas);
 
 /** Any text, as thousands of standing bars. */
 function textForm(lines: string[], { width = 11, max = 4.6 } = {}): Build {
   return (out, k, N) => {
-    const c = new OffscreenCanvas(1, 1),
+    const c = canvas(1, 1),
       g = c.getContext("2d", { willReadFrequently: true })!;
     const put = () => {
       g.font = headline;
-      g.fontStretch = "expanded";
       g.textBaseline = "alphabetic";
     };
     put();
@@ -892,7 +894,7 @@ const ringForm = (projects: string[]): Build => (out, k) => {
     cell = w / cols;
   projects.forEach((slug, i) => {
     const a = (i / n) * TAU,
-      g = new OffscreenCanvas(180, 124).getContext("2d", { willReadFrequently: true })!;
+      g = canvas(180, 124).getContext("2d", { willReadFrequently: true })!;
     (drawings[slug] ?? drawings.other)(g);
     const art = g.getImageData(0, 0, 180, 124).data;
     for (let x = 0; x < cols; x++)
