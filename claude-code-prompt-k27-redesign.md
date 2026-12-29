@@ -1,10 +1,12 @@
-# v-2027: replace the building with K27 and the Core
+# v-2027: living matter
 
-You are on branch `v-2027` of my portfolio. The code so far follows an older brief: a green site with a dotted Mumbai building. **I have changed the design direction completely.** Your job is to keep the engineering and replace the look, the 3D and the motion.
+You are on branch `v-2027` of my portfolio (Next.js App Router, Tailwind 4, MongoDB). The code there follows an old brief: a green site with a dotted building. **I have replaced that design with a working prototype.** Your job is to bring the prototype into this codebase, connect it to my real content, and extend it to every page.
 
-This file replaces `claude-code-prompt-v2027.md`. Ignore that file and delete it in Stage 1.
+This file replaces every earlier prompt. Delete `claude-code-prompt-v2027.md` in Stage 1.
 
-Work through the seven stages in order. At the end of each one: run the checks, commit, send me the report it asks for, and **stop until I reply "continue"**.
+**The most important rule: port the prototype, do not reinvent it.** It has been designed, tested and approved. Start from its code. Change its look or motion only where this file asks for it.
+
+Work through the six stages in order. At the end of each: run the checks, commit, send the report, and **stop until I reply "continue"**.
 
 ---
 
@@ -13,269 +15,209 @@ Work through the seven stages in order. At the end of each one: run the checks, 
 **1. Check the design folder.** The repo root must contain:
 
 ```
-design/hero-preview.png       the approved look
-design/objects-preview.png    the other seven objects
-design/hero-live-start.png    what the starting code below looks like in a browser
-design/hero-reference.js      tested three.js code for the hero: camera, lights, materials
-design/3d/web/*.glb           11 web-ready models
-design/3d/build.py, textures.py, tex/   Blender source, only for later changes
+design/prototype/        the working prototype (React Three Fiber, GSAP, Lenis)
+design/shots/            how each section must look at 1280 x 720
+design/3d/               Blender source of the K27 robot, only for later changes
 ```
 
-If anything is missing, stop and tell me. Open the three images and the reference code, and study them before writing code.
+If anything is missing, stop and tell me. Then run the prototype and use it fully: scroll it, click everything, type a name, use the command bar.
+
+```
+cd design/prototype && npm install && npm run build && npx serve dist
+```
 
 **2. Facts from me.** Blank means use the fallback. Never invent a fact, number, client or date.
 
 | Fact | My answer | Fallback |
 |---|---|---|
-| Do I still work at I-Pangram? | | Show the database dates; no `worksFor` in JSON-LD |
-| Years I worked on Immarsify | | Leave out |
+| Do I still work at I-Pangram? | | Use the database dates |
 | One confirmed result for Immarsify | | Leave out |
 | Interview Analysis: client work or my own? Which year? | | Leave out |
-| Portrait at `public/portrait-2027.jpg` | | No portrait, and no stock or generated person |
 | Production domain | | `https://kineshlohar.vercel.app` |
 
 **3. Rules**
 - Commit in small steps on `v-2027`. Do not push, merge or deploy.
-- Treat the database as production: read only. Never print secrets or contact messages.
-- No new runtime packages. `three` and `lenis` are already installed. Do not bring back GSAP, and do not add React Three Fiber.
+- The database is production: read only. Never print secrets or contact messages.
+- **Pin these versions.** `three` 0.188, which is in the repo now, does not work with `postprocessing`.
+
+```
+three@0.187.0  @types/three@0.187  @react-three/fiber@9.8.2  @react-three/postprocessing@3.2.3
+postprocessing@6.39.6  gsap@3.15.1  lenis@1.3.32
+```
+
+- No other runtime packages without asking me.
 - Read `node_modules/next/dist/docs/` before using Next.js caching, metadata or view transition APIs.
 - Never detect Lighthouse or bots to serve them something different.
 
 ---
 
-## What stays and what goes
+## The idea
 
-I reviewed the branch. The build and lint pass, there is no sideways scrolling, and pages work from the saved snapshot when the database is down.
+**My 2027: matter becomes programmable, and software builds itself around you.** The whole site is made from one body of 16,384 small machined blocks. They never disappear and nothing is swapped in. The same blocks rebuild themselves into every part of my story, on every page. K27, a small hovering robot, guides the visitor.
 
-**Keep, and do not rewrite**
-- Everything in `src/lib/data`, `src/lib/server-actions`, `src/db`, `src/models`, auth, rate limits, mail and admin
-- `src/content/snapshot.*`, `src/content/case-studies.ts`, the project slugs, filters and redirects
-- `src/scene/loop.ts`, `src/lib/when-idle.ts`, `src/lib/when-scrolled.ts`
-- The ideas in `scene-canvas.tsx` (one canvas, loaded when idle, stills for weak devices) and `page-motion.tsx` (Lenis, native touch, quick navigation, Back and Forward handling)
-- The pattern in `scene-slot.tsx`: the server sends a still, and the live scene takes over in the same place
-- Anek Latin and `src/fonts`
+### How the prototype works
 
-**Remove completely**
-- `src/scene/model.ts`, `model.worker.ts`, `shots.ts`, `stage.ts`, `director.ts`, and every still in `src/content/stills`
-- The green, peach and yellow palette, dotted borders, balcony-shaped buttons, and `rounded-tr-[4rem]` corners
-- All building words in ids, file names, comments and copy: terrace, living room, plant room, staircase, street door, lift, floors, doorways
+| File | Job |
+|---|---|
+| `src/shapes.js` | Every form as a list of blocks: position, size, rotation, tone, group |
+| `src/Swarm.jsx` | The simulation. Pass 1 moves the blocks of one form. Pass 2 carries them between two forms and applies pointer and click forces. The mesh then only reads the result. |
+| `src/Stage.jsx` | Studio lighting, scroll director and camera, K27, automatic quality, bloom and tone mapping |
+| `src/store.js` | One entry per section: form, camera, screen position, K27's place and line |
+| `src/main.jsx` | Page content, interactions, loader, command bar |
 
----
+**Keep these decisions. Each one fixed a real problem.**
+- Each form is its own small shader program. One large shader froze a Windows laptop for many seconds.
+- The simulation runs once per block, not once per corner.
+- Shaders compile in the background, before the first frame.
+- Quality is tuned before the intro starts, so the canvas never resizes while scrolling.
+- Tone mapping always runs, so colours match at every quality level.
+- **Sections join without a seam.** Camera, form, K27 and any scroll-driven value must end a section exactly where the next one begins. An earlier version reset the camera's slow drift at every boundary, which showed as a one-frame jump. When you add a section or page, freeze time, step the scroll 1 px at a time across the boundary, and confirm that the camera's step there is no larger than the steps around it.
+- A choice made in one section, such as a skill layer, is stored per form in `S.picks`, so it never changes another form.
+- `S` is a plain object that GSAP animates. Do not turn it into React state.
 
-## The look
-
-**A product launch film from 2027.** Dark studio, precise machining, soft reflections, one electric colour.
-- **The Core** is a computing block whose five layers show how I build software.
-- **K27** is a small hovering robot, my AI co-worker, who guides visitors through the site.
-
-Do not claim on the page that they are real products.
-
-### Colour (dark only)
+### Colour
 
 | Token | Hex | Use |
 |---|---|---|
 | `paper` | `#141416` | Background |
-| `well` | `#0C0C0D` | Recessed areas |
-| `glass` | `#303034` | Raised surfaces, inputs |
+| `glass` | `#303034` | Controls |
 | `ink` | `#F1F1EE` | Text |
 | `ink-soft` | `#B4B4B0` | Secondary text |
-| `volt` | `#D4FF3F` | Main button, active state, light in the 3D |
+| `volt` | `#D4FF3F` | Main button, active state, a few blocks |
 | `on-volt` | `#111111` | Text on volt |
 
-Volt covers less than about 5% of any screen. No green surfaces, no second accent, no text gradients.
+Volt is a spark, not a theme. Blocks are mostly graphite, ceramic white and titanium, with warm white lights. No green surfaces anywhere.
 
-### Type and layout
-- Headlines: Anek Latin at width 125, weight 750, large, with tight line height. Body: 17 to 18 px, width 100, weight 400, under 75 characters a line.
-- Buttons are full pills. Images have one small radius (12 px).
-- Text sits on calm background, never over busy 3D.
-- Design for 360, 390, 768, 1024, 1440 and 1920 px.
-
-### Avoid
-All-caps labels above headings, 01/02/03 numbering, text joined by middle dots, glass cards, glowing borders, star fields, grid floors, floating blobs, custom cursors, count-up numbers, loading screens, and the same fade-in on every section. Do not copy Bhavya Dhanwani's layout or ideas; only the colour family is shared.
+Headlines use Anek Latin at width 125 and weight 750. Body text is 17 to 18 px. Sentence case. No all-caps labels, numbered markers, glass cards, custom cursors or star fields.
 
 ---
 
-## The models
+## Stage 1: the prototype inside Next.js
 
-All are in `design/3d/web/`. Copy them to `public/3d/`. They use meshopt compression and WebP textures. Up is +Y and fronts face +Z. I loaded all of them in three.js 0.188 without errors.
+1. Tag the old state: `git tag building-version`. Commit `design/`. Delete the old prompt file.
+2. **Remove the building:** `src/scene/model.ts`, `model.worker.ts`, `shots.ts`, `stage.ts`, `director.ts`, their stills, the green, peach and yellow tokens, dotted borders, and all building words in ids, file names, comments and copy.
+3. **Keep and do not rewrite:** `src/lib/data`, `src/lib/server-actions`, `src/db`, `src/models`, auth, rate limits, mail, admin, the content snapshot, case studies, slugs, filters and redirects.
+4. **Port the prototype to TypeScript** in `src/matter/`, keeping the file split above.
+   - One `<Canvas>` in the public layout. It stays mounted while pages change.
+   - Load all 3D code with a dynamic import, client only. Pages stay Server Components, and only small parts are client components.
+   - Every word on the page is in the server HTML and readable without JavaScript.
+   - Replace `page-motion.tsx` with the prototype's Lenis setup, but keep its handling of Back, Forward and native touch.
+   - Clean up every listener, timer, tween, render target, geometry and texture on unmount. React Strict Mode must not create things twice.
+   - Remove the test hooks (`window.__TEST`, `__S`, `__three` and similar), or limit them to development.
+5. **Homepage:** all nine sections, exactly as in the prototype.
 
-| File | Size | Named parts to animate |
+**Done when** the boundary check above passes for all eight section changes on desktop and phone, each section matches its picture in `design/shots/` at 1280 x 720, every interaction from the prototype works, and build, lint and typecheck pass.
+**Report:** side-by-side images of all nine sections, the phone version at 390 px, and a recording of one full scroll. **I must approve this before you go on.**
+
+---
+
+## Stage 2: the loader and real content
+
+**Loader.** Port it from the prototype.
+- It follows five real steps: fonts, forms, shaders, K27, tuning. Never fake the progress.
+- When ready, K27's eye closes and the screen breaks into tiles that fall away.
+- Show it only on the first page of a visit. Never show it again while moving between pages.
+- The page's HTML exists underneath it from the start. It must open by itself after 8 seconds, on any error, without JavaScript, and at once with reduced motion.
+
+**Real content.** Replace the text written into the prototype with data from the existing data layer.
+- Projects, skills, work, education and certificates come from the database, with the snapshot as fallback. Reuse `case-studies.ts` and `groupSkills`.
+- Rename the skill layer "Payments and services" to "AI and services". Order: Interface, API, AI and services, Data, Deployment. Hide tools that no project used.
+- The AI PDF Chatbot section answers three prepared questions about me from real page content, and says that the answers are prepared.
+- The contact form uses the existing Server Action. **The launch plays only after the server confirms.** On an error, the matter shakes once and K27 looks at the field. Remove the "preview" wording.
+- The command bar matches words to pages and projects in the browser. It does not call an AI service.
+
+**Navigation:** Projects, Skills, Resume & education, Contact. On phones, a full-screen menu that also works without JavaScript.
+
+**Report:** a list of what comes from where, plus the site running with the database unreachable.
+
+---
+
+## Stage 3: matter on every page
+
+Every public page uses the same blocks. Add new forms to `shapes.js` in the same style: build them, look at a render from the page's camera, name what looks weak, improve them, and look again. At least two rounds each.
+
+| Page | Form | Interaction |
 |---|---|---|
-| `core.glb` | 293 KB | `core_0_rods`, `core_1_infra`, `core_2_data`, `core_3_intelligence`, `core_4_api`, `core_5_interface` |
-| `k27.glb` | 268 KB | `k27_body`, `k27_eye`, `k27_vane_l`, `k27_vane_r`, `k27_thruster`, `k27_fin` |
-| `core-phone.glb`, `k27-phone.glb` | 171 KB, 123 KB | The same parts, lighter |
-| `cart.glb` | 40 KB | `cart_body`, `cart_pins`, `cart_light`, `cart_screen` (clean UVs: put the project screenshot here) |
-| `portal.glb` | 80 KB | `portal_frame`, `portal_room`, `portal_furniture`, `portal_lamp` |
-| `flow.glb` | 142 KB | `flow_gateway`, `flow_auth`, `flow_events`, `flow_tickets`, `flow_notify`, `flow_tubes`, `flow_capsules`, `flow_base` |
-| `pdf.glb` | 131 KB | `pdf_sheet_1` to `pdf_sheet_6`, `pdf_cubes`, `pdf_cubes_lit` |
-| `lens.glb` | 213 KB | `lens_barrel`, `lens_ring_a`, `lens_ring_b`, `lens_ring_c`, `lens_iris`, `lens_wave`, `lens_glass` |
-| `arch.glb` | 98 KB | `arch_frame`, `arch_plate_1` to `arch_plate_6` |
-| `plug.glb` | 72 KB | `plug_head`, `plug_cable`, `plug_socket` |
+| `/projects` | A ring of nine panels, one per project | Drag to spin it. Hovering or focusing a project in the list turns its panel to the front and lights it. Filters rebuild the ring with only the matching projects. |
+| `/projects/[slug]` | The project's own form in three states: scattered for the problem, half built for the decisions, complete for the result | Scrolling builds it. The interaction from the homepage works here too. |
+| `/resume` | A wall of plates, one per degree and certificate | The plate for the entry being read slides out and lights. It stays beside the text, never behind it, and is hidden in print. |
+| 404 | The digits 404, collapsing | Every click makes them fall apart and try again. K27 shrugs. |
+| `/login` | The calm sea of blocks | None |
+| `/admin` | No 3D | |
 
-Load them with `GLTFLoader` and `MeshoptDecoder` from `three/addons`. **Never set position, rotation or scale directly on a named part:** the compressed files store their own transforms there, and the parts will jump. Wrap each named part in its own group first, and animate the group. `design/hero-reference.js` shows how. Match only the top-level named parts, because their child meshes have similar names.
+**Forms for the other projects**
+- Project management app: a board with columns, and cards that move across
+- This portfolio: K27's face, built from blocks
+- Nike storefront: a plain running shoe of my own design, with no logo
+- Discord clone: speech bubbles joined by a voice wave
+- Mojito landing page: a tall glass with rising blocks
 
-### Lighting recipe (this is what makes it look premium)
+Real screenshots stay on every project page as normal images. The 3D never replaces the information.
 
-A default three.js setup makes these models look flat and grey. `design/hero-reference.js` is a tested start with the camera and lights below. It already gets the framing, metal and volt colour right. It still lacks contact shadows, believable glass blocks, a brighter circuit board and deep blacks between the layers. Those are yours to add.
-
-1. **Environment:** a small scene of glowing rectangles on near-black, baked once with `PMREMGenerator`. Panels, as position and size: key (-5, 6.5, 6) 5x3; right rim (7, 4.5, -1.5) 1.6x6; top back strip (-4, 4, -5) 7x1.4; low front (1.5, -0.5, 8) 7x1.2; and a volt strip (6, -1, -5) 0.6x5. Aim each at the centre.
-2. **One soft directional light** from the key side for shape and contact shadow.
-3. **Tone mapping:** AgX, starting at exposure 1.15. Give the material named `lime_light` an unlit volt colour with tone mapping off, so it stays exactly `#D4FF3F`.
-4. **Glass:** three.js cannot show glass behind glass, and stacked transmissive parts turn blurry. Use real transmission on at most one part in view. Make all other glass a transparent physical material with low opacity, strong reflections and bright edges. This matters most for `arch`, `pdf` and `flow`.
-5. **Bloom** on volt only, small and soft, on capable desktops.
-
-**Camera that matches the hero preview:** vertical field of view 23 degrees at 16:9, position (0.15, 3.2, 13.6), looking at (-0.35, 0.05, 0). Core at (2.35, -1.72, -1.0), turned 33 degrees, scale 0.86, with the layers above the base raised by a further 0.42, 0.84, 1.26 and 1.68, and the rods stretched 1.76 times. K27 at (-0.35, 0.25, 2.6), turned 17 degrees, scale 0.86, tilted slightly.
+**Report:** each page at 390 and 1440 px, and a recording of every interaction.
 
 ---
 
-## Stage 1: clear the old design
+## Stage 4: motion between pages
 
-1. Tag the current state: `git tag building-version`. Commit the `design/` folder. Delete the old prompt file.
-2. Remove everything in the "Remove completely" list. Replace the colour tokens and restyle buttons, forms, filters, project pictures and admin with the new ones. Update `themeColor`.
-3. Rename the homepage sections and their ids: `hero`, `about`, `projects`, `skills`, `experience`, `contact`. Fix every link that used the old ids.
-4. **Navigation:** Home, Projects, Resume & education, and a volt Contact button. On phones, a full-screen menu that also works without JavaScript.
-5. **New copy**
-   - Hero: "I build full-stack products, AI tools and virtual spaces." Buttons: "See projects", "Contact me".
-   - About heading: "I work on the whole stack"
-   - Skills heading: "How I build a product"
-   - Contact heading: "Tell me what you want to build"
-   - 404: "This page is unplugged"
-6. **Content fixes from my review**
-   - Skills: rename "Payments and services" to "AI and services". Order from top to bottom: Interface, API, AI and services, Data, Deployment. Hide tools that say "Not in a project shown here".
-   - Experience: newest first, with the job and the degree only. School certificates belong on the resume page.
-   - Resume page title: "Resume & education", with jump links to Work, Education and Certificates.
-7. Use a temporary crop of `design/hero-preview.png` as the hero still.
-
-**Done when** no old colour, word or file is left (prove it with a search), and build, lint and typecheck pass.
-**Report:** screenshots of every page at 390 and 1440 px.
-
----
-
-## Stage 2: the hero, live
-
-This stage decides whether the site looks premium. Take your time.
-
-1. Start from `design/hero-reference.js`. Build the new scene code in `src/scene/`: `assets.ts` (loading, caching, disposal), `studio.ts` (renderer, environment, materials), `quality.ts` (levels), `director.ts` (page and scroll to scene), and `scenes/hero.ts`.
-2. Give every scene the same shape, so later ones are easy to add: load, enter, update with scroll progress and pointer, leave, dispose.
-3. **Opening move, about 2 seconds:** the Core is closed and dark. A volt line runs around the base. The layers part one after another. K27's eye lights, it lifts, and it turns to the visitor. Name and buttons are readable from the first paint.
-4. **K27 feels alive:** a slow hover, side vanes that react to movement, a blink every few seconds, and eye and body following the pointer with a slight delay. On phones it reacts to scrolling and taps.
-5. **Portrait framing for phones:** name first, machines below, nothing cropped badly.
-6. **Compare** a live screenshot with `design/hero-preview.png` side by side. List every difference in light, metal, glass and colour, fix them, and compare again. At least three rounds.
-
-**Done when** the live hero looks as good as the preview or better.
-**Report:** the final side-by-side image, the phone version, a short recording, and frame rate. **I must approve this before you go on.**
-
----
-
-## Stage 3: the homepage story
-
-Use sticky sections with normal scroll distance. Scrolling is never trapped, every scene plays forwards and backwards, and any stopping point looks composed. No two sections use the same move.
-
-| Section | What happens |
-|---|---|
-| About | K27 flies in close until its eye fills the frame. The camera passes through the ring and comes out facing the text, and the portrait if there is one. |
-| Projects | The Core ejects one cartridge per project, with its real screenshot on `cart_screen`. As each project reaches the middle, its cartridge opens and its own object rises out: `portal` for Immarsify, `flow` for EventFlow, `pdf` for AI PDF Chatbot, `lens` for Interview Analysis. |
-| Skills | The Core pulls fully apart. The open layer slides forward and lights, and the others dim. It follows the existing `<details>` list: `core_5` Interface, `core_4` API, `core_3` AI and services, `core_2` Data, `core_1` Deployment. |
-| Experience | K27 travels along a rail of light and docks beside each entry. |
-| Contact | The Core closes. When a message is really sent, it becomes a capsule, K27 carries it in, and the block pulses once. An error makes K27 look at the field. |
-
-**How the project objects move**
-- **Portal:** the view shifts with the pointer or scroll, so the room feels deeper than its frame. The lamp switches on.
-- **Flow:** capsules travel from gateway to services, then to notifications. The base of each block lights as one arrives.
-- **PDF:** the sheets fan out and shed cubes. A few light up and return as the highlighted answer.
-- **Lens:** the rings turn against each other, the iris opens, and `lens_wave` moves like a voice.
-
-**Done when** the whole page tells one continuous story on desktop and phone.
-**Report:** a recording of the full scroll at both sizes, and three screenshots per section.
-
----
-
-## Stage 4: 3D on every other page
-
-| Page | Scene |
-|---|---|
-| `/projects` | A deep rack of cartridges with real screenshots. Hovering or focusing a project slides its cartridge out and turns it to the viewer. Filters rearrange the rack. |
-| `/projects/[slug]` | The project's own object as a large hero, then again in close-up beside "Key decisions". Projects without one use a cartridge with their screenshot. |
-| `/resume` | The glass archive beside the text. The plate for the entry being read slides out and lights. Reuse the six plates for all entries. Never behind the text, and hidden in print. |
-| 404 | The Core is dark, with the plug pulled out. K27 looks at the plug, then at the visitor. |
-| `/login` | K27 asleep, as a still image. |
-| `/admin` | No 3D. |
-
-The project list and filters must keep working as plain HTML links.
-
-**Report:** screenshots of each page at 390 and 1440 px, and download size per page.
-
----
-
-## Stage 5: transitions between pages
-
-- **Project to case study:** the cartridge flies to the camera, its screenshot fills the frame, and becomes the case-study picture. About 800 ms. Going back reverses it. Build on the existing `ViewTransition` and `page-motion.tsx`.
-- **To the resume:** the Core turns side-on and its layers become the glass plates.
-- **Other pages:** K27 darts ahead and the camera follows. About 600 ms.
-- **Headlines:** letters settle from normal to wide, once per page.
-- **Small details:** buttons compress on press, links draw a line, K27 glances at the hovered main button.
-- New text is readable at once, any animation can be interrupted, and scroll position stays right with Back and Forward.
-- Add a small visible button that pauses ambient motion.
-- With reduced motion, everything appears immediately and the stills are used.
+- Changing pages never reloads the scene. The current form breaks up and flies into the next page's form in about 1.2 seconds, while the new text appears at once.
+- **Opening a project:** K27 darts ahead, the matter follows, and the screenshot grows into place with `<ViewTransition>`. Going back reverses it.
+- **To the resume:** the helix unwinds into the wall of plates.
+- Headline letters stretch from narrow to wide once, as in the prototype.
+- Any motion can be interrupted. Back, Forward, anchors, keyboard scrolling and find-in-page keep working.
+- Add a small button that pauses ambient motion, and a sound button that is **off by default**: soft clicks when matter lands and a low hum while it flies, made with the Web Audio API and no audio files.
+- With reduced motion, forms change instantly and nothing drifts.
 
 **Report:** a recording of each transition, forwards and back.
 
 ---
 
-## Stage 6: SEO and AI
+## Stage 5: SEO and AI
 
-1. `app/sitemap.ts` and `app/robots.ts` replace `next-sitemap`. Delete the old files in `public/`, which still list admin pages.
+1. `app/sitemap.ts` and `app/robots.ts` replace `next-sitemap`. Delete the old files in `public/`; they still list admin pages.
 2. JSON-LD in the server HTML, with `<` escaped: `Person` with a stable `@id`, `WebSite` and `ProfilePage` on the homepage; `CreativeWork` or `SoftwareSourceCode` per project; `EducationalOccupationalCredential` for certificates; `BreadcrumbList` on inner pages.
-3. A new share image per page with `opengraph-image`, using the new renders.
-4. `/llms.txt`, `/llms-full.txt` and a Markdown version of every public page, from the same data as the pages. Add `rel="alternate"` links, and a canonical header pointing to the HTML page.
+3. A share image per page, made from its matter form.
+4. `/llms.txt`, `/llms-full.txt` and a Markdown version of every public page, from the same data. Add `rel="alternate"` links and a canonical header to the HTML page.
 5. Allow GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended and CCBot. Repeat the admin and login blocks inside each named group.
-6. A "Read as an AI" link in the footer that shows the current page as clean text.
-7. `noindex` on login, admin and preview deployments.
+6. A "Read as an AI" link in the footer that shows the page as clean text.
+7. The homepage keeps a real `<h1>`. `noindex` on login, admin and preview deployments.
 
-**Report:** the head and JSON-LD of one page of each type, and the contents of `llms.txt`.
+**Report:** the head and JSON-LD of one page of each type, and `llms.txt`.
 
 ---
 
-## Stage 7: speed, quality and clean-up
+## Stage 6: speed, checks and clean-up
 
-### Quality levels
+**Where the prototype stands, compressed:** about 450 KB of JavaScript, 450 KB for K27 and 112 KB for the font. Improve it:
+- Build the forms in a Web Worker with `OffscreenCanvas`. Build only the first two before the intro and the rest while idle.
+- Compress K27 with meshopt and share its textures.
+- Subset the font to 60 KB or less.
+- Keep admin code out of public pages.
+- Stop drawing when the tab is hidden, the canvas is covered, or motion is paused.
 
-| Level | Who | What |
-|---|---|---|
-| High | Capable desktops | Full models, one real glass part, bloom, soft shadow, pixel ratio up to 2 |
-| Medium | Phones and average laptops | Phone models, simple glass, baked shadow, no bloom, pixel ratio up to 1.5 |
-| Still | Reduced motion, data saver, no WebGL, weak devices | Rendered stills for every scene |
-
-Build the levels in from Stage 2 and finish them here. Measure real frame time and step down by itself if it stays slow. Capture new stills from the live scenes by updating `scripts/capture-stills.mjs` (AVIF, 60 KB or less).
-
-### Targets (production build, median of five mobile Lighthouse runs)
-
-| Measure | Target |
+| Measure (production build, median of five runs) | Target |
 |---|---|
-| Performance | 90 on mobile, 95 on desktop |
+| JavaScript before the 3D | 180 KB or less |
+| Everything on the homepage | 1 MB on desktop, 800 KB on phones |
+| Loader on a mid-range laptop with a normal connection | under 3 seconds |
+| Frame rate after tuning | 50 or more on an ordinary laptop, 40 or more on a mid-range phone |
+| Lighthouse performance, inner pages | 90 or more on mobile |
+| Lighthouse performance, homepage | 75 or more on mobile, 90 or more on desktop |
 | Accessibility, best practices, SEO | 100 |
-| Largest Contentful Paint | under 2.0 s |
 | Layout shift | under 0.05 |
-| Total Blocking Time | under 200 ms |
-| JavaScript before 3D | 180 KB compressed or less |
-| Homepage total | 2 MB on desktop, 1.3 MB on phones |
 
-Load models in order of need: the hero first, project objects only as their section comes near. If looks and speed conflict, keep the desktop rich and simplify the phone.
+If a target cannot be met, show me what is using the budget and suggest a trade. Do not hide it.
 
-### Checks
-1. JavaScript off, reduced motion, database unreachable.
+**Checks**
+1. JavaScript off, WebGL off, reduced motion, database unreachable.
 2. Keyboard only, plus an automated axe check.
-3. Chromium, Firefox and WebKit at all six widths. Look at every screenshot yourself.
-4. Memory: visit every page twice and confirm that models and textures are released.
+3. Chromium, Firefox and WebKit at 360, 390, 768, 1024, 1440 and 1920 px. Look at every screenshot yourself.
+4. Visit every page twice and confirm that memory does not keep growing.
 5. Contact form success, error and rate limit, without sending real mail.
 
-### Clean up
-- Delete the background videos, cursor images, old share images, starter SVGs, unused components and unused packages (check `next-sitemap`, `lineicons`, `@tabler/icons-react`, `autoprefixer`, and whichever date picker is not needed).
-- Replace `public/projects/portfolio.webp` with a screenshot of the new site.
-- Update `README.md`.
+**Clean up:** delete background videos, cursor images, old share images, starter SVGs, unused components and unused packages. Replace `public/projects/portfolio.webp` with a shot of the new site. Update `README.md`, including how to add a new form.
 
-### Last pass
-Judge the site as a strict design director. Compare each page with `hero-preview.png` and `objects-preview.png`. Name the three weakest things and fix them. A page that looks cheaper than the previews is not finished.
+**Last pass:** look at the site as a strict design director. Name the three weakest moments and fix them.
 
 **Final report:** results against `docs/baseline.md`, anything unfinished, every remaining `TODO(kinesh)`, and the steps to release.
 
