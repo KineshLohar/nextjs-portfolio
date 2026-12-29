@@ -1,12 +1,11 @@
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 
 import { calm } from "./device";
-import { section } from "./store";
+import { openPage, section } from "./store";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(SplitText);
 let lenis: Lenis | undefined;
 
 /** Smooth wheel scrolling with a mouse or trackpad. Touch, keyboard, links and find in page stay native. */
@@ -16,7 +15,6 @@ export function smoothWheel() {
   const scroll = new Lenis({ lerp: 0.09, allowNestedScroll: true }),
     events = new AbortController();
   const tick = (time: number) => scroll.raf(time * 1000);
-  scroll.on("scroll", ScrollTrigger.update);
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
   lenis = scroll;
@@ -44,35 +42,60 @@ export function go(id: string) {
   else scrollTo({ top, behavior: calm ? "auto" : "smooth" });
 }
 
-/** Headline letters stretch from narrow to wide as a section arrives. */
-export function stretch(titles: Iterable<HTMLElement>) {
-  if (calm) return () => {};
-  let undo = () => {},
-    off = false;
-  document.fonts.ready.then(() => {
-    if (off) return;
-    const context = gsap.context(() => {
-      for (const title of titles) {
-        const { chars } = SplitText.create(title, { type: "words,chars", aria: "auto" });
-        gsap.fromTo(
-          chars,
-          { fontVariationSettings: '"wdth" 75, "wght" 200', opacity: 0, yPercent: 30 },
-          {
-            fontVariationSettings: '"wdth" 125, "wght" 750',
-            opacity: 1,
-            yPercent: 0,
-            duration: 0.9,
-            ease: "expo.out",
-            stagger: 0.022,
-            scrollTrigger: { trigger: title, start: "top 88%", toggleActions: "play none none reverse" },
-          },
-        );
+const stretched = new WeakSet<Element>();
+let leave = () => {};
+/** The letters of each headline on the open page stretch from narrow to wide, once, when they come on the screen. */
+export function stretch(arriving: boolean) {
+  leave();
+  if (calm) return;
+  let left = false;
+  const splits = new Map<Element, SplitText>();
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const split = splits.get(target);
+        if (!isIntersecting || !split) continue;
+        seen.unobserve(target);
+        stretched.add(target);
+        gsap.to(split.chars, {
+          fontVariationSettings: '"wdth" 125, "wght" 750',
+          opacity: 1,
+          yPercent: 0,
+          duration: 0.9,
+          ease: "expo.out",
+          stagger: 0.022,
+          onComplete: () => split.revert(),
+        });
       }
-    });
-    undo = () => context.revert();
-  });
-  return () => {
-    off = true;
-    undo();
+    },
+    { rootMargin: "0px 0px -80px" },
+  );
+  const start = () => {
+    if (left) return;
+    const titles = [...(openPage()?.querySelectorAll("h1, h2") ?? [])].map((title) => ({ title, box: title.getBoundingClientRect() }));
+    for (const { title, box } of titles) {
+      // What somebody reads already stays as it is.
+      if (!arriving && box.top < innerHeight && box.bottom > 0) stretched.add(title);
+      // The blocks write the name on the homepage, so its heading is 1 px wide.
+      if (box.width < 2 || stretched.has(title)) continue;
+      // Whole lines, so that narrow letters do not move words to another line.
+      const split = SplitText.create(title, { type: "lines,words,chars", aria: "auto" });
+      splits.set(title, split);
+      // The title of a page can be read from the first moment.
+      gsap.set(split.chars, { fontVariationSettings: '"wdth" 75, "wght" 200', opacity: Number(title.matches("h1")), yPercent: 30 });
+      seen.observe(title);
+    }
+  };
+  if (document.fonts.status === "loaded") start();
+  else document.fonts.ready.then(start);
+  leave = () => {
+    left = true;
+    seen.disconnect();
+    for (const split of splits.values()) {
+      gsap.killTweensOf(split.chars);
+      split.revert();
+    }
+    leave = () => {};
   };
 }
+export const stopStretch = () => leave();

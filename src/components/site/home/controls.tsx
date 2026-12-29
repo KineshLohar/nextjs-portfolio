@@ -156,14 +156,12 @@ export function Ask({ places }: { places: Place[] }) {
   );
 }
 
-/** Links to a section glide there, and the headlines stretch as they arrive. */
+/** Links to a section glide there. */
 export function HomeMotion() {
   useEffect(() => {
     const events = new AbortController();
-    let undo = () => {};
-    import("@/matter/scroll").then(({ go, stretch }) => {
+    import("@/matter/scroll").then(({ go }) => {
       if (events.signal.aborted) return;
-      undo = stretch(document.querySelectorAll<HTMLElement>(".home h2"));
       document.addEventListener(
         "click",
         (event) => {
@@ -177,10 +175,7 @@ export function HomeMotion() {
         { capture: true, signal: events.signal },
       );
     });
-    return () => {
-      events.abort();
-      undo();
-    };
+    return () => events.abort();
   }, []);
   return null;
 }

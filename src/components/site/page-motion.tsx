@@ -8,8 +8,8 @@ import { whenScrolled } from "@/lib/when-scrolled";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Smooth wheel scrolling with a mouse or trackpad. */
-function useSmoothWheel(pathname: string) {
+/** Smooth wheel scrolling with a mouse or trackpad, and headlines that stretch as they arrive. */
+function useScroll(pathname: string) {
   const scroll = useRef<typeof import("@/matter/scroll")>(null);
 
   useEffect(() => {
@@ -17,16 +17,22 @@ function useSmoothWheel(pathname: string) {
     let stop = () => {};
     const cancel = whenIdle(async () => {
       scroll.current = await import("@/matter/scroll");
-      if (!left) stop = scroll.current.smoothWheel();
+      if (left) return;
+      stop = scroll.current.smoothWheel();
+      scroll.current.stretch(false);
     });
     return () => {
       left = true;
       cancel();
       stop();
+      scroll.current?.stopStretch();
     };
   }, []);
 
-  useLayoutEffect(() => scroll.current?.stopWheel(), [pathname]);
+  useLayoutEffect(() => {
+    scroll.current?.stopWheel();
+    scroll.current?.stretch(true);
+  }, [pathname]);
 }
 
 /** The visitor never waits for something that is still moving. */
@@ -63,7 +69,7 @@ function visiblePicture(slug: string) {
 }
 
 /**
- * A new page fades in. After a link, React makes the project picture grow.
+ * After a link, React makes the project picture grow.
  * It does not animate the browser's Back and Forward buttons, so that scroll positions stay right.
  * There, this moves the picture from its old place to its new one, after the page has already changed.
  */
@@ -94,10 +100,7 @@ function usePageChange(pathname: string) {
     shown.current = pathname;
     const from = before.current;
     before.current = null;
-    if (!from) {
-      if (!reducedMotion()) document.getElementById("main")?.animate({ opacity: [0, 1] }, { duration: 250, easing: "ease-out" });
-      return;
-    }
+    if (!from) return;
     return whenScrolled(() => {
       const picture = visiblePicture(from.slug);
       if (!picture) return;
@@ -116,7 +119,7 @@ function usePageChange(pathname: string) {
 
 export function PageMotion() {
   const pathname = usePathname();
-  useSmoothWheel(pathname);
+  useScroll(pathname);
   useNoWaiting();
   usePageChange(pathname);
   return null;

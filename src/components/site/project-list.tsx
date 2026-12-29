@@ -38,7 +38,10 @@ export function ProjectList({ tech, techs, main, practice }: { tech?: string; te
 
   return (
     <>
-      <h1 className="display text-page">{title}</h1>
+      {/* A new element for a new title, because scroll.ts may have split the old one into letters. */}
+      <h1 key={title} className="display text-page">
+        {title}
+      </h1>
       <p className="mt-5 max-w-[60ch]">
         Client work and products of my own come first. The builds I made to learn a tool are listed after them.
       </p>
