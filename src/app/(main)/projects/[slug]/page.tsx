@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { hasControls, ProjectControls } from "@/components/site/home/project-controls";
 import { MissingPage } from "@/components/site/missing-page";
 import { kindNames, projectLinks } from "@/components/site/project-links";
 import { ProjectPicture } from "@/components/site/project-picture";
 import { skillName } from "@/content/skills";
 import { getProjects } from "@/lib/data/project";
+import { getWorkExperiences } from "@/lib/data/work-experience";
 
 // Built ahead of time, so an unknown address answers 404 instead of an empty page.
 export const ensureStatic = "navigation";
@@ -17,7 +19,7 @@ async function getProject(slug: string) {
   const projects = response.success ? response.data : [];
   const index = projects.findIndex((project) => project.slug === slug);
   if (index < 0) return null;
-  return { project: projects[index], next: projects[(index + 1) % projects.length] };
+  return { project: projects[index], next: projects[(index + 1) % projects.length], projects };
 }
 
 export async function generateStaticParams() {
@@ -39,77 +41,101 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-t py-8 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10 lg:py-10">
-      <h2 className="text-2xl font-bold">{title}</h2>
-      <div className="mt-3 max-w-[65ch] lg:mt-0">{children}</div>
+    <section className="not-first:mt-10">
+      <h2 className="display text-item">{title}</h2>
+      <div className="mt-4 max-w-[60ch]">{children}</div>
     </section>
   );
 }
 
+/** While the visitor scrolls, the project falls to pieces for its problem, and is built again from its decisions. */
 export default async function CaseStudy({ params }: Props) {
   const found = await getProject((await params).slug);
   if (!found) return <MissingPage />;
 
-  const { project, next } = found;
+  const { project, next, projects } = found;
+  const work = await getWorkExperiences();
   const links = projectLinks(project);
   const picture = project.slug === "eventflow" || project.image;
 
+  const role = project.role && <Part title="My role">{project.role}</Part>;
+  const tools = project.techs.length > 0 && <Part title="Built with">{project.techs.map((tech) => skillName(tech.skill)).join(", ")}</Part>;
+  const decisions = !!project.decisions?.length && (
+    <Part title="Key decisions">
+      <ul className="list-disc space-y-3 pl-5 marker:text-input">
+        {project.decisions.map((decision) => (
+          <li key={decision}>{decision}</li>
+        ))}
+      </ul>
+    </Part>
+  );
+  // A project without a saved problem or decision still has three stages.
+  const beginning = project.problem ? <Part title="The problem">{project.problem}</Part> : role;
+  const middle = (project.problem && role) || decisions;
+
   return (
-    <article className="gutter pt-8 pb-20 lg:pt-16">
-      <h1 className="display text-page max-w-[18ch]">{project.title}</h1>
-      <p className="mt-6 max-w-[48ch] text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] leading-snug">
-        {project.summary ?? project.description}
-      </p>
-      <p className="mt-4 text-base text-ink-soft">
-        {[project.kind && kindNames[project.kind], project.year].filter(Boolean).join(", ")}
-      </p>
-      {links.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-x-8">
-          {links.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} className="prose-link flex min-h-11 items-center font-semibold">
-                {link.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {picture && (
-        <figure className="mt-8 max-w-6xl">
-          <ProjectPicture project={project} sizes="(min-width: 1280px) 72rem, 92vw" eager />
-          {project.slug === "eventflow" && (
-            <figcaption className="mt-3 max-w-[65ch] text-base text-ink-soft">
-              How a request travels through EventFlow, drawn from the public repository.
-            </figcaption>
-          )}
-        </figure>
-      )}
-
-      <div className="mt-12 max-w-6xl lg:mt-16">
-        {project.problem && <Part title="The problem">{project.problem}</Part>}
-        {project.role && <Part title="My role">{project.role}</Part>}
-        {!!project.decisions?.length && (
-          <Part title="Key decisions">
-            <ul className="list-disc space-y-4 pl-5 marker:text-input">
-              {project.decisions.map((decision) => (
-                <li key={decision}>{decision}</li>
+    <article className="gutter" data-film={project.slug}>
+      <section data-scene="intro" className="room">
+        <div className="sheet stage-text">
+          <h1 className="display text-page max-w-[14ch]">{project.title}</h1>
+          <p className="mt-6 max-w-[44ch] text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] leading-snug">{project.summary ?? project.description}</p>
+          <p className="mt-4 text-base text-ink-soft">
+            {[project.kind && kindNames[project.kind], project.year].filter(Boolean).join(", ")}
+          </p>
+          {links.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-x-8">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="prose-link flex min-h-11 items-center font-semibold">
+                    {link.name}
+                  </a>
+                </li>
               ))}
             </ul>
-          </Part>
+          )}
+        </div>
+        {picture && (
+          <figure className="paper">
+            <ProjectPicture project={project} sizes="(min-width: 1280px) 72rem, 92vw" eager />
+            {project.slug === "eventflow" && (
+              <figcaption className="mt-3 max-w-[65ch] text-base text-ink-soft">
+                How a request travels through EventFlow, drawn from the public repository.
+              </figcaption>
+            )}
+          </figure>
         )}
-        {project.result && <Part title="The result">{project.result}</Part>}
-        {project.techs.length > 0 && (
-          <Part title="Built with">{project.techs.map((tech) => skillName(tech.skill)).join(", ")}</Part>
-        )}
-      </div>
+      </section>
 
-      <nav aria-label="Next project" className="mt-10 rounded-xl bg-well p-6 lg:p-10">
-        <p className="text-ink-soft">Next project</p>
-        <Link href={`/projects/${next.slug}`} className="display text-item mt-1 inline-flex min-h-11 items-center draw-line">
-          {next.title}
-        </Link>
-      </nav>
+      {beginning && (
+        <section data-scene="problem" className="room">
+          <div className="sheet stage-text">{beginning}</div>
+        </section>
+      )}
+      <section data-scene="decisions" className="room">
+        <div className="sheet stage-text">
+          {project.problem && role}
+          {decisions}
+          {!middle && tools}
+        </div>
+      </section>
+
+      <section data-scene={project.slug} className="room">
+        <div className="sheet stage-text">
+          {project.result && <Part title="The result">{project.result}</Part>}
+          {hasControls(project.slug) && (
+            <Part title={project.result ? "Try it" : "The finished thing"}>
+              <ProjectControls slug={project.slug} projects={projects} work={work.data ?? []} />
+            </Part>
+          )}
+          {middle && tools}
+          <nav aria-label="Next project" className="mt-12 border-t pt-6">
+            <p className="text-ink-soft">Next project</p>
+            <Link href={`/projects/${next.slug}`} className="display text-item mt-1 inline-flex min-h-11 items-center draw-line">
+              {next.title}
+            </Link>
+          </nav>
+        </div>
+      </section>
     </article>
   );
 }
