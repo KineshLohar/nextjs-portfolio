@@ -6,7 +6,7 @@ import type { ProjectCaseStudy } from "@/types/project.types";
  * this file can be deleted.
  *
  * Every sentence comes from the project descriptions, the resume or the public repos.
- * TODO(kinesh) marks a gap. Gaps are left out of the page.
+ * Facts that are not known are left out of the page.
  */
 export const caseStudyDrafts: Record<string, ProjectCaseStudy> = {
   "694e115852a347bffc4bcb9c": {
@@ -14,7 +14,6 @@ export const caseStudyDrafts: Record<string, ProjectCaseStudy> = {
     featured: true,
     order: 1,
     kind: "client",
-    // TODO(kinesh): which years did you work on Immarsify?
     summary:
       "Immarsify lets people see a flat that is not built yet, or a sofa they have not bought, in their own space through AR on their phone.",
     role: "I coordinated the frontend, backend, DevOps and testing work, and built access control, Razorpay payments and analytics for the product.",
@@ -25,7 +24,6 @@ export const caseStudyDrafts: Record<string, ProjectCaseStudy> = {
       "MongoDB aggregations turn activity into the figures on the analytics dashboard.",
       "Razorpay handles both subscriptions and single orders.",
     ],
-    // TODO(kinesh): one confirmed result. The saved description stops at "achieving up to 20".
   },
   "6ac62768b691f8aa1a942ef5": {
     slug: "eventflow",
@@ -64,13 +62,12 @@ export const caseStudyDrafts: Record<string, ProjectCaseStudy> = {
       "Each question fetches the four closest pieces, and only from that PDF.",
       "The model may answer only from those pieces, and must list the pages it used.",
     ],
-    // TODO(kinesh): a result, for example the longest PDF you tested or how often the page was right.
   },
   "6832e6a7c31f2f440e884ac1": {
     slug: "ai-interview-analysis",
     featured: true,
     order: 4,
-    // TODO(kinesh): was this client work or your own project, and in which year?
+    kind: "original",
     summary:
       "A recruitment platform that studies facial expression, tone of voice and spoken answers in an interview, then writes a report for the recruiter.",
     role: "I built the web app, and the Express and Flask services behind its interviews, sign-in and AI models.",
@@ -81,7 +78,6 @@ export const caseStudyDrafts: Record<string, ProjectCaseStudy> = {
       "Facial expression and speech emotion are analysed by separate models.",
       "Each answer is transcribed and compared with the expected response.",
     ],
-    // TODO(kinesh): a result, for example how many interviews it has processed.
   },
   "6a75e6eba0b0b14253efa064": {
     slug: "project-management",

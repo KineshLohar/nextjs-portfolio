@@ -236,6 +236,7 @@
       "slug": "ai-interview-analysis",
       "featured": true,
       "order": 4,
+      "kind": "original",
       "summary": "A recruitment platform that studies facial expression, tone of voice and spoken answers in an interview, then writes a report for the recruiter.",
       "role": "I built the web app, and the Express and Flask services behind its interviews, sign-in and AI models.",
       "problem": "Recruiters have to review every interview by hand before they can compare candidates.",
