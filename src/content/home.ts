@@ -8,7 +8,7 @@ export const homeProjects = ["immarsify", "eventflow", "ai-pdf-chatbot", "ai-int
 
 export const lead = "Full-stack developer in Mumbai. This is how I imagine 2027: software that builds itself around you.";
 export const about = [
-  "From the screen people touch to the data behind it. At I-Pangram I built a SaaS platform for virtual tours, where visitors can buy what they see, and a dashboard and CRM where each role sees only what it should.",
+  "From the screen people touch to the data behind it. So far I have built virtual tours where visitors can buy what they see, a dashboard and CRM where each role sees only what it should, online payments, and AI tools that read documents and interviews.",
   "I am at my best when a request is complicated and the result has to feel simple.",
 ];
 
