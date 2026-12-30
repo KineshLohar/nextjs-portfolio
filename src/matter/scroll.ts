@@ -3,7 +3,8 @@ import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 
 import { calm } from "./device";
-import { openPage, section } from "./store";
+import { fly } from "./play";
+import { openPage, S, section } from "./store";
 
 gsap.registerPlugin(SplitText);
 let lenis: Lenis | undefined;
@@ -42,15 +43,41 @@ export function smoothWheel() {
 
 export const stopWheel = () => lenis?.reset();
 
-/** Moves to a section of the homepage, just past the point where its form is complete. */
-export function go(id: string) {
+const onScreen = (element: Element) => {
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom > 0 && top < innerHeight;
+};
+let trips = 0;
+/**
+ * Moves to a section of the homepage, just past the point where its form is complete.
+ * The page scrolls to a neighbour. Everything further away would rush past, so there the blocks fly, and the text fades over.
+ */
+export async function go(id: string) {
   const target = section(id);
   if (!target) return;
   const box = target.getBoundingClientRect(),
     top = box.top + scrollY + (id === "home" || document.documentElement.classList.contains("plain") ? 0 : box.height * 0.12);
-  target.focus({ preventScroll: true });
-  if (lenis) lenis.scrollTo(top, { duration: 1.6 });
-  else scrollTo({ top, behavior: calm ? "auto" : "smooth" });
+  const mine = ++trips,
+    far = Math.abs(top - scrollY) / innerHeight;
+  if (calm || !document.documentElement.classList.contains("live") || far < 3) {
+    target.focus({ preventScroll: true });
+    if (lenis) lenis.scrollTo(top, { duration: 1 + far * 0.5, easing: gsap.parseEase("power2.inOut") });
+    else scrollTo({ top, behavior: calm ? "instant" : "smooth" });
+    return;
+  }
+  const fades = [...openPage()!.querySelectorAll(".copy")]
+    .filter(onScreen)
+    .map((text) => text.animate({ opacity: 0 }, { duration: 260, easing: "ease-in", fill: "forwards" }));
+  await Promise.all(fades.map((fade) => fade.finished));
+  if (mine === trips && target.isConnected) {
+    if (S.intro === 1) fly(1.9, { lead: true });
+    scrollTo({ top, behavior: "instant" });
+    target.focus({ preventScroll: true });
+    target
+      .querySelector(".copy")
+      ?.animate({ opacity: [0, 1], transform: ["translateY(28px)", "none"] }, { duration: 800, delay: 750, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
+  }
+  for (const fade of fades) fade.cancel();
 }
 
 /** Every shape of a letter costs time. In 40 steps they look just as smooth, and all letters share them. */
