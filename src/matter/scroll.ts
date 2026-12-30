@@ -12,7 +12,18 @@ let lenis: Lenis | undefined;
 export function smoothWheel() {
   if (calm || !matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
 
-  const scroll = new Lenis({ lerp: 0.09, allowNestedScroll: true }),
+  const scroll: Lenis = new Lenis({
+      lerp: 0.09,
+      allowNestedScroll: true,
+      // A hard flick on a touchpad would play the page fast forward. The less the target may lead, the lower the top speed:
+      // this is about two screens a second. Never 0, because Lenis then leaves the event to the browser.
+      virtualScroll: (wheel) => {
+        const way = Math.sign(wheel.deltaY),
+          room = innerHeight * 0.35 - (scroll.targetScroll - scroll.animatedScroll) * way;
+        wheel.deltaY = way * Math.max(1, Math.min(Math.abs(wheel.deltaY), room));
+        return true;
+      },
+    }),
     events = new AbortController();
   const tick = (time: number) => scroll.raf(time * 1000);
   gsap.ticker.add(tick);
