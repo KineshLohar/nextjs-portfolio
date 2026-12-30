@@ -1,4 +1,4 @@
-import type { ProjectDocument } from "@/models/ProjectsModel";
+import type { ProjectType } from "@/types/project.types";
 import type { ContactRequestType } from "@/types/contact.types";
 import type { EduCertItem } from "@/types/education-certification.types";
 import type { SkillData } from "@/types/skill.types";
@@ -12,7 +12,7 @@ interface ModalData {
     workExperienceData?: WorkExperienceType;
     skillData?: SkillData;
     eduAndCertData?: EduCertItem;
-    projectData?: ProjectDocument;
+    projectData?: ProjectType;
     contactData?: ContactRequestType;
 }
 

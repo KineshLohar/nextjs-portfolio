@@ -84,9 +84,6 @@ export type ProjectRaw = InferRawDocType<
   typeof projectSchemaDefinition
 >;
 
-export type ProjectDocument =
-  mongoose.HydratedDocument<ProjectRaw>;
-
 const ProjectModel: Model<ProjectRaw> =
   mongoose.models.Project ||
   mongoose.model<ProjectRaw>("Project", projectsSchema);

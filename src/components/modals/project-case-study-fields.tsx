@@ -9,7 +9,7 @@ import { Textarea } from "../ui/textarea";
 type Name = keyof CaseStudyInput;
 
 const inputs: { name: Name; label: string; hint?: string; type?: string }[] = [
-    { name: "slug", label: "Page address", hint: "For example eventflow" },
+    { name: "slug", label: "Page address (old links and the project's 3D form stop working if you change it)", hint: "For example eventflow" },
     { name: "order", label: "Position in the list", type: "number" },
     { name: "year", label: "Year", type: "number" },
 ];
@@ -32,10 +32,11 @@ export const ProjectCaseStudyFields = ({
 }) => (
     <fieldset className="space-y-4 border-t pt-4">
         <legend className="pr-2 text-sm font-medium">Case study (optional)</legend>
+        <p className="text-sm text-muted-foreground">The site leaves out what is empty here.</p>
 
         <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4" {...register("featured")} />
-            Show on the homepage
+            Show on the resume page
         </label>
 
         <Field>

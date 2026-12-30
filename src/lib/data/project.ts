@@ -5,10 +5,20 @@ import connectDB from "@/db/connectDB";
 import ProjectModel from "@/models/ProjectsModel";
 import type { ServerResponse } from "@/types/action-response.types";
 import type { ProjectCaseStudy, ProjectType } from "@/types/project.types";
-import { caseStudyDrafts, replacedThumbnails, titleDrafts } from "@/content/case-studies";
 import { slugify } from "@/lib/slugify";
 import type { Types } from "mongoose";
 import { cacheLife, cacheTag } from "next/cache";
+
+/**
+ * Saved thumbnails that must not appear in public, by Cloudinary id. A new picture in admin has a new id, so it shows.
+ * EventFlow has a stock placeholder (its page draws a diagram instead), Immarsify shows a private dashboard
+ * (replaced with its public website), and this portfolio shows its old design.
+ */
+const replacedThumbnails: Record<string, string | null> = {
+    "projects/thumbnails/a4h8eqg7jsogxxjrlcwg": null,
+    "projects/thumbnails/bkiovtk2kjvfxjugffj2": "/projects/immarsify.webp",
+    "projects/thumbnails/iacrnpwcj6mpzqqm6ke4": "/projects/portfolio.webp",
+};
 
 type ProjectQueryResult = ProjectCaseStudy & {
     _id: Types.ObjectId;
@@ -41,26 +51,23 @@ type ProjectQueryResult = ProjectCaseStudy & {
 function serializeProject(
     project: ProjectQueryResult
 ): ProjectType {
-    const id = project._id.toString();
-    const draft = caseStudyDrafts[id] ?? {};
-    const title = titleDrafts[project.title] ?? project.title;
     const thumbnailId = project.thumbnail.id;
 
     return {
-        _id: id,
+        _id: project._id.toString(),
 
-        title,
+        title: project.title,
 
-        slug: project.slug ?? draft.slug ?? slugify(title),
-        featured: project.featured ?? draft.featured,
-        order: project.order ?? draft.order,
-        kind: project.kind ?? draft.kind,
-        year: project.year ?? draft.year,
-        summary: project.summary ?? draft.summary,
-        role: project.role ?? draft.role,
-        problem: project.problem ?? draft.problem,
-        decisions: project.decisions ?? draft.decisions,
-        result: project.result ?? draft.result,
+        slug: project.slug ?? slugify(project.title),
+        featured: project.featured,
+        order: project.order,
+        kind: project.kind,
+        year: project.year,
+        summary: project.summary,
+        role: project.role,
+        problem: project.problem,
+        decisions: project.decisions,
+        result: project.result,
 
         image:
             thumbnailId in replacedThumbnails

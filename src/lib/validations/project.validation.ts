@@ -67,6 +67,8 @@ const caseStudySchema = z.object({
     result: optionalText,
 });
 
+export const caseStudyNames = Object.keys(caseStudySchema.shape) as (keyof typeof caseStudySchema.shape)[];
+
 export type CaseStudyInput = z.input<typeof caseStudySchema>;
 export type CaseStudyOutput = z.output<typeof caseStudySchema>;
 

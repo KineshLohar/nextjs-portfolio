@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ActionDropdownList } from "@/components/action-dropdown-list";
 import { OpenModalButton } from "@/components/open-modal-button";
 import {
@@ -9,6 +11,10 @@ import {
 } from "@/components/ui/table";
 import { getProjects } from "@/lib/data/project";
 import { requireAuth } from "@/lib/server-auth";
+import type { ProjectType } from "@/types/project.types";
+
+const missingParts = (project: ProjectType) =>
+    (["summary", "role", "problem", "decisions", "result"] as const).filter((part) => !project[part]?.length);
 
 export default async function Projects() {
     await requireAuth();
@@ -48,7 +54,11 @@ export default async function Projects() {
                         <TableHeader>
                             <TableRow>
                                 {[
+                                    "Position",
                                     "Title",
+                                    "Kind",
+                                    "Year",
+                                    "Empty in the case study",
                                     "Demo",
                                     "Repo",
                                     "Techs",
@@ -65,14 +75,32 @@ export default async function Projects() {
                             {projectsList.map((project) => (
                                 <TableRow key={project._id}>
                                     <TableCell className="py-4">
-                                        {project.title}
-                                    </TableCell>
-
-                                    <TableCell className="py-4 max-w-60 truncate">
-                                        {project.demoLink ?? "N/A"}
+                                        {project.order ?? "Last"}
                                     </TableCell>
 
                                     <TableCell className="py-4">
+                                        <Link href={`/projects/${project.slug}`} className="underline">
+                                            {project.title}
+                                        </Link>
+                                    </TableCell>
+
+                                    <TableCell className="py-4">
+                                        {project.kind ?? "Not set"}
+                                    </TableCell>
+
+                                    <TableCell className="py-4">
+                                        {project.year ?? "Not set"}
+                                    </TableCell>
+
+                                    <TableCell className="py-4">
+                                        {missingParts(project).join(", ") || "Nothing"}
+                                    </TableCell>
+
+                                    <TableCell className="py-4 max-w-36 truncate">
+                                        {project.demoLink ?? "N/A"}
+                                    </TableCell>
+
+                                    <TableCell className="py-4 max-w-36 truncate">
                                         {project.repoLink ?? "N/A"}
                                     </TableCell>
 

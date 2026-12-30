@@ -396,6 +396,14 @@ export const EditProjectModal = () => {
                                                     className="h-40 w-40 rounded-lg object-cover"
                                                 />
 
+                                                {projectData && projectData.image !== projectData.thumbnail.url && (
+                                                    <p className="text-sm text-muted-foreground">
+                                                        {projectData.image
+                                                            ? "The site shows another picture, from the code, until you upload a new one here."
+                                                            : "The site shows a diagram instead of this picture."}
+                                                    </p>
+                                                )}
+
                                                 <Button
                                                     type="button"
                                                     variant="outline"

@@ -10,8 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/find-place.test.mjs && node scripts/between.test.mjs && node scripts/seo.test.mjs",
     "snapshot": "node --env-file-if-exists=.env scripts/snapshot.mjs",
-    "share-images": "node scripts/share-images.mjs",
-    "migrate:projects": "node --env-file-if-exists=.env scripts/migrate-projects.mjs"
+    "share-images": "node scripts/share-images.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.7.1",

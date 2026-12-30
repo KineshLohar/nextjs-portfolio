@@ -10,11 +10,11 @@ import { deleteFromCloudinary, deleteMultipleFromCloudinary, uploadToCloudinary 
 import connectDB from "@/db/connectDB";
 import { withDb } from "@/db/db-helper";
 import { Types } from "mongoose";
-import { createProjectSchema, deleteProjectSchema, updateProjectSchema, type CaseStudyOutput, type CreateProjectInput, type DeleteProjectInput, type UpdateProjectInput } from "../validations/project.validation";
+import { caseStudyNames, createProjectSchema, deleteProjectSchema, updateProjectSchema, type CaseStudyOutput, type CreateProjectInput, type DeleteProjectInput, type UpdateProjectInput } from "../validations/project.validation";
 
 
 
-/** Splits the decisions into a list. Unset fields stay undefined, which clears them. */
+/** Splits the decisions into a list. */
 function caseStudyFields(caseStudy: CaseStudyOutput) {
   return {
     ...caseStudy,
@@ -311,7 +311,9 @@ export async function updateProject(
         updatedThumbnail;
 
       project.set("images", finalImages);
-      project.set(caseStudyFields(caseStudy));
+      // One by one: Mongoose skips the undefined values of an object, and then an emptied field would keep its old text.
+      const fields = caseStudyFields(caseStudy);
+      for (const name of caseStudyNames) project.set(name, fields[name]);
 
       await project.save();
 

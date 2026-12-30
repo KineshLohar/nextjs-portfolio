@@ -38,7 +38,7 @@ For the admin area, the contact form and live content, add a `.env` file. Never 
 | --- | --- |
 | `src/app/(main)` | the public pages |
 | `src/app/admin`, `src/app/login` | the admin area |
-| `src/content` | texts that are not in the database: the homepage, the case studies, the skills |
+| `src/content` | texts that are not in the database: the homepage and the skill layers. Projects and their case studies are edited in the admin area |
 | `src/lib/data`, `src/lib/server-actions` | reading and changing the content |
 | `src/lib/seo.tsx`, `src/content/site.ts` | titles, structured data, and every page as Markdown for AI tools |
 | `src/matter` | the 3D scene |
