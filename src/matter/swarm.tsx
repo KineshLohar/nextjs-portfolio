@@ -17,8 +17,13 @@ type Uniforms = Record<string, THREE.IUniform>;
 
 const m = Object.fromEntries(motions.map((name, i) => [name, i])) as Record<(typeof motions)[number], number>;
 
-/** A cube with cut edges: 44 triangles, and every edge catches the light. */
+/** A cube with cut edges: 44 triangles, and every edge catches the light. Phones get a plain cube, and `cut` shades its edges. */
 function blockGeometry() {
+  if (quality.small) {
+    const g = new THREE.InstancedBufferGeometry().copy(new THREE.BoxGeometry() as unknown as THREE.InstancedBufferGeometry);
+    g.instanceCount = quality.side ** 2;
+    return g;
+  }
   const c = 0.5,
     b = 0.41,
     P: number[] = [],
@@ -203,14 +208,21 @@ uniform highp sampler2D t0, t1, t2, t3;
 uniform float uSide, uMirror;
 varying float vTone, vGlow, vSeed, vDim;
 varying vec3 vWorld;
+#ifdef CUT
+varying vec3 vAt; flat varying vec3 vSize; flat varying vec4 vTurn;
+#endif
 vec3 turnBy(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 void matter(inout vec3 pos, inout vec3 nor) {
   int w = int(uSide); ivec2 at = ivec2(gl_InstanceID % w, gl_InstanceID / w);
   vec3 s = texelFetch(t1, at, 0).xyz; vec4 q = texelFetch(t2, at, 0), i = texelFetch(t3, at, 0);
   vTone = i.x; vGlow = i.y; vDim = i.z; vSeed = i.w;
+  vec3 at0 = pos;
   pos = turnBy(q, pos * s) + texelFetch(t0, at, 0).xyz; nor = turnBy(q, normalize(nor / max(s, vec3(.01))));
   if (uMirror > .5) { pos.y = -6.2 - pos.y; nor.y = -nor.y; }
   vWorld = pos;
+  #ifdef CUT
+  vAt = at0; vSize = s; vTurn = q;
+  #endif
 }
 `;
 
@@ -222,7 +234,16 @@ const patch = (uniforms: Uniforms, lit: boolean) => (shader: THREE.WebGLProgramP
       .replace("#include <beginnormal_vertex>", "vec3 mp = position, objectNormal = normal; matter(mp, objectNormal);")
       .replace("#include <begin_vertex>", "vec3 transformed = mp;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vTone, vGlow, vSeed, vDim; varying vec3 vWorld; uniform float uMirror;")
+      .replace("#include <common>", "#include <common>\nvarying float vTone, vGlow, vSeed, vDim; varying vec3 vWorld; uniform float uMirror;\n#ifdef CUT\nvarying vec3 vAt; flat varying vec3 vSize; flat varying vec4 vTurn;\n#endif")
+      .replace(
+        "#include <normal_fragment_begin>",
+        `#include <normal_fragment_begin>
+        #ifdef CUT
+        // Near an edge or a corner the light sees the cut between the faces that meet there.
+        vec3 cut = normalize(step(vec3(.41), abs(vAt)) * sign(vAt) / max(vSize, vec3(.01)));
+        normal = normalize(mat3(viewMatrix) * (cut + 2. * cross(vTurn.xyz, cross(vTurn.xyz, cut) + vTurn.w * cut)));
+        #endif`,
+      )
       .replace(
         "#include <color_fragment>",
         `
@@ -343,7 +364,8 @@ function createKit(gl: THREE.WebGLRenderer) {
     }
   };
   const make = (flag: number) => {
-    const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+    const m = new THREE.MeshStandardMaterial({ side: quality.small ? THREE.FrontSide : THREE.DoubleSide });
+    if (quality.small) m.defines = { ...m.defines, CUT: "" };
     m.onBeforeCompile = patch({ ...places, uMirror: { value: flag } }, true);
     m.customProgramCacheKey = () => "matter";
     return m;

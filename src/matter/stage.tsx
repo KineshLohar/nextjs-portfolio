@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
+import { BloomEffect, ToneMappingMode } from "postprocessing";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -89,13 +89,21 @@ export function Studio({ level }: { level: number }) {
 type Tuned = { compiled: boolean; level: number; setLevel: (level: number) => void; setDpr: (dpr: number) => void; onSettled: () => void };
 /**
  * Finds a quality level this device can hold, before the intro starts, so nothing resizes mid-scroll.
- * Afterwards it may still drop shadows or the reflection, which never resizes the canvas.
+ * Afterwards it may still drop shadows or the reflection, which never resizes the canvas. Phones have neither.
  */
 export function Tuner({ compiled, level, setLevel, setDpr, onSettled }: Tuned) {
-  const run = useRef({ n: 0, sum: 0, skip: 3, start: 0, done: false });
+  const run = useRef({ n: 0, sum: 0, skip: 3, start: 0, done: false, late: false, scroll: 0, still: 0 });
   useFrame((_, dt) => {
     const r = run.current;
+    r.still = scrollY === r.scroll ? r.still + 1 : 0;
+    r.scroll = scrollY;
     if (!compiled || document.hidden || r.skip-- > 0) return;
+    if (r.late && r.still > 12) {
+      setLevel(level + 1);
+      setDpr(Math.min(window.devicePixelRatio, quality.dpr[level + 1]));
+      Object.assign(r, { late: false, skip: 60, n: 0, sum: 0 });
+      return;
+    }
     if (r.done && dt > 0.25) {
       r.n = r.sum = 0;
       return;
@@ -119,6 +127,9 @@ export function Tuner({ compiled, level, setLevel, setDpr, onSettled }: Tuned) {
         loaded("tuned");
         onSettled();
       }
+    } else if (quality.small) {
+      // A phone that gets warm gets slow. It draws less, but only while the page stands still.
+      r.late ||= slow > 1 / 42 && level < 2;
     } else if (slow > 1 / 46 && level < 2) {
       setLevel(level + 1);
       r.skip = 60;
@@ -147,7 +158,7 @@ export function Director() {
     const at = glide.current,
       { scrollY } = window;
     if (!quality.small || calm || at.film !== S.film || Math.abs(scrollY - at.scroll) > innerHeight) at.y = scrollY;
-    else at.y += (scrollY - at.y) * (1 - Math.exp(-dt * 6));
+    else at.y += (scrollY - at.y) * (1 - Math.exp(-dt * 16));
     at.scroll = scrollY;
     at.film = S.film;
     const y = at.y + 1;
@@ -396,10 +407,16 @@ export function Guide({ lit, onReady }: { lit: boolean; onReady: () => void }) {
   );
 }
 
+/** The glow is soft, so on phones half the size is enough for it. It costs more there than all of the blocks. */
+function halve(bloom: BloomEffect | null) {
+  if (!bloom || Object.hasOwn(bloom, "setSize")) return;
+  bloom.setSize = (width, height) => BloomEffect.prototype.setSize.call(bloom, width / 2, height / 2);
+}
+
 /** The tone mapping always runs, so colours stay the same at every quality level. */
 export const Finish = ({ level }: { level: number }) => (
   <EffectComposer multisampling={quality.small || level > 1 ? 0 : 4} stencilBuffer={false}>
-    <>{level < 4 && <Bloom mipmapBlur luminanceThreshold={1.1} luminanceSmoothing={0.2} intensity={0.34} radius={0.6} />}</>
+    <>{level < 4 && <Bloom mipmapBlur luminanceThreshold={1.1} luminanceSmoothing={0.2} {...(quality.small && { ref: halve, levels: 7 })} intensity={0.34} radius={0.6} />}</>
     <ToneMapping mode={ToneMappingMode.NEUTRAL} />
     <Vignette offset={0.25} darkness={0.55} />
   </EffectComposer>
