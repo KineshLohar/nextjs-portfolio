@@ -1,3 +1,4 @@
+import { Blocks, House } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -11,8 +12,8 @@ export function PageNotFound() {
           <h1 className="display max-w-[10ch] text-page">This page fell apart</h1>
           <p className="mt-5 max-w-[45ch] text-ink-soft">There is no page at this address. The rest of the site is still standing.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/">Go home</ButtonLink>
-            <ButtonLink href="/projects" second>
+            <ButtonLink href="/" icon={House}>Go home</ButtonLink>
+            <ButtonLink href="/projects" icon={Blocks} second>
               See projects
             </ButtonLink>
           </div>

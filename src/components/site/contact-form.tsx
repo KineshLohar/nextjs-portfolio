@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle, Rocket } from "lucide-react";
 import { useActionState, useEffect, useRef } from "react";
 
 import { createContactRequest, type ContactState } from "@/lib/server-actions/contact.server";
@@ -75,7 +76,8 @@ export function ContactForm() {
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="trap" />
 
       <button disabled={pending} className={`${mainButton} disabled:cursor-wait disabled:opacity-70`}>
-        {pending ? "Sending" : "Launch message"}
+        <span>{pending ? "Sending" : "Launch message"}</span>
+        {pending ? <LoaderCircle aria-hidden className="animate-spin" /> : <Rocket aria-hidden />}
       </button>
     </form>
   );

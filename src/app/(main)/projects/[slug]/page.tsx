@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import { hasControls, ProjectControls } from "@/components/site/home/project-controls";
 import { MissingPage } from "@/components/site/missing-page";
@@ -88,8 +89,9 @@ export default async function CaseStudy({ params }: Props) {
             <ul className="mt-3 flex flex-wrap gap-x-8">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="prose-link flex min-h-11 items-center font-semibold">
+                  <a href={link.href} className="icon-link prose-link min-h-11 font-semibold">
                     {link.name}
+                    <link.icon aria-hidden />
                   </a>
                 </li>
               ))}
@@ -132,8 +134,9 @@ export default async function CaseStudy({ params }: Props) {
           {middle && tools}
           <nav aria-label="Next project" className="mt-12 border-t pt-6">
             <p className="text-ink-soft">Next project</p>
-            <Link href={`/projects/${next.slug}`} className="display text-item mt-1 inline-flex min-h-11 items-center draw-line">
+            <Link href={`/projects/${next.slug}`} className="icon-link display text-item mt-1 min-h-11 draw-line">
               {next.title}
+              <ArrowRight aria-hidden />
             </Link>
           </nav>
         </div>

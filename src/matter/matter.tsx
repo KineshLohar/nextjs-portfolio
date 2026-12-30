@@ -81,7 +81,7 @@ function Pulse() {
     const tick = () => {
       if (!S.active) return;
       const starting = !document.documentElement.classList.contains("live"),
-        moving = starting || !(calm || S.paused) || performance.now() < until || gsap.isTweening(S) || S.hop.t < 1 || S.swaps[S.index]?.t < 1;
+        moving = starting || !(calm || S.paused) || performance.now() < until || gsap.isTweening(S) || S.hop.t < 1 || S.swaps[S.index]?.t < 1 || S.tickets.some((ticket) => gsap.isTweening(ticket));
       if (moving && (starting || !covered())) advance(performance.now() / 1000);
     };
     gsap.ticker.add(tick);

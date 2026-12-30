@@ -1,5 +1,5 @@
 import { calm } from "./device";
-import { formIndex as f } from "./names";
+import { formIndex as f, seats } from "./names";
 
 type Point = [number, number, number];
 export type Scene = {
@@ -79,8 +79,8 @@ const home: Scene[] = [
     dist: 19,
     target: [0, 0, 0],
     shift: [-0.21, 0],
-    phone: [0, -0.3],
-    far: 1.75,
+    phone: [0, -0.245],
+    far: 2.05,
     bot: [1.6, 3.7, 2],
     botPhone: [3.4, 1.2, 1],
     says: "Buy a ticket and watch where it goes.",
@@ -213,6 +213,8 @@ type Writer<T> = (what: T) => Promise<number | undefined>;
 
 export const isCaseStudy = () => scenes[0]?.id === "intro";
 
+const newTickets = () => Array.from({ length: seats }, () => ({ t: 0 }));
+
 /** What moves. GSAP and the scroll change it, and every frame reads it. It is not React state on purpose. */
 export const S = {
   index: 0,
@@ -225,7 +227,8 @@ export const S = {
   swaps: {} as Record<number, { from: number; to: number; t: number }>,
   /** The chosen part of a form, by the index of the form. */
   picks: {} as Record<number, number>,
-  burst: 0,
+  /** Where each ticket of EventFlow is: 0 for sale, 0.5 in the tickets service, 1 in Kafka, 2 sent by email. */
+  tickets: newTickets(),
   drag: 0,
   dragSpeed: 0,
   spin: 0,
@@ -280,7 +283,7 @@ export const section = (id: string) => openPage()?.querySelector<HTMLElement>(`[
 export const listed = () => [...(openPage()?.querySelectorAll<HTMLElement>("[data-item]") ?? [])].filter(shown);
 
 /** Choices of a visitor belong to the page where they were made. */
-const choices: Record<string, Pick<typeof S, "swaps" | "picks">> = {};
+const choices: Record<string, Pick<typeof S, "swaps" | "picks" | "tickets">> = {};
 
 /** Reads the open page. */
 export function measure() {
@@ -288,7 +291,7 @@ export function measure() {
   if (!page) return;
   const film = page.dataset.film!;
   if (film !== S.film) {
-    Object.assign(S, { film }, (choices[film] ??= { swaps: {}, picks: {} }));
+    Object.assign(S, { film }, (choices[film] ??= { swaps: {}, picks: {}, tickets: newTickets() }));
   }
   // A project that was removed or renamed in admin has no section, and then no place in the film.
   const all = films[film] ?? caseStudy(film, f.city, "He built this one too.", fromHome("about"));

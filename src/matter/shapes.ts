@@ -3,7 +3,7 @@
 // The worker loads this file, or the page itself in an older Safari. See forge.ts.
 import { toHalfFloat } from "three/src/extras/DataUtils.js";
 
-import { dust, type Drawn } from "./names";
+import { dust, seats, type Drawn } from "./names";
 
 type Vec = [number, number, number];
 type Quat = [number, number, number, number];
@@ -222,7 +222,10 @@ const bedroom: Build = (out, k, N) => {
   lamp(out, k, -2.4, -1.7);
 };
 
-/** Services joined by streams. Stream blocks (groups 1 to 3) flow along x; the shader bends them to their service. */
+/**
+ * Services joined by streams. Stream blocks (groups 1 to 3) flow along x; the shader bends them to their service.
+ * Every seat has a ticket (groups from 10), floors in the tickets service (from 20) and a part of the Kafka disc (from 30).
+ */
 const flow: Build = (out, k) => {
   for (let i = 0; i < 1500 * k; i++) {
     const a = i * 2.39996,
@@ -233,16 +236,30 @@ const flow: Build = (out, k) => {
   [-3.4, 0, 3.4].forEach((z, n) => {
     for (let f = 0; f < 15; f++) {
       const y = -1.5 + f * 0.21;
-      box(out, k, [0, y, z], [1.5, 0.15, 1.5], 0.25, f === 7 ? 2 : f % 5 === 0 ? 3 : n === 1 ? 1 : 0);
+      const seat = n === 2 && f > 0 && f <= seats * 2 ? 20 + ((f - 1) >> 1) : 0;
+      box(out, k, [0, y, z], [1.5, 0.15, 1.5], 0.25, seat ? 0 : f === 7 ? 2 : f % 5 === 0 ? 3 : n === 1 ? 1 : 0, seat);
     }
   });
   for (let i = 0; i < 1900 * k; i++) {
     const t = i / (1900 * k),
       a = i * 2.39996,
       r = 1.9 * Math.sqrt(t);
-    add(out, [6.2 - r * r * 0.22, Math.cos(a) * r, Math.sin(a) * r], [0.07, 0.1, 0.1], t > 0.93 ? 2 : i % 6 ? 1 : 3);
+    add(out, [6.2 - r * r * 0.22, Math.cos(a) * r, Math.sin(a) * r], [0.07, 0.1, 0.1], t > 0.93 ? 2 : i % 6 ? 1 : 3, 30 + Math.floor(((a % TAU) / TAU) * seats));
   }
-  for (let i = 0; i < 4600 * k; i++) {
+  for (let i = 0; i < seats; i++) {
+    const step = 0.105 / Math.sqrt(k),
+      columns = Math.round(1.7 / step),
+      rows = Math.round(0.95 / step);
+    for (let c = 0; c < columns; c++)
+      for (let r = 0; r < rows; r++) {
+        const x = ((c + 0.5) / columns - 0.5) * 1.7,
+          y = ((r + 0.5) / rows - 0.5) * 0.95;
+        // a ticket has a bite in both of its long sides
+        if (Math.hypot(x - 0.36, Math.abs(y) - 0.475) < 0.13) continue;
+        add(out, [x, y, 0], [(1.7 / columns) * 0.9, (0.95 / rows) * 0.9, 0.07], 1, 10 + i);
+      }
+  }
+  for (let i = 0; i < 4000 * k; i++) {
     const lane = i % 3,
       a = rnd() * TAU,
       r = 0.32 * Math.sqrt(rnd());

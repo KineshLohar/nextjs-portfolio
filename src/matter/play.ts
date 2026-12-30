@@ -42,16 +42,17 @@ export const furnish = (room: number) => rebuild("immarsify", [f.living, f.study
 export const ask = (question: number) => pick(f.library, question + 1);
 export const openLayer = (layer: number) => pick(f.reactor, layer + 1);
 
-let sale: gsap.core.Timeline | undefined;
-/** Sends a ticket through the services, and calls back at each of the steps. */
-export function buy(steps: number, onStep: (step: number) => void) {
-  sale?.kill();
-  sale = gsap.timeline().fromTo(S, { burst: 0 }, { burst: 1, duration: 0.5, yoyo: true, repeat: 1, repeatDelay: 1.6, ease: "power2.inOut" }, 0);
-  for (let i = 1; i < steps; i++) sale.call(onStep, [i], i * 0.62);
+/** Moves one ticket, and resolves when it is there. S.tickets says what the numbers mean. */
+export const carry = (ticket: (typeof S.tickets)[number], to: number, duration: number, ease = "none") =>
+  new Promise<void>((there) => gsap.to(ticket, { t: to, duration: calm ? 0 : duration, ease, onComplete: there }));
+
+/** New tickets grow where the first ones were. */
+export function reprint() {
+  S.tickets.forEach((ticket, i) => gsap.fromTo(ticket, { t: -1 }, { t: 0, duration: calm ? 0 : 0.6, delay: calm ? 0 : i * 0.08, ease: "power2.out" }));
 }
 
-export const speak = () =>
-  gsap.timeline().to(S, { kick: 1, duration: 0.18, repeat: 9, yoyo: true, ease: "sine.inOut" }).to(S, { kick: 0, duration: 0.4 });
+/** The ring around the eye shows how loud a voice is, from 0 to 1. */
+export const hear = (loud: number) => gsap.to(S, { kick: calm ? 0 : loud, duration: loud ? 0.09 : 0.5, overwrite: "auto" });
 
 /** The gate turns into the name that is being typed. */
 export async function spell(name: string) {
@@ -150,7 +151,7 @@ export function visit() {
   // While the first matter still gathers, stage.tsx sees that its goal has changed.
   if (arrived && film && S.intro === 1) {
     gsap.killTweensOf(S);
-    Object.assign(S, { burst: 0, kick: 0, launch: 0, spin: 0, shake: 0, gazing: 0, shrug: 0, dragSpeed: 0, drag: 0, whole: 1, on: 1 });
+    Object.assign(S, { kick: 0, launch: 0, spin: 0, shake: 0, gazing: 0, shrug: 0, dragSpeed: 0, drag: 0, whole: 1, on: 1 });
     const unwind = form === f.helix && S.film === "resume" ? 1 : film === "resume" && S.film === "home" ? -1 : 0;
     S.say?.("");
     fly(unwind > 0 ? 1.5 : 1.2, { lead: lead || isCaseStudy(), unwind });
@@ -259,9 +260,9 @@ export function collapse() {
 
 /** Ends every movement at once, at its last frame. */
 export function rest() {
-  sale?.kill();
+  for (const tween of gsap.getTweensOf(S.tickets)) tween.progress(1);
   gsap.killTweensOf([S, S.hop]);
-  Object.assign(S, { intro: 1, burst: 0, kick: 0, launch: 0, spin: 0, gazing: 0, shake: 0, shrug: 0, whole: 1, on: 1 });
+  Object.assign(S, { intro: 1, kick: 0, launch: 0, spin: 0, gazing: 0, shake: 0, shrug: 0, whole: 1, on: 1 });
   S.hop.t = 1;
   for (const swap of Object.values(S.swaps)) {
     gsap.killTweensOf(swap);

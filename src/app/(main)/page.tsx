@@ -1,3 +1,4 @@
+import { ArrowRight, ArrowUpRight, Blocks, Mail } from "lucide-react";
 import Link from "next/link";
 
 import { ButtonLink } from "@/components/site/button-link";
@@ -18,7 +19,7 @@ import { homeGraph, JsonLd, pageMetadata, siteDescription, siteTitle } from "@/l
 export const metadata = pageMetadata({ path: "/", title: siteTitle, description: siteDescription, picture: "home" });
 
 /** These need the room for what a visitor can do with them. Their role is in the case study. */
-const crowded = ["eventflow", "ai-pdf-chatbot"];
+const crowded = ["eventflow", "ai-pdf-chatbot", "ai-interview-analysis"];
 
 /** Each section is taller than the screen. Its text stays, while the scroll rebuilds the matter behind it. */
 function Section({ id, title, right, children }: { id: string; title: string; right?: boolean; children: React.ReactNode }) {
@@ -59,8 +60,8 @@ export default async function Home() {
             <h1>Kinesh Lohar</h1>
             <p className="lead">{lead}</p>
             <p className="flex flex-wrap gap-3 max-md:gap-2">
-              <ButtonLink href={shown[0] ? `/#${shown[0].slug}` : "/projects"}>See projects</ButtonLink>
-              <ButtonLink href="/#contact" second>
+              <ButtonLink href={shown[0] ? `/#${shown[0].slug}` : "/projects"} icon={Blocks}>See projects</ButtonLink>
+              <ButtonLink href="/#contact" icon={Mail} second>
                 Contact me
               </ButtonLink>
             </p>
@@ -82,8 +83,14 @@ export default async function Home() {
           <p className="links">
             <Link href={`/projects/${project.slug}`}>
               Read the case study<span className="sr-only"> for {project.title}</span>
+              <ArrowRight aria-hidden />
             </Link>
-            {i === shown.length - 1 && <Link href="/projects">See all {all.length} projects</Link>}
+            {i === shown.length - 1 && (
+              <Link href="/projects">
+                See all {all.length} projects
+                <ArrowRight aria-hidden />
+              </Link>
+            )}
           </p>
           <ProjectControls slug={project.slug} projects={all} work={work ?? []} />
         </Section>
@@ -133,7 +140,10 @@ export default async function Home() {
           )}
         </dl>
         <p className="links">
-          <Link href="/resume">Read the full resume</Link>
+          <Link href="/resume">
+            Read the full resume
+            <ArrowRight aria-hidden />
+          </Link>
         </p>
       </Section>
 
@@ -143,6 +153,7 @@ export default async function Home() {
           {socialLinks.slice(0, 3).map((link) => (
             <a key={link.href} href={link.href} rel="me">
               {link.name}
+              <ArrowUpRight aria-hidden />
             </a>
           ))}
         </p>

@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import Link from "next/link";
 
 import { secondButton } from "@/components/site/button-link";
@@ -68,7 +69,8 @@ export default async function Resume() {
         </ul>
         {pdf && (
           <a href={downloadLink(pdf)} className={`${secondButton} mt-5 print:hidden`}>
-            Download PDF
+            <span>Download PDF</span>
+            <Download aria-hidden />
           </a>
         )}
 

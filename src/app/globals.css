@@ -122,6 +122,132 @@
 }
 
 @layer components {
+  /* Buttons are cut like the blocks: straight edges and one corner taken off. The icon has a cell of its own, which lights up. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.125rem;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: translate 0.15s;
+
+    > span {
+      padding: 0.25rem 1.125rem 0 1.25rem;
+    }
+    > svg {
+      box-sizing: border-box;
+      align-self: stretch;
+      flex: none;
+      width: 3.125rem;
+      height: auto;
+      padding-inline: 0.9375rem;
+      border-left: 1px solid var(--line);
+      background: linear-gradient(var(--lit), var(--lit)) no-repeat 0 100% / 100% 0;
+      transition:
+        background-size 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        color 0.2s;
+    }
+    /* A finger does not hover, and would leave the light on. */
+    @media (hover: hover) {
+      &:hover > svg {
+        background-size: 100% 100%;
+        color: var(--on-lit);
+      }
+    }
+    &:active {
+      translate: 0 2px;
+    }
+    &:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+    /* Outside, the cut would take the outline away. */
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -5px;
+    }
+  }
+  .btn-main {
+    --line: #11111133;
+    --lit: var(--color-ink);
+    --on-lit: var(--color-on-volt);
+    background: var(--color-volt);
+    color: var(--color-on-volt);
+  }
+  .btn-second {
+    --line: #f1f1ee26;
+    --lit: var(--color-volt);
+    --on-lit: var(--color-on-volt);
+    background: var(--color-glass);
+    color: var(--color-ink);
+  }
+
+  /* Three bars that become a cross. */
+  .burger {
+    flex: none;
+    justify-content: center;
+    width: 3.125rem;
+
+    b {
+      @apply sr-only;
+    }
+    i,
+    i::before,
+    i::after {
+      width: 22px;
+      height: 2px;
+      background: currentColor;
+      transition:
+        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 0.15s;
+    }
+    i {
+      position: relative;
+    }
+    i::before,
+    i::after {
+      content: "";
+      position: absolute;
+      left: 0;
+    }
+    i::before {
+      transform: translateY(-7px);
+    }
+    i::after {
+      transform: translateY(7px);
+    }
+    header:has(:popover-open) & i {
+      background: transparent;
+
+      &::before {
+        transform: rotate(45deg);
+      }
+      &::after {
+        transform: rotate(-45deg);
+      }
+    }
+  }
+
+  /* A link whose icon says where it goes. */
+  :is(.icon-link, .links a) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+
+    svg {
+      flex: none;
+      width: 1.1em;
+      height: 1.1em;
+      transition: translate 0.25s;
+    }
+    &:hover svg {
+      translate: 3px 0;
+    }
+  }
+
   /* The phone menu fills the screen below the header, which stays in reach to close it. */
   .site-menu {
     position: fixed;

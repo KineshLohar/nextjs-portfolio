@@ -12,6 +12,9 @@ export const formIndex = Object.fromEntries(names.map((name, i) => [name, i])) a
 /** The group of the blocks that a form does not need. They float far around it. */
 export const dust = 99;
 
+/** The seats of the event in EventFlow. Each has a ticket, a part of the tickets service and a place in Kafka. */
+export const seats = 6;
+
 /** How the blocks of a form move, if they do. Forms that move alike share one small program. */
 export const motions = ["still", "sea", "text", "city", "flow", "library", "eye", "reactor", "helix", "portal", "loose", "ring", "wall", "board", "face", "bubbles", "glass"] as const;
 type Motion = (typeof motions)[number];

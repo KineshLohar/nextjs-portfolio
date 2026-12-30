@@ -57,7 +57,7 @@ export function ProjectList({ tech, techs, main, practice }: { tech?: string; te
                   onClick={(event) => filter(event, item)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center rounded-full px-4.5 pt-0.5 text-base font-medium transition-colors",
+                    "flex min-h-11 items-center px-4 pt-0.5 text-base font-medium transition-colors",
                     active ? "bg-ink text-on-volt" : "bg-glass/85 hover:bg-[#45454b]",
                   )}
                 >

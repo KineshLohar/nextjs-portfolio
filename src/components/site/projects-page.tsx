@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { filterTechs, skillSlug } from "@/content/skills";
@@ -20,8 +21,9 @@ function MainProject({ project, eager }: { project: ProjectType; eager: boolean 
       <p className="mt-2 text-base text-ink-soft">
         {[project.kind && kindNames[project.kind], project.year].filter(Boolean).join(", ")}
       </p>
-      <Link href={`/projects/${project.slug}`} className="prose-link mt-1 mb-4 inline-flex min-h-11 items-center font-semibold">
+      <Link href={`/projects/${project.slug}`} className="icon-link prose-link mt-1 mb-4 min-h-11 font-semibold">
         Read the case study<span className="sr-only"> for {project.title}</span>
+        <ArrowRight aria-hidden />
       </Link>
       <ProjectPicture project={project} sizes="(min-width: 821px) 40rem, 92vw" eager={eager} link />
     </article>

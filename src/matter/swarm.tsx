@@ -7,7 +7,7 @@ import { quality } from "./device";
 import { whenIdle } from "@/lib/when-idle";
 import { openForge } from "./forge";
 import { loaded } from "./loading";
-import { drawn, dust, formIndex, motions, movesLike, names, type FormName } from "./names";
+import { drawn, dust, formIndex, motions, movesLike, names, seats, type FormName } from "./names";
 import { dress } from "./play";
 import { bakeStudio } from "./stage";
 import { S, scenes } from "./store";
@@ -90,10 +90,13 @@ layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; layout(locat
 /** Pass 1: how the blocks of one form move. Each form is its own small program, so drivers compile it quickly. */
 const motion = /* glsl */ `
 uniform sampler2DArray uForms;
-uniform float uSide, uTime, uSelect, uBurst, uLaunch, uVoice, uTurn, uWas, uOn;
+uniform float uSide, uTime, uSelect, uLaunch, uVoice, uTurn, uWas, uOn;
 uniform vec2 uLook;
 uniform int uForm;
+uniform float uTickets[${seats}];
 const int f = MOTION;
+/** How far the streams are from each other at x. They part at the gateway and meet in Kafka. */
+float apart(float x) { return x < 0. ? smoothstep(-5.2, -1.3, x) : 1. - smoothstep(1.3, 5.2, x); }
 void form(ivec2 at, float seed, out vec3 p, out vec3 s, out vec4 q, out float tone, out float glow, out float dim) {
   vec4 a = texelFetch(uForms, ivec3(at, uForm * 3), 0), b = texelFetch(uForms, ivec3(at, uForm * 3 + 1), 0);
   q = texelFetch(uForms, ivec3(at, uForm * 3 + 2), 0);
@@ -104,7 +107,23 @@ void form(ivec2 at, float seed, out vec3 p, out vec3 s, out vec4 q, out float to
   if (f == ${m.sea}) { float w = sin(p.x * .42 + uTime * .7) * .42 + sin(p.z * .55 - uTime * .5 + p.x * .2) * .42 + sin((p.x + p.z) * 1.3 + uTime) * .1; p.y += w; tone = tone > 1.5 && tone < 2.5 ? 2. : tone; dim = .75 + w * .5; }
   else if (f == ${m.text}) { float w = sin(p.x * .9 - uTime * 1.3 + p.y * .7); p.z += w * .09; s.z *= 1. + .35 * w; }
   else if (f == ${m.city}) { if (g > .5) { float sp = (1.2 + seed * 2.6) * (g > 1.5 ? -1. : 1.); float x = mod(p.x + uTime * sp + 11., 22.) - 11.; vec3 m = vec3(x, p.y, p.z); if (seed > .5) { m = vec3(p.z, p.y, x); q = around(vec3(0, 1, 0), 1.5708); } p = m; glow = 1.6 * smoothstep(11., 7., abs(x)); s *= smoothstep(11., 9., abs(x)); } else { float scan = fract(uTime * .11) * 11. - 3.5; glow = 1. + 3. * exp(-pow((p.y - scan) * 4., 2.)); if (abs(p.y - scan) < .09) tone = 2.; } }
-  else if (f == ${m.flow} && g > .5) { float z = (g - 2.) * 3.4, x = mod(p.x + uTime * (1.4 + seed * 1.6) + uBurst * 7. * (.6 + seed) + 5.7, 11.4) - 5.7; float open = x < 0. ? smoothstep(-5.2, -1.3, x) : 1. - smoothstep(1.3, 5.2, x); p = vec3(x, p.y + sin(open * 3.1416) * .55, p.z + z * open); float near = smoothstep(1.4, .7, abs(x)); glow = 1.2 + uBurst * 3. * step(.5, seed); if (uBurst > .02 && seed > .72) { tone = 2.; s.yz *= 1. + 2.2 * uBurst; } s *= 1. - near * .7; }
+  else if (f == ${m.flow}) {
+    if (g > .5 && g < 3.5) { float z = (g - 2.) * 3.4, x = mod(p.x + uTime * (1.4 + seed * 1.6) + 5.7, 11.4) - 5.7, open = apart(x); p = vec3(x, p.y + sin(open * 3.1416) * .55, p.z + z * open); s *= 1. - smoothstep(1.4, .7, abs(x)) * .7; glow = 1.2; }
+    // a message that waits lights its part of Kafka, and a sold seat its floors
+    else if (g > 29.5) { float t = uTickets[int(g) - 30], on = smoothstep(.94, 1., t) * (1. - smoothstep(1., 1.12, t)); p.x += on * .45; if (on > .5) { tone = 2.; glow = 1.3; } }
+    else if (g > 19.5) { float t = uTickets[int(g) - 20], on = smoothstep(.44, .5, t); s.xz *= 1. + on * .12; if (on > .5) { tone = 2.; glow = .8 + 2.5 * exp(-pow((t - .55) * 9., 2.)); } }
+    else if (g > 9.5) {
+      float i = g - 10., t = uTickets[int(i)], out1 = smoothstep(0., .16, t), way = clamp((t - .16) / .84, 0., 1.), mail = clamp(t - 1., 0., 1.), x = mix(-6., 6.3, way), open = apart(x);
+      vec3 rest = vec3(-4.7 + i * .46, 2.15 + i * .1 + sin(uTime * 1.1 + i * .7) * .07, 1.3 - i * .5);
+      vec3 to = mix(rest, vec3(x, sin(open * 3.1416) * .55, 3.4 * open), out1);
+      to = mix(to, vec3(6.6, 5.4, 7.), mail * mail) + vec3(0, sin(mail * 3.1416) * 1.3, 0);
+      float size = smoothstep(-1., 0., t) * mix(1., .8, out1) * (1. - .75 * smoothstep(1.5, .8, abs(x)) * out1) * (1. - smoothstep(.95, 1., t)) + smoothstep(0., .2, mail) * (1. - smoothstep(.82, 1., mail)) * 1.15;
+      // the ticket has a stub, the email a flap
+      tone = mail > 0. ? (abs(p.y - .42 + (.85 - abs(p.x)) * .62) < .07 ? 2. : 1.) : abs(p.x - .36) < .06 ? 0. : p.x > .36 ? 2. : 1.;
+      vec4 r = both(around(vec3(0, 1, 0), .62 + (1. - out1) * .1 + sin(mail * 3.1416) * .5), around(vec3(0, 0, 1), (1. - out1) * (.1 - i * .03) + out1 * (1. - step(1., t)) * way * 6.2832));
+      p = to + turn(r, p * size); s *= size; q = r; glow = 1.1;
+    }
+  }
   else if (f == ${m.library}) { if (g > .5) { float on = 1. - smoothstep(.0, .5, abs(g - uSelect)); p.z += on * (1.1 + sin(p.x * 1.4 + uTime * 2.) * .08); s.y *= 1. + on * .6; if (on > .5) { tone = 2.; glow = .9; } } dim = uSelect > .5 && g < .5 ? .5 : 1.; }
   else if (f == ${m.eye}) {
     if (g < 1.5) { float r = length(p.xy); if (r < 2.5 && p.z > -.4) { float open = 1. + uVoice * .24 + sin(uTime * .8) * .03; float nr = mix(r * open, 2.42, smoothstep(.85, 2.42, r)); nr = mix(r, .85 * open + (r - .85) * (2.42 - .85 * open) / 1.57, 1.); p.xy *= nr / r; }
@@ -265,7 +284,7 @@ function createKit(gl: THREE.WebGLRenderer) {
     uSide: v(side),
     uTime: v(0),
     uSelect: v(0),
-    uBurst: v(0),
+    uTickets: v(new Float32Array(seats)),
     uLaunch: v(0),
     uVoice: v(0),
     uLook: v(new THREE.Vector2()),
@@ -374,7 +393,7 @@ function createKit(gl: THREE.WebGLRenderer) {
     frame(camera: THREE.Camera) {
       u.uTime.value = S.time;
       u.uMix.value = S.mix;
-      u.uBurst.value = S.burst;
+      S.tickets.forEach(({ t }, i) => (u.uTickets.value[i] = t));
       u.uLaunch.value = S.launch;
       u.uVoice.value = S.kick;
       u.uTurn.value = S.turn;

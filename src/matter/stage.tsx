@@ -376,7 +376,7 @@ export function Guide({ lit, onReady }: { lit: boolean; onReady: () => void }) {
     const bubble = document.getElementById("bubble");
     if (bubble) {
       const w = S.bubble;
-      bubble.style.transform = `translate(${Math.min(size.width - w - 14, Math.max(14, x - (portrait ? w + 30 : x > size.width * 0.72 ? w + 60 : -62)))}px, ${Math.max(78, y - 20)}px)`;
+      bubble.style.transform = `translate(${Math.min(size.width - w - 14, Math.max(14, x - (portrait ? w + 30 : x > size.width * 0.5 ? w + 60 : -62)))}px, ${Math.max(78, y - 20)}px)`;
     }
   });
 

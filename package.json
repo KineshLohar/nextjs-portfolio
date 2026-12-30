@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/find-place.test.mjs && node scripts/between.test.mjs && node scripts/seo.test.mjs",
+    "test": "node scripts/find-place.test.mjs && node scripts/between.test.mjs && node scripts/voice.test.mjs && node scripts/seo.test.mjs",
     "snapshot": "node --env-file-if-exists=.env scripts/snapshot.mjs",
     "share-images": "node scripts/share-images.mjs"
   },
