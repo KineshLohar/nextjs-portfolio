@@ -524,6 +524,15 @@
 
 @media (max-width: 820px) {
   .home {
+    /* About one swipe for each. */
+    > section {
+      height: 170vh;
+      scroll-margin-top: -20.4vh;
+    }
+    > .hero {
+      height: 160vh;
+      scroll-margin-top: 0;
+    }
     .panel,
     .right .panel {
       align-items: flex-end;
@@ -538,7 +547,7 @@
         inset: -70px -20px -88px;
         border-radius: 0;
         box-shadow: none;
-        background: linear-gradient(#14141600, #141416f0 90px, #141416 calc(100% - 88px), #14141600);
+        background: linear-gradient(#14141600, #141416cc 90px calc(100% - 88px), #14141600);
       }
     }
     h2 {
@@ -668,7 +677,7 @@
 
     &::before {
       inset: -90px -1.25rem 0;
-      background: linear-gradient(#14141600, var(--color-paper) 90px);
+      background: linear-gradient(#14141600, #141416cc 90px);
     }
   }
   .stage-text,
@@ -678,7 +687,7 @@
 
     &::before {
       bottom: -60px;
-      background: linear-gradient(#14141600, var(--color-paper) 90px calc(100% - 60px), #14141600);
+      background: linear-gradient(#14141600, #141416cc 90px calc(100% - 60px), #14141600);
     }
   }
   .paper {
@@ -689,7 +698,7 @@
       position: absolute;
       inset: -60px -1.25rem;
       z-index: -1;
-      background: linear-gradient(var(--color-paper) calc(100% - 60px), #14141600);
+      background: linear-gradient(#141416cc calc(100% - 60px), #14141600);
     }
   }
 }

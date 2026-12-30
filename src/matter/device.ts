@@ -17,5 +17,8 @@ export const quality = {
   side: small ? 88 : 128,
   floor: !small,
   shadows: !small,
-  dpr: (small ? [1, 1.5] : [1, 1.75]) as [number, number],
+  /** Pixels per point at each level of the tuner. Phones stay sharp and rather draw fewer frames. */
+  dpr: small ? [2, 1.75, 1.5, 1.5, 1.25] : [1.75, 1.25, 1, 0.85, 0.75],
+  /** The tuner goes down a level below this many frames a second. */
+  fps: small ? 36 : 52,
 };

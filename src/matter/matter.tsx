@@ -10,7 +10,7 @@ import { able, calm, quality } from "./device";
 import { loaded, skipLoader } from "./loading";
 import { collapse, gather, openLoader, rest, spinRing, stopRing, visit } from "./play";
 import { Director, Finish, Guide, Studio, Tuner } from "./stage";
-import { openPage, S, scenes } from "./store";
+import { S, scenes } from "./store";
 import { Swarm } from "./swarm";
 import { Switches } from "./switches";
 
@@ -64,14 +64,9 @@ function Pointer() {
   return null;
 }
 
-/** On phones the menu and long texts lie over the whole canvas. */
+/** On phones the menu lies over the whole canvas. */
 function covered() {
-  if (innerWidth > 820) return false;
-  if (document.getElementById("menu")?.matches(":popover-open")) return true;
-  return [...(openPage()?.querySelectorAll(".sheet") ?? [])].some((sheet) => {
-    const { top, bottom } = sheet.getBoundingClientRect();
-    return top <= 0 && bottom >= innerHeight;
-  });
+  return innerWidth <= 820 && !!document.getElementById("menu")?.matches(":popover-open");
 }
 
 /** Draws a frame only while something moves and somebody can see it. */
@@ -131,7 +126,7 @@ export default function Matter() {
   const pathname = usePathname(),
     [active, setActive] = useState(false);
   const [level, setLevel] = useState(0),
-    [dpr, setDpr] = useState<number | [number, number]>(quality.dpr);
+    [dpr, setDpr] = useState<number | [number, number]>([1, quality.dpr[0]]);
   const [lit, setLit] = useState(false),
     [built, setBuilt] = useState(false),
     [guided, setGuided] = useState(false),

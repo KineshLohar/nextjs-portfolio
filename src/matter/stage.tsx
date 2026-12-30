@@ -108,10 +108,10 @@ export function Tuner({ compiled, level, setLevel, setDpr, onSettled }: Tuned) {
     const slow = r.sum / r.n;
     r.n = r.sum = 0;
     if (!r.done) {
-      if (slow > 1 / 52 && level < 4 && performance.now() - r.start < 1200) {
+      if (slow > 1 / quality.fps && level < 4 && performance.now() - r.start < 1200) {
         const next = Math.min(4, level + (slow > 1 / 40 ? 2 : 1));
         setLevel(next);
-        setDpr(Math.min(window.devicePixelRatio, [1.75, 1.25, 1, 0.85, 0.75][next]));
+        setDpr(Math.min(window.devicePixelRatio, quality.dpr[next]));
         r.skip = 2;
       } else {
         r.done = true;
@@ -133,7 +133,8 @@ export function Director() {
   // Where the camera was when the flight began.
   const before = useRef({ hop: S.hop, at: new THREE.Vector3(), look: new THREE.Vector3(), shift: new THREE.Vector2() });
   const last = useRef<Shown>(undefined),
-    pace = useRef(1);
+    pace = useRef(1),
+    glide = useRef({ y: 0, scroll: 0, film: "" });
   useFrame(({ camera, size }, dt) => {
     if (!scenes.length) return;
     const { look, next, shift } = view.current,
@@ -142,7 +143,14 @@ export function Director() {
     S.clock += dt;
     pace.current += (Number(!S.paused) - pace.current) * Math.min(1, dt * 5);
     if (!calm) S.time += dt * pace.current;
-    const y = window.scrollY + 1;
+    // A finger scrolls in jerks, and a swipe is fast. On phones the blocks glide after it. A jump to another place is no swipe.
+    const at = glide.current,
+      { scrollY } = window;
+    if (!quality.small || calm || at.film !== S.film || Math.abs(scrollY - at.scroll) > innerHeight) at.y = scrollY;
+    else at.y += (scrollY - at.y) * (1 - Math.exp(-dt * 6));
+    at.scroll = scrollY;
+    at.film = S.film;
+    const y = at.y + 1;
     let i = 0;
     while (i < S.tops.length - 1 && y >= S.tops[i + 1][0]) i++;
     const [top, height] = S.tops[i] ?? [0, 1],
@@ -151,7 +159,8 @@ export function Director() {
     S.local = t;
     const a = scenes[Math.min(i, scenes.length - 1)],
       b = scenes[Math.min(i + 1, scenes.length - 1)],
-      start = quality.small ? 0.42 : 0.46,
+      // Phones show no pause on the homepage: almost all of the way through a section changes the form.
+      start = !quality.small ? 0.46 : S.film === "home" ? 0.13 : 0.42,
       far = scenes.length > 1 ? Math.min(1, Math.max(0, (t - start) / (0.98 - start))) : 0,
       go = calm ? Math.round(far) : far;
     // In a case study, a chosen form is the form of the whole page.
