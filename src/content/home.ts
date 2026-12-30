@@ -39,7 +39,7 @@ export function preparedAnswers(projects: ProjectType[], work: WorkExperienceTyp
     },
     job && !!lead && {
       question: "Can he lead a project?",
-      answer: `From his work at ${job.company}: ${quote(lead)}`,
+      answer: `From his work experience: ${quote(lead)}`,
       page: "Resume",
       href: "/resume",
     },
