@@ -8,8 +8,8 @@ import { MatterHost } from "@/matter/host";
 import { Loader } from "@/matter/loader";
 import "@/matter/matter.css";
 
-/** Google Tag Manager, as Google writes it. The first line of the queue starts its page view triggers. */
-const tagManager = "GTM-5ZGQTJ8P";
+/** Google Analytics 4. It counts a change of page on its own, through the browser's history. */
+const analytics = "G-567QMMPVZ0";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -27,8 +27,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       </Suspense>
       {/* Only the live site counts visitors, not previews or a developer's machine. */}
       {process.env.VERCEL_ENV === "production" && (
-        <Script id="gtm">
-          {`window.dataLayer=window.dataLayer||[];dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtm.js?id=${tagManager}";document.head.appendChild(s);`}
+        <Script id="ga">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${analytics}");var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${analytics}";document.head.appendChild(s);`}
         </Script>
       )}
     </>
